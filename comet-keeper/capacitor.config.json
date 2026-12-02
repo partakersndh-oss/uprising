@@ -1,0 +1,14 @@
+{
+  "appId": "com.uprising.cometkeeper",
+  "appName": "Comet Keeper",
+  "webDir": "www",
+  "backgroundColor": "#05060f",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "AdMob": {
+      "appId": "ca-app-pub-3371973556973091~8258297680"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+name: Comet Keeper - Build Signed AAB
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [ main ]
+    paths:
+      - 'comet-keeper/**'
+      - '.github/workflows/comet-keeper-build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: comet-keeper
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Decode release keystore
+        run: |
+          echo "${{ secrets.CK_KEYSTORE_BASE64 }}" | base64 -d > android/app/comet-keeper-release.keystore
+
+      - name: Write keystore.properties
+        run: |
+          cat > android/keystore.properties << EOF
+          storeFile=comet-keeper-release.keystore
+          storePassword=${{ secrets.CK_KEYSTORE_PASSWORD }}
+          keyAlias=comet-keeper
+          keyPassword=${{ secrets.CK_KEYSTORE_PASSWORD }}
+          EOF
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x android/gradlew
+
+      - name: Build signed release AAB
+        working-directory: comet-keeper/android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: comet-keeper-release-aab
+          path: comet-keeper/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
