@@ -33,6 +33,9 @@ jobs:
       - name: Install npm dependencies
         run: npm install
 
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
       - name: Decode release keystore
         run: |
           echo "${{ secrets.CK_KEYSTORE_BASE64 }}" | base64 -d > android/app/comet-keeper-release.keystore
