@@ -3231,7 +3231,7 @@ function bodyHit(b,e){
   for(const o of G.enemies){if(o===e||o.dead)continue;const ox=o.x-e.x,oy=o.y-e.y;if(ox*ox+oy*oy<(135*S)*(135*S)){if(G.bolts.length<40)G.bolts.push({x1:e.x,y1:e.y,x2:o.x,y2:o.y,t:0});dmg(o,b.d*.6,'volt');if(++n>=b.chain)break;}}}
 }
 function nearest(n,maxD){const a=[];for(const e of G.enemies){if(e.dead||e.cloak)continue;const d2=(e.x-CX)**2+(e.y-CY)**2;if(d2<maxD*maxD)a.push([d2,e]);}a.sort((p,q)=>p[0]-q[0]);return a.slice(0,n).map(x=>x[1]);}
-const SATK={laser:1,turret:1,missile:1,repair:1,m_storm:1,m_prism:1,rime:1,lance:1,wavesat:1,rail:1,m_blizzard:1},SATMAP={m_storm:'turret',m_prism:'laser',m_blizzard:'rime'},CDW={wing:'f',ship:'bs',squad:'d',cinder:'drn',m_vanguard:'d',nuke:1,repair:1,m_quasar:1,m_armada:'bs',m_prism:1};
+const SATK={laser:1,turret:1,missile:1,repair:1,m_storm:1,m_prism:1,rime:1,lance:1,wavesat:1,rail:1,m_blizzard:1},SATC={laser:['#FFC94D','#FFF0B8','#8A5A0A'],turret:['#C46BFF','#EED6FF','#4A1580'],missile:['#FF6A2E','#FFD3B0','#7A2008'],repair:['#4DFF7A','#D6FFE2','#0E6A2C'],wavesat:['#4DE6FF','#D8FBFF','#0B5A73'],lance:['#4D8DFF','#D6E4FF','#122F80'],rime:['#2EF5C8','#CFFFF3','#0B6655'],rail:['#FF4D94','#FFD3E4','#7A0A3A']},satCol=w=>w.myth?LCOL[w.id]:(SATC[SATMAP[w.id]||w.id]||SATC.missile)[0],SATMAP={m_storm:'turret',m_prism:'laser',m_blizzard:'rime'},CDW={wing:'f',ship:'bs',squad:'d',cinder:'drn',m_vanguard:'d',nuke:1,repair:1,m_quasar:1,m_armada:'bs',m_prism:1};
 function weapons(dt,s){
  const any=G.enemies.length>0;let si=0;
  for(const w of G.weapons)if(SATK[w.id]){if(w.sa===undefined)w.sa=rnd(TAU);w.sa+=dt*(.55+.12*si)*(si%2?-1:1);const sr=CORE+(17+(si%2)*8)*S;w.sx=CX+Math.cos(w.sa)*sr;w.sy=CY+Math.sin(w.sa)*sr;if(w.fl>0)w.fl-=dt;if(w.id==='repair')w.aim=Math.atan2(CY-w.sy,CX-w.sx);si++;}
@@ -3240,7 +3240,7 @@ function weapons(dt,s){
   case 'flame':w.a+=s.om*.65*(1+.07*w.st.s)*dt;break;
   case 'volt':w.a-=s.om*1.9*(1+.06*w.st.s)*dt;break;
   case 'frost':w.a+=s.om*(1+.08*w.st.s)*dt;break;
-  case 'turret':w.cd-=dt/wPermCDR(w.id);if(w.cd<=0){const t=nearest(L?2:1,285*S);if(t.length){w.cd=Math.max(.2,.95-.13*gS(w))*s.cdr;const v=440*S;for(let i=0;i<(L?2:1);i++){const e=t[i]||t[0],a=Math.atan2(e.y-w.sy,e.x-w.sx)+(t[i]?0:.14);e.lk=.45;w.aim=a;w.fl=.08;G.shots.push({x:w.sx,y:w.sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:1.3,d:.8*gm,el:'volt',pierce:L,hit:[],r:4*S,col:L?LCOL.turret:'#FFE14D'});}}else w.cd=.15;}break;
+  case 'turret':w.cd-=dt/wPermCDR(w.id);if(w.cd<=0){const t=nearest(L?2:1,285*S);if(t.length){w.cd=Math.max(.2,.95-.13*gS(w))*s.cdr;const v=440*S;for(let i=0;i<(L?2:1);i++){const e=t[i]||t[0],a=Math.atan2(e.y-w.sy,e.x-w.sx)+(t[i]?0:.14);e.lk=.45;w.aim=a;w.fl=.08;G.shots.push({x:w.sx,y:w.sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:1.3,d:.8*gm,el:'volt',pierce:L,hit:[],r:4*S,col:L?LCOL.turret:'#D98CFF'});}}else w.cd=.15;}break;
   case 'shard':w.cd-=dt/wPermCDR(w.id);if(w.cd<=0&&any){w.cd=(1.25-.1*gS(w))*s.cdr;const b=G.bodies[0]||{x:CX,y:CY},v=400*S;for(let q=0,nq=(L?4:2)+(w.st.t>=3?1:0)+(w.st.t>=5?1:0)+wPermCnt(w.id);q<nq;q++){const a=G.th+(q-(nq-1)/2)*.3,sc=L?LCOL.shard:'#AEF2FF';G.shots.push({x:b.x,y:b.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:1.2,d:.9*gm,el:'ice',pierce:true,hit:[],r:6*S*s.area*(L?1.3:1),col:sc,a});spark(b.x,b.y,sc,3,110);}}break;
   case 'meteor':w.cd-=dt/wPermCDR(w.id);if(w.cd<=0){const on=G.enemies.filter(e=>!e.dead&&e.x>0&&e.x<W&&e.y>0&&e.y<H);if(on.length){w.cd=(3.5-.2*gS(w))*s.cdr;for(let i=0;i<(L?5:3)+(w.st.t>=3?1:0)+wPermCnt(w.id);i++){const e=pick(on);G.meteors.push({x:e.x+rnd(-8,8)*S,y:e.y+rnd(-8,8)*S,t:0,delay:.5+i*.18,r:(46+6*gA(w))*S*s.area,d:3*gm,L});}}else w.cd=.2;}break;
   case 'pulse':w.cd-=dt/wPermCDR(w.id);if(w.cd<=0){const R=(90+12*gA(w))*S*s.area,pc=L?LCOL.pulse:'#B08CFF';let hit=false,bossHit=false;for(const e of G.enemies){if(e.dead)continue;const ox=e.x-CX,oy=e.y-CY,d=Math.hypot(ox,oy)||1;if(d<R+e.rad){hit=true;const kb=(e.type==='boss'?18:68)*S*(1+.1*w.st.t);e.x+=ox/d*kb;e.y+=oy/d*kb;dmg(e,gm,'grav');spark(e.x,e.y,pc,3,80);if(e.type==='boss'||e.type==='ace')bossHit=true;}}
@@ -3586,65 +3586,77 @@ function mineSprite(){
 }
 const satCache={};
 function satSprite(id){
- if(satCache[id])return satCache[id];const N=144,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.translate(N/2,N/2);g.scale(N/3.6,N/3.6);g.lineJoin='round';g.lineCap='round';
- const P=p=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0],q[1]));g.closePath();};
- // 끝으로 갈수록 좁아지는 유리질 태양전지 날개
- const wing=(sd,len,w0,w1,col)=>{const y0=sd*.34,y1=sd*(.34+len),tip=col||'#7CF5FF';P([[-w0,y0],[w0,y0],[w1,y1],[-w1,y1]]);const lg=g.createLinearGradient(0,y0,0,y1);lg.addColorStop(0,col||'#3d8dff');lg.addColorStop(.6,'#1b3f9c');lg.addColorStop(1,'#0c1c52');g.fillStyle=lg;g.fill();g.strokeStyle='#bfe0ff';g.lineWidth=.035;g.stroke(); // col 지정 시 날개 그라데이션 시작색·끝점 발광색을 무기별 고유색으로(미지정 시 기존 파란색 유지)
-  g.strokeStyle='rgba(190,225,255,.45)';g.lineWidth=.022;for(let i=1;i<5;i++){const k=i/5,y=y0+(y1-y0)*k,w=w0+(w1-w0)*k;g.beginPath();g.moveTo(-w,y);g.lineTo(w,y);g.stroke();}g.beginPath();g.moveTo(0,y0);g.lineTo(0,y1);g.stroke();
-  g.fillStyle=tip;g.beginPath();g.arc(0,y1,.05,0,TAU);g.fill();};
- const metal=(a,b)=>{const lg=g.createLinearGradient(0,-.45,0,.45);lg.addColorStop(0,a);lg.addColorStop(1,b);return lg;};
- if(id==='laser'){ // 저격 위성: 긴 날개 + 금빛 선체 + 3단 집속 링 포신
-  wing(1,1.3,.3,.16);wing(-1,1.3,.3,.16);
-  P([[.55,.2],[.3,.36],[-.5,.36],[-.75,.2],[-.75,-.2],[-.5,-.36],[.3,-.36],[.55,-.2]]);g.fillStyle=metal('#fff0b8','#a67a22');g.fill();g.strokeStyle='#fff6d8';g.lineWidth=.04;g.stroke();
-  g.strokeStyle='rgba(90,60,10,.6)';g.lineWidth=.03;g.beginPath();g.moveTo(-.2,-.36);g.lineTo(-.2,.36);g.moveTo(.2,-.36);g.lineTo(.2,.36);g.stroke();
-  g.fillStyle='#0b1a3a';g.beginPath();g.arc(0,0,.17,0,TAU);g.fill();g.strokeStyle='#7CF5FF';g.lineWidth=.05;g.stroke();
-  g.fillStyle='#e9efff';g.fillRect(.55,-.07,.85,.14);g.strokeStyle='#7CF5FF';g.lineWidth=.045;for(const x of[.8,1.05,1.3]){g.beginPath();g.moveTo(x,-.2+(x-.8)*.12);g.lineTo(x,.2-(x-.8)*.12);g.stroke();}
-  g.fillStyle='#fff';g.beginPath();g.arc(1.45,0,.1,0,TAU);g.fill();
-  g.fillStyle='#39425f';g.fillRect(-.95,-.12,.2,.24);g.strokeStyle='#e9efff';g.lineWidth=.04;g.beginPath();g.arc(-1.2,0,.26,-1,1);g.stroke();g.fillStyle='#ff5a5a';g.beginPath();g.arc(-.5,.22,.045,0,TAU);g.fill();}
- else if(id==='turret'){ // 방어 플랫폼: 원환 선체 + 회전 포가 + 2연장 레일건
-  for(let i=0;i<4;i++){g.save();g.rotate(i*Math.PI/2+Math.PI/4);P([[.62,-.1],[1.25,-.05],[1.25,.05],[.62,.1]]);g.fillStyle='#2b5fd0';g.fill();g.strokeStyle='#bfe0ff';g.lineWidth=.03;g.stroke();g.restore();}
-  g.beginPath();g.arc(0,0,.72,0,TAU);g.arc(0,0,.46,TAU,0,true);g.fillStyle=metal('#7f8fb8','#1d2748');g.fill();g.strokeStyle='#FFE14D';g.lineWidth=.04;g.beginPath();g.arc(0,0,.72,0,TAU);g.stroke();
-  g.strokeStyle='#FFE14D';g.lineWidth=.07;for(let i=0;i<6;i++){const a=i*TAU/6+.2;g.beginPath();g.arc(0,0,.59,a,a+.35);g.stroke();}
-  for(const y of[-.19,.19]){g.fillStyle='#dfe7ff';g.fillRect(.1,y-.06,1.45,.12);g.fillStyle='#39425f';g.fillRect(1.3,y-.1,.25,.2);g.fillStyle='#FFE14D';g.fillRect(.55,y-.075,.08,.15);g.fillRect(.9,y-.075,.08,.15);}
-  g.beginPath();g.arc(0,0,.36,0,TAU);g.fillStyle=metal('#aab6d8','#39425f');g.fill();g.strokeStyle='#0d1228';g.lineWidth=.04;g.stroke();g.fillStyle='#FFE14D';g.beginPath();g.arc(0,0,.12,0,TAU);g.fill();}
- else if(id==='repair'){ // 수리 위성: 녹십자 선체 + 수리 방출 접시 + 태양전지 날개
-  wing(1,1.05,.3,.18);wing(-1,1.05,.3,.18);
-  P([[.5,.34],[-.55,.34],[-.75,.18],[-.75,-.18],[-.55,-.34],[.5,-.34]]);g.fillStyle=metal('#ffffff','#9fb3c9');g.fill();g.strokeStyle='#e9fff0';g.lineWidth=.04;g.stroke();
-  g.fillStyle='#22C55E';g.fillRect(-.36,-.07,.5,.14);g.fillRect(-.18,-.25,.14,.5);g.strokeStyle='#0b3d1f';g.lineWidth=.02;g.strokeRect(-.36,-.07,.5,.14);
-  g.fillStyle='#39425f';g.fillRect(.5,-.08,.3,.16);g.beginPath();g.arc(1.25,0,.5,Math.PI*.72,Math.PI*1.28);g.strokeStyle='#e9efff';g.lineWidth=.07;g.stroke();g.fillStyle='#7CFF9E';g.beginPath();g.arc(.86,0,.09,0,TAU);g.fill();
-  g.fillStyle='#39425f';g.fillRect(-.95,-.12,.2,.24);g.fillStyle='#7CFF9E';g.beginPath();g.arc(-.5,.22,.045,0,TAU);g.fill();}
- else if(id==='wavesat'){ // 웨이브 회복 위성: 백색/청록 선체 + 육각 실드 엠블럼 + 전방 실드 발생기 링(지구 방어막과 같은 시안색 — 수리 위성의 녹색 십자와 구분)
-  wing(1,1.05,.3,.18);wing(-1,1.05,.3,.18);
-  P([[.5,.34],[-.55,.34],[-.75,.18],[-.75,-.18],[-.55,-.34],[.5,-.34]]);g.fillStyle=metal('#eaffff','#9fc9d3');g.fill();g.strokeStyle='#dffbff';g.lineWidth=.04;g.stroke();
-  g.strokeStyle='#5CE1FF';g.lineWidth=.05;g.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6-TAU/12,x=Math.cos(a)*.22,y=Math.sin(a)*.22;g[i?'lineTo':'moveTo'](x,y);}g.closePath();g.stroke();g.fillStyle='rgba(92,225,255,.25)';g.fill();
-  g.fillStyle='#39425f';g.fillRect(.5,-.08,.3,.16);g.beginPath();g.arc(1.3,0,.46,0,TAU);g.strokeStyle='#CFF9FF';g.lineWidth=.06;g.stroke();g.fillStyle='#5CE1FF';g.beginPath();g.arc(1.3,0,.1,0,TAU);g.fill();
-  g.fillStyle='#39425f';g.fillRect(-.95,-.12,.2,.24);g.fillStyle='#5CE1FF';g.beginPath();g.arc(-.5,.22,.045,0,TAU);g.fill();}
- else if(id==='lance'){ // 빙하 창: 뾰족한 결정 창촉 + 좁고 긴 선체 — 선명한 청빙색으로 관통형 위성임을 드러냄
-  wing(1,1.15,.26,.14,'#3DB8E8');wing(-1,1.15,.26,.14,'#3DB8E8');
-  P([[1.5,0],[.4,.3],[-.45,.3],[-.75,.16],[-.75,-.16],[-.45,-.3],[.4,-.3]]);g.fillStyle=metal('#eafcff','#2e6b8a');g.fill();g.strokeStyle='#CFF6FF';g.lineWidth=.04;g.stroke();
-  g.fillStyle='#3DB8E8';g.beginPath();g.moveTo(1.5,0);g.lineTo(.55,.14);g.lineTo(.55,-.14);g.closePath();g.fill();g.strokeStyle='#E8FBFF';g.lineWidth=.025;g.stroke();
-  g.strokeStyle='rgba(61,184,232,.6)';g.lineWidth=.03;g.beginPath();g.moveTo(.1,-.3);g.lineTo(.1,.3);g.stroke();
-  g.fillStyle='#39425f';g.fillRect(-.95,-.12,.2,.24);g.fillStyle='#3DB8E8';g.beginPath();g.arc(-.5,.22,.045,0,TAU);g.fill();g.beginPath();g.arc(-.5,-.22,.045,0,TAU);g.fill();}
- else if(id==='rime'){ // 서리바람 선회포: 소형 3연장 회전 포탑 — 테틀과 구분되는 청록빛 아이스 컬러
-  wing(1,.8,.28,.16,'#6CE0D8');wing(-1,.8,.28,.16,'#6CE0D8');
-  for(let i=0;i<3;i++){g.save();g.rotate(i*TAU/3);P([[.5,-.08],[1.0,-.04],[1.0,.04],[.5,.08]]);g.fillStyle='#2b8ab0';g.fill();g.strokeStyle='#CFF6FF';g.lineWidth=.025;g.stroke();g.restore();}
-  g.beginPath();g.arc(0,0,.5,0,TAU);g.fillStyle=metal('#aef0ec','#1d4a58');g.fill();g.strokeStyle='#6CE0D8';g.lineWidth=.045;g.stroke();
-  g.fillStyle='#39425f';g.fillRect(-.95,-.12,.2,.24);g.fillStyle='#6CE0D8';g.beginPath();g.arc(-.5,.22,.045,0,TAU);g.fill();
-  g.fillStyle=metal('#dffffd','#2b8ab0');g.beginPath();g.arc(0,0,.24,0,TAU);g.fill();g.strokeStyle='#0d1228';g.lineWidth=.03;g.stroke();g.fillStyle='#6CE0D8';g.beginPath();g.arc(0,0,.09,0,TAU);g.fill();}
- else if(id==='rail'){ // 레일건 위성: 전방으로 길게 뻗은 평행 레일 포신 + 자기 코일 링 — 다른 위성들과 달리 포신이 전방으로 아주 길게 돌출(표적 고정-저격 테마를 실루엣으로 드러냄)
-  wing(1,.85,.26,.14,'#9FF9FF');wing(-1,.85,.26,.14,'#9FF9FF');
-  P([[.5,.26],[.1,.4],[-.65,.4],[-.85,.22],[-.85,-.22],[-.65,-.4],[.1,-.4],[.5,-.26]]);g.fillStyle=metal('#eafeff','#1a4a66');g.fill();g.strokeStyle='#9FF9FF';g.lineWidth=.045;g.stroke();
-  g.fillStyle='#dffeff';g.fillRect(.5,-.1,1.4,.2);g.strokeStyle='#0d2a3a';g.lineWidth=.03;g.beginPath();g.moveTo(.9,-.1);g.lineTo(.9,.1);g.moveTo(1.3,-.1);g.lineTo(1.3,.1);g.stroke();
-  g.strokeStyle='#3DEFFF';g.lineWidth=.06;for(const x of[.75,1.1,1.5]){g.beginPath();g.arc(x,0,.15,0,TAU);g.stroke();}
-  g.fillStyle='#fff';g.beginPath();g.arc(1.9,0,.07,0,TAU);g.fill();
-  g.fillStyle='#39425f';g.fillRect(-.95,-.12,.2,.24);g.fillStyle='#3DEFFF';g.beginPath();g.arc(-.5,.22,.045,0,TAU);g.fill();g.beginPath();g.arc(-.5,-.22,.045,0,TAU);g.fill();
-  g.fillStyle=metal('#eafeff','#1a4a66');g.beginPath();g.arc(0,0,.18,0,TAU);g.fill();g.strokeStyle='#0d1228';g.lineWidth=.03;g.stroke();g.fillStyle='#3DEFFF';g.beginPath();g.arc(0,0,.07,0,TAU);g.fill();}
- else{ // 유도 미사일: 육각 발사관 6셀 + 방열 핀 + 센서 — 탄두색과 통일된 주황 계열
-  wing(1,.75,.34,.2,'#FF6A3D');wing(-1,.75,.34,.2,'#FF6A3D');
-  P([[.75,.3],[.45,.5],[-.6,.5],[-.85,.3],[-.85,-.3],[-.6,-.5],[.45,-.5],[.75,-.3]]);g.fillStyle=metal('#8492ba','#1a2244');g.fill();g.strokeStyle='#FF6A3D';g.lineWidth=.05;g.stroke();
-  for(const[x,y]of[[.35,-.26],[.35,0],[.35,.26],[-.02,-.26],[-.02,0],[-.02,.26]]){g.fillStyle='#070a16';g.beginPath();g.arc(x,y,.105,0,TAU);g.fill();g.fillStyle='#FFD24D';g.beginPath();g.arc(x,y,.055,0,TAU);g.fill();}
-  g.strokeStyle='rgba(200,215,255,.5)';g.lineWidth=.03;for(const x of[-.35,-.5,-.65]){g.beginPath();g.moveTo(x,-.42);g.lineTo(x,.42);g.stroke();}
-  g.fillStyle='#39425f';g.fillRect(-1.05,-.14,.2,.28);g.fillStyle='#FF6A3D';g.beginPath();g.arc(.62,0,.05,0,TAU);g.fill();}
+ if(satCache[id])return satCache[id];const N=160,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.translate(N/2,N/2);g.scale(N/3.6,N/3.6);g.lineJoin='round';g.lineCap='round';
+ // 위성마다 고유 색(주색·밝은색·어두운색) — 작은 화면에서도 색만으로 무기를 구분할 수 있게 날개·장갑·에너지 코어를 모두 같은 색 계열로 통일
+ const C=SATC[id]||SATC.missile,M=C[0],Lt=C[1],D=C[2],TAU2=Math.PI*2;
+ const P=p=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0],q[1]));g.closePath();},mir=p=>p.map(q=>[q[0],-q[1]]);
+ const lin=(x0,y0,x1,y1,st)=>{const lg=g.createLinearGradient(x0,y0,x1,y1);st.forEach(s=>lg.addColorStop(s[0],s[1]));return lg;};
+ const gun=h=>lin(0,-h,0,h,[[0,'#9aa7cc'],[.45,'#3b4668'],[1,'#0b1024']]); // 건메탈 장갑
+ const pearl=h=>lin(0,-h,0,h,[[0,'#ffffff'],[.5,'#cfdbe8'],[1,'#7f93ab']]); // 지원 위성용 백색 선체
+ const dot=(x,y,r,col)=>{const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,'#fff');rg.addColorStop(.38,col);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,TAU2);g.fill();};
+ const line=(pts,w,col)=>{g.beginPath();pts.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0],q[1]));g.strokeStyle=col||Lt;g.lineWidth=w||.05;g.stroke();};
+ // 각진 장갑 날개(양쪽 대칭) + 날개를 따라 흐르는 발광선
+ const fins=(pts,st)=>{for(const sd of[1,-1]){P(sd>0?pts:mir(pts));g.fillStyle=lin(0,0,0,sd*1.4,[[0,M],[.68,D],[1,'#0a0e1e']]);g.fill();g.strokeStyle=Lt;g.lineWidth=.045;g.stroke();if(st)line(sd>0?st:mir(st),.05,Lt);}};
+ const shell=(pts,h,fill)=>{P(pts);g.fillStyle=fill||gun(h);g.fill();g.strokeStyle=Lt;g.lineWidth=.045;g.stroke();};
+ const plate=pts=>{P(pts);g.fillStyle=lin(0,-.3,0,.3,[[0,Lt],[.45,M],[1,D]]);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=.025;g.stroke();};
+ const engine=(x,y,r)=>{g.fillStyle='#1a2038';g.fillRect(x-.08,y-r*.75,.16,r*1.5);dot(x-.1,y,r,M);};
+ if(id==='laser'){ // 위성 레이저 — 금빛 저격 위성: 뒤로 젖힌 델타 날개 + 긴 포신 + 3단 집속 링
+  fins([[.25,.28],[-.38,1.32],[-.72,1.26],[-.58,.28]],[[-.08,.38],[-.5,1.16]]);
+  engine(-1.0,0,.2);
+  shell([[.72,0],[.45,.3],[-.72,.3],[-.96,.15],[-.96,-.15],[-.72,-.3],[.45,-.3]],.3);
+  plate([[.38,.16],[-.48,.16],[-.62,0],[-.48,-.16],[.38,-.16]]);
+  g.fillStyle=gun(.09);g.fillRect(.55,-.085,1.15,.17);g.strokeStyle='#05070f';g.lineWidth=.025;g.strokeRect(.55,-.085,1.15,.17);
+  for(const x of[.86,1.16,1.46]){g.fillStyle=M;g.fillRect(x-.035,-.2,.07,.4);}
+  dot(1.74,0,.2,M);dot(-.12,0,.16,Lt);}
+ else if(id==='turret'){ // 플라즈마 포탑 — 보랏빛 플라즈마 포대: 팔각 장갑 + 대각 안정핀 4개 + 2연장 플라즈마포
+  for(let i=0;i<4;i++){g.save();g.rotate(i*Math.PI/2+Math.PI/4);P([[.5,-.13],[1.18,-.3],[1.3,-.05],[1.18,.05],[.5,.13]]);g.fillStyle=lin(.5,0,1.3,0,[[0,D],[.6,M],[1,Lt]]);g.fill();g.strokeStyle=Lt;g.lineWidth=.04;g.stroke();g.restore();}
+  const oc=[];for(let i=0;i<8;i++){const a=i*TAU2/8+Math.PI/8;oc.push([Math.cos(a)*.64,Math.sin(a)*.64]);}shell(oc,.64);
+  g.strokeStyle=M;g.lineWidth=.09;for(let i=0;i<6;i++){const a=i*TAU2/6+.25;g.beginPath();g.arc(0,0,.47,a,a+.6);g.stroke();}
+  for(const y of[-.2,.2]){g.fillStyle=gun(.07);g.fillRect(.12,y-.075,1.38,.15);g.strokeStyle='#05070f';g.lineWidth=.025;g.strokeRect(.12,y-.075,1.38,.15);
+   for(const x of[.62,.88,1.14]){g.fillStyle=M;g.fillRect(x-.035,y-.11,.07,.22);}dot(1.56,y,.17,M);}
+  g.beginPath();g.arc(0,0,.3,0,TAU2);g.fillStyle=lin(0,-.3,0,.3,[[0,Lt],[.5,M],[1,D]]);g.fill();g.strokeStyle='#05070f';g.lineWidth=.03;g.stroke();dot(0,0,.2,'#fff');}
+ else if(id==='repair'){ // 수리 위성 — 백색 선체 + 큰 녹십자 + 전방 수리 방출 접시(공격 위성과 달리 밝은 지원기 느낌)
+  fins([[.15,.32],[-.18,1.15],[-.6,1.15],[-.56,.32]],[[-.2,.42],[-.4,1.02]]);
+  engine(-1.0,0,.17);
+  shell([[.6,.3],[-.62,.34],[-.88,.16],[-.88,-.16],[-.62,-.34],[.6,-.3]],.34,pearl(.34));
+  g.fillStyle=M;g.fillRect(-.48,-.09,.66,.18);g.fillRect(-.24,-.3,.18,.6);g.strokeStyle=D;g.lineWidth=.025;g.strokeRect(-.48,-.09,.66,.18);g.strokeRect(-.24,-.3,.18,.6);
+  g.fillStyle='#2a3150';g.fillRect(.58,-.08,.3,.16);g.beginPath();g.arc(1.32,0,.52,Math.PI*.72,Math.PI*1.28);g.strokeStyle=Lt;g.lineWidth=.08;g.stroke();dot(.95,0,.18,M);}
+ else if(id==='wavesat'){ // 웨이브 회복 위성 — 진주빛 선체 + 육각 실드 엠블럼 + 전방 실드 발생 링(지구 방어막과 같은 시안)
+  fins([[.15,.32],[-.18,1.15],[-.6,1.15],[-.56,.32]],[[-.2,.42],[-.4,1.02]]);
+  engine(-1.0,0,.17);
+  shell([[.6,.3],[-.62,.34],[-.88,.16],[-.88,-.16],[-.62,-.34],[.6,-.3]],.34,pearl(.34));
+  g.beginPath();for(let i=0;i<6;i++){const a=i*TAU2/6-TAU2/12,x=-.15+Math.cos(a)*.24,y=Math.sin(a)*.24;g[i?'lineTo':'moveTo'](x,y);}g.closePath();g.fillStyle=lin(0,-.24,0,.24,[[0,Lt],[.5,M],[1,D]]);g.fill();g.strokeStyle=D;g.lineWidth=.03;g.stroke();
+  g.fillStyle='#2a3150';g.fillRect(.58,-.08,.3,.16);g.beginPath();g.arc(1.32,0,.44,0,TAU2);g.strokeStyle=M;g.lineWidth=.09;g.stroke();g.strokeStyle=Lt;g.lineWidth=.03;g.stroke();dot(1.32,0,.2,M);}
+ else if(id==='lance'){ // 빙하 창 — 사파이어빛 창 위성: 길게 뻗은 결정 창촉 + 좁고 긴 선체
+  fins([[.1,.28],[-.5,1.3],[-.78,1.24],[-.62,.28]],[[-.2,.38],[-.6,1.14]]);
+  engine(-.95,0,.17);
+  shell([[1.0,0],[.45,.26],[-.55,.3],[-.88,.14],[-.88,-.14],[-.55,-.3],[.45,-.26]],.3);
+  P([[1.72,0],[.62,.2],[.8,0],[.62,-.2]]);g.fillStyle=lin(.6,0,1.72,0,[[0,D],[.45,M],[1,Lt]]);g.fill();g.strokeStyle='#ffffff';g.lineWidth=.03;g.stroke();
+  line([[-.62,0],[.62,0]],.07,M);dot(1.6,0,.14,'#ffffff');dot(-.2,0,.17,M);}
+ else if(id==='rime'){ // 서리바람 선회포 — 청록빛 3연장 개틀링: 둥근 포대 + 전방 3포신 + 포신 덮개 링
+  fins([[-.1,.42],[-.45,1.0],[-.74,.95],[-.64,.42]],[[-.3,.5],[-.55,.88]]);
+  engine(-.85,0,.16);
+  for(const y of[-.19,0,.19]){g.fillStyle=gun(.05);g.fillRect(.2,y-.055,1.15,.11);g.strokeStyle='#05070f';g.lineWidth=.02;g.strokeRect(.2,y-.055,1.15,.11);dot(1.38,y,.12,M);}
+  g.fillStyle=lin(0,-.32,0,.32,[[0,Lt],[.5,M],[1,D]]);g.fillRect(.66,-.32,.16,.64);g.fillRect(1.04,-.3,.12,.6);
+  g.beginPath();g.arc(0,0,.52,0,TAU2);g.fillStyle=gun(.52);g.fill();g.strokeStyle=Lt;g.lineWidth=.045;g.stroke();
+  g.strokeStyle=M;g.lineWidth=.08;for(let i=0;i<3;i++){const a=i*TAU2/3+.5;g.beginPath();g.arc(0,0,.38,a,a+1.3);g.stroke();}dot(0,0,.22,M);}
+ else if(id==='rail'){ // 표적 고정 레일건 — 장밋빛 락온 위성: 아주 긴 평행 레일 + 레일 사이 충전 채널 + 조준 레티클
+  fins([[-.05,.36],[-.55,1.05],[-.82,1.0],[-.72,.36]],[[-.28,.44],[-.62,.92]]);
+  engine(-.98,0,.17);
+  shell([[.45,.28],[.15,.4],[-.65,.4],[-.9,.22],[-.9,-.22],[-.65,-.4],[.15,-.4],[.45,-.28]],.4);
+  g.fillStyle=lin(.3,0,1.9,0,[[0,D],[1,M]]);g.globalAlpha=.85;g.fillRect(.35,-.08,1.55,.16);g.globalAlpha=1;
+  for(const y of[-.15,.15]){g.fillStyle=gun(.06);g.fillRect(.3,y-.055,1.65,.11);g.strokeStyle='#05070f';g.lineWidth=.02;g.strokeRect(.3,y-.055,1.65,.11);}
+  for(const x of[.72,1.12,1.52]){g.fillStyle=M;g.fillRect(x-.04,-.26,.08,.52);}
+  dot(1.98,0,.17,M);
+  g.strokeStyle=Lt;g.lineWidth=.04;g.beginPath();g.arc(-.22,0,.22,0,TAU2);g.stroke();line([[-.22,-.32],[-.22,-.12]],.035);line([[-.22,.12],[-.22,.32]],.035);line([[-.54,0],[-.34,0]],.035);
+  dot(-.22,0,.13,M);}
+ else{ // 유도 미사일 — 주황빛 미사일 포드: 갈매기형 날개 + 장갑 발사함 2열 6셀(탄두가 주황으로 빛남)
+  fins([[.2,.42],[-.4,1.2],[-.76,1.14],[-.66,.42]],[[-.12,.5],[-.52,1.04]]);
+  engine(-1.02,0,.2);
+  shell([[.85,.26],[.6,.5],[-.66,.5],[-.92,.3],[-.92,-.3],[-.66,-.5],[.6,-.5],[.85,-.26]],.5);
+  g.fillStyle=M;g.fillRect(-.66,-.5,.09,1.0);
+  for(const x of[.46,.12,-.22])for(const y of[-.24,.24]){g.fillStyle='#04060d';g.beginPath();g.arc(x,y,.14,0,TAU2);g.fill();dot(x,y,.13,M);}
+  dot(.86,0,.13,Lt);}
  return satCache[id]=c;
 }
 /* ============ 보스 함선 아트: 부위별(주 선체·장갑판·함교·격납고·엔진·포대·표시등)로 구성 ============ */
@@ -4253,10 +4265,11 @@ function render(){
  if(G.weapons.some(w=>SATK[w.id])){ctx.strokeStyle='rgba(124,245,255,.16)';ctx.lineWidth=1;ctx.setLineDash([2,6]);for(const q of[17,25]){ctx.beginPath();ctx.arc(CX,CY,CORE+q*S,0,TAU);ctx.stroke();}ctx.setLineDash([]);}
  for(const w of G.weapons){if(!SATK[w.id]||w.sx===undefined)continue;const L=w.g>=LEG,z=10*S*1.8*(L?1.15:1),a=w.aim===undefined?w.sa:w.aim;
   if(L){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5;const q=z*1.5;ctx.drawImage(glow('#FFC94D'),w.sx-q,w.sy-q,q*2,q*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
+  {const q=z*1.15;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.3+.08*Math.sin(now*2.2+w.sa);ctx.drawImage(glow(satCol(w)),w.sx-q,w.sy-q,q*2,q*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;} // 고유색 후광: 작은 화면에서도 위성 색으로 무기 구분
   ctx.save();ctx.translate(w.sx,w.sy);ctx.rotate(a);ctx.drawImage(satSprite(SATMAP[w.id]||w.id),-z,-z,z*2,z*2);ctx.restore();
   if(w.myth){const mc=LCOL[w.id];ctx.globalCompositeOperation='lighter';ctx.strokeStyle=mc;ctx.lineWidth=1.6*S;ctx.globalAlpha=.85;for(const o of[0,2.1,4.2]){ctx.beginPath();ctx.arc(w.sx,w.sy,z*1.15,-now*3+o,-now*3+o+1.2);ctx.stroke();}const q=z*1.6;ctx.globalAlpha=.4;ctx.drawImage(glow(mc),w.sx-q,w.sy-q,q*2,q*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
   { // 지구와의 교신: 데이터 링크 + 색이 다른 표시등이 엇갈려 점멸
-   const ex=CX+Math.cos(w.sa)*(CORE+2*S),ey=CY+Math.sin(w.sa)*(CORE+2*S),lc=w.myth?LCOL[w.id]:w.id==='repair'?'#7CFF9E':w.id==='laser'?'#7CF5FF':w.id==='turret'?'#FFE14D':'#FF9A5C';
+   const ex=CX+Math.cos(w.sa)*(CORE+2*S),ey=CY+Math.sin(w.sa)*(CORE+2*S),lc=satCol(w);
    ctx.strokeStyle=lc;ctx.globalAlpha=.16+.1*Math.sin(now*3+w.sa);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(w.sx,w.sy);ctx.lineTo(ex,ey);ctx.stroke();
    ctx.globalCompositeOperation='lighter';
    for(let i=0;i<3;i++){const ph=(now*.8+i*.37+w.sa)%1,up=i%2,k=up?ph:1-ph,px=ex+(w.sx-ex)*k,py=ey+(w.sy-ey)*k,q=2.6*S;ctx.globalAlpha=.9*Math.sin(ph*Math.PI);ctx.drawImage(glow(up?'#FFC94D':lc),px-q,py-q,q*2,q*2);}
@@ -4265,7 +4278,7 @@ function render(){
    if(L){ctx.globalAlpha=.8;ctx.strokeStyle='#FFC94D';ctx.lineWidth=1.3*S;for(const o of[0,Math.PI]){ctx.beginPath();ctx.arc(w.sx,w.sy,z*.95,now*2.5+o,now*2.5+o+1.6);ctx.stroke();}} // 전설: 에너지 고리
    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
   const ch=w.id==='laser'?clamp(1-w.cd/1.2,0,1):(w.fl>0?1:0);
-  if(ch>0){const k=w.id==='laser'?.8:.85,lx=w.sx+Math.cos(a)*z*k,ly=w.sy+Math.sin(a)*z*k,q=(3+7*ch)*S;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.65*ch;ctx.drawImage(glow(w.myth?LCOL[w.id]:w.id==='repair'?'#7CFF9E':w.id==='missile'?'#FF7A3D':w.id==='turret'?'#FFE14D':'#FFF3C4'),lx-q,ly-q,q*2,q*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}}
+  if(ch>0){const k=w.id==='laser'?.8:.85,lx=w.sx+Math.cos(a)*z*k,ly=w.sy+Math.sin(a)*z*k,q=(3+7*ch)*S;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.65*ch;ctx.drawImage(glow(satCol(w)),lx-q,ly-q,q*2,q*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}}
  ctx.globalCompositeOperation='lighter';
  for(const sw of G.sweeps){const a=sw.a||sw.a0,ox=sw.w.sx,oy=sw.w.sy,L=900*S,ex=ox+Math.cos(a)*L,ey=oy+Math.sin(a)*L,k=Math.min(1,sw.t*6,(sw.l-sw.t)*6);ctx.lineCap='round';
   for(const[lw,al,c]of[[30,.22,'hsl('+(now*200%360)+',100%,60%)'],[18,.35,'hsl('+((now*200+120)%360)+',100%,62%)'],[9,.6,MCOL],[3.5,1,'#FFFFFF']]){ctx.globalAlpha=al*k;ctx.strokeStyle=c;ctx.lineWidth=lw*S;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ex,ey);ctx.stroke();}const q=26*S;ctx.globalAlpha=k;ctx.drawImage(glow('#FFFFFF'),ox-q,oy-q,q*2,q*2);}
