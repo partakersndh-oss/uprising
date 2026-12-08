@@ -1723,7 +1723,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.1.9'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.2.0'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -1736,12 +1736,12 @@ const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
    if(!r)return;
    if(r.currentVersionName){this.ver=String(r.currentVersionName);if(r.currentVersionCode)this.code=String(r.currentVersionCode);this.paint();}
    if(r.updateAvailability===2){this.avail=r;const k=String(r.availableVersionCode||r.availableVersionName||'?'),d=today();
-    if(!manual&&save.updSeen&&save.updSeen.k===k&&save.updSeen.d===d)return; // 같은 새 버전은 하루 한 번만 자동 안내
-    if(!manual&&this.busyUI()){this.pending=r;return;} // 이름 입력·설정 등 다른 창이 떠 있거나 게임 중이면 메뉴로 돌아왔을 때 안내
+    if(manual!=='launch'&&!manual&&save.updSeen&&save.updSeen.k===k&&save.updSeen.d===d)return; // 게임을 켤 때는 매번 안내, 앱 복귀 때는 같은 새 버전을 하루 한 번만
+    if(manual!==true&&this.busyUI()){this.pending=r;return;} // 이름 입력·설정 등 다른 창이 떠 있거나 게임 중이면 메뉴로 돌아왔을 때 안내
     save.updSeen={k,d};persist();this.open(r);}
    else if(r.updateAvailability===3&&r.immediateUpdateAllowed){return Promise.resolve(U.performImmediateUpdate()).catch(()=>{});} // 업데이트 도중 앱으로 돌아온 경우 이어서 진행
-   else if(manual)toast(T('up_none'));
-  }).catch(()=>{if(manual)toast(T('up_fail'));});},
+   else if(manual===true)toast(T('up_none'));
+  }).catch(()=>{if(manual===true)toast(T('up_fail'));});},
  busyUI(){return !$('#menu').classList.contains('on')||!!document.querySelector('.scr.dim.on');},
  open(r){this.pending=null;$('#updCur').textContent='v'+this.ver;$('#updNew').textContent=r.availableVersionName?'v'+r.availableVersionName:(r.availableVersionCode?'#'+r.availableVersionCode:'NEW');$('#upd').classList.add('on');try{sfx.legend();}catch(e){}},
  go(){$('#upd').classList.remove('on');const U=this.plug();if(!U)return;
@@ -1749,9 +1749,9 @@ const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
   if(this.avail&&this.avail.immediateUpdateAllowed)Promise.resolve(U.performImmediateUpdate()).then(res=>{if(res&&res.code===3)store();}).catch(store); /* 3=FAILED */
   else store();}
 };
-setTimeout(()=>{try{Upd.info().then(()=>Upd.check(false));
+setTimeout(()=>{try{Upd.info().then(()=>Upd.check('launch'));
   const A=Upd.app();if(A&&A.addListener)A.addListener('resume',()=>{if($('#menu').classList.contains('on'))Upd.check(false);});}catch(e){}
-  setInterval(()=>{const r=Upd.pending;if(r&&!Upd.busyUI()){save.updSeen={k:String(r.availableVersionCode||r.availableVersionName||'?'),d:today()};persist();Upd.open(r);}},2500);},4000);
+  setInterval(()=>{const r=Upd.pending;if(r&&!Upd.busyUI()){save.updSeen={k:String(r.availableVersionCode||r.availableVersionName||'?'),d:today()};persist();Upd.open(r);}},2500);},2500);
 
 /* ============ 결제 브리지 ============
    실제 앱에서는 Google Play 결제(네이티브 플러그인이 window.NativeBilling.purchase(sku)로 연결)를 호출하고,
