@@ -1659,6 +1659,10 @@ function soundUI(){const v=save.vol;
    실제 앱(Capacitor + @capacitor-community/admob)에서는 네이티브 보상형 광고를,
    웹 미리보기에서는 테스트용 가짜 광고 화면을 띄웁니다. */
 const ADMOB_REWARDED_ID='ca-app-pub-3371973556973091/6947592151'; // 실제 보상형 광고 단위 ID (2026-12-02 교체 완료)
+/* ★ 광고 모드 스위치 — 비공개 테스트 기간에는 true(구글 공식 테스트 광고: 신규 AdMob 앱 승인 전에도 항상 뜸, 수익 없음)
+   ★ 프로덕션 출시 전에 반드시 false 로 바꿔 실제 광고(ADMOB_REWARDED_ID)로 전환할 것 */
+const ADS_TEST_MODE=true;
+const ADMOB_TEST_REWARDED_ID='ca-app-pub-3940256099942544/5224354917'; // 구글 공식 보상형 테스트 광고 단위
 /* 네이티브 보상형 광고(@capacitor-community/admob 6.x)
    · 앱 시작 때 initialize → 보상형 광고를 미리 받아 둠(누르자마자 재생, 실패율↓)
    · showRewardVideoAd 는 '보상'을 받을 때만 끝나므로, 중간에 닫으면 Dismissed 이벤트로 마무리(예전엔 여기서 영영 멈춰 이후 광고 버튼이 전부 먹통)
@@ -1667,14 +1671,14 @@ const AD_FALLBACK={chest:1,boost:1,revive:1,reroll:1,repair:1},AD_FALLBACK_MAX=6
 const AdMobX={init:null,loaded:false,loading:null,code:'',
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AdMob)||null;},
  start(){const A=this.plug();if(!A)return Promise.resolve(false);
-  if(!this.init)this.init=Promise.resolve(A.initialize({initializeForTesting:false})).then(()=>{
+  if(!this.init)this.init=Promise.resolve(A.initialize({initializeForTesting:ADS_TEST_MODE})).then(()=>{
     try{A.addListener('onRewardedVideoAdFailedToLoad',e=>{this.code=String(e&&e.code!=null?e.code:'load');});}catch(e){}return true;})
    .catch(()=>{this.init=null;return false;});
   return this.init;},
  load(){const A=this.plug();if(!A)return Promise.resolve(false);if(this.loaded)return Promise.resolve(true);if(this.loading)return this.loading;
   this.loading=this.start().then(()=>new Promise(res=>{let fin=false;
    const to=setTimeout(()=>{if(!fin){fin=true;this.code='timeout';res(false);}},12000);
-   Promise.resolve(A.prepareRewardVideoAd({adId:ADMOB_REWARDED_ID})).then(()=>{if(fin){this.loaded=true;return;}fin=true;clearTimeout(to);this.loaded=true;this.code='';res(true);})
+   Promise.resolve(A.prepareRewardVideoAd(ADS_TEST_MODE?{adId:ADMOB_TEST_REWARDED_ID,isTesting:true}:{adId:ADMOB_REWARDED_ID})).then(()=>{if(fin){this.loaded=true;return;}fin=true;clearTimeout(to);this.loaded=true;this.code='';res(true);})
     .catch(()=>{if(fin)return;fin=true;clearTimeout(to);if(!this.code)this.code='load';res(false);});
   })).then(v=>{this.loading=null;return v;});
   return this.loading;},
@@ -1718,7 +1722,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.1.4'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.1.5'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
