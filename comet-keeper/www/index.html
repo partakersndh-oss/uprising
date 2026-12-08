@@ -1566,30 +1566,31 @@ function setMute(m){save.mute=m;persist();applyVol();soundUI();}
    · 메인 화면: boss.mp3(기존과 동일) · 전투: battle1~3을 판마다 번갈아, 한 판이 길면 곡 한 바퀴가 끝날 때 다음 곡으로 교차 전환 · 보스 등장 중: boss.mp3
    · 메모리 절약: 압축 상태로 보관하고 지금 곡 + 다음 전투곡 + 보스곡만 디코딩(2분 스테레오 한 곡 디코딩 ≈ 40MB)
    · 반복 이음매: MP3 앞뒤 인코더 무음을 자동 감지해 반복 구간에서 제외 */
-const MUSF={boss:'music/boss.mp3',battle1:'music/battle1.mp3',battle2:'music/battle2.mp3',battle3:'music/battle3.mp3'},BATTLE=['battle1','battle2','battle3'],mbuf={},mraw={},mdec={},mloop={};
-let mcur=null,msrc=null,mgain=null,mStart=0,mLen=0;
-function musRaw(k){if(mraw[k])return mraw[k];const E=window.__MUS;
- return mraw[k]=(E&&E[k]?fetch('data:audio/mpeg;base64,'+E[k]).then(r=>r.arrayBuffer()).catch(()=>{const b=atob(E[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer;}):fetch(MUSF[k]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})).catch(()=>null);}
-function musTrim(buf){const sr=buf.sampleRate,n=buf.length,lim=Math.min(n>>1,Math.round(sr*.25));let s=0,e=n;const ch=[];for(let c=0;c<buf.numberOfChannels;c++)ch.push(buf.getChannelData(c));
- const loud=i=>{for(const d of ch)if(Math.abs(d[i])>1e-4)return true;return false;};while(s<lim&&!loud(s))s++;while(e>n-lim&&!loud(e-1))e--;return {s:s/sr,e:e/sr};}
-function musNeed(k){if(!AC||mbuf[k]||mdec[k]||!MUSF[k])return;mdec[k]=musRaw(k).then(b=>b?AC.decodeAudioData(b.slice(0)):null).then(buf=>{if(buf){mbuf[k]=buf;mloop[k]=musTrim(buf);}mdec[k]=null;}).catch(()=>{mdec[k]=null;});}
-function musGC(keep){for(const k in mbuf)if(!keep.includes(k)&&k!==mcur)delete mbuf[k];}
-function loadMusic(){if(NOMUSIC||!AC)return;musNeed('boss');}
+const MUSF={boss:'music/boss.mp3',battle1:'music/battle1.mp3',battle2:'music/battle2.mp3',battle3:'music/battle3.mp3'},BATTLE=['battle1','battle2','battle3'];
+/* v1.1.7 렉 수정: 곡 전체를 디코딩해 메모리에 올리던 방식(곡당 25~48MB, 동시에 최대 3곡 ≈ 110MB + 곡 전환 때 디코딩 부하)을
+   <audio> 스트리밍 재생으로 교체 — WebAudio 음악 버스(FG)에 연결해 음량·음소거·교차 전환은 그대로. 음악 메모리 수 MB */
+const mel={},mgn={},mbad={};let mcur=null;
+function musEl(k){if(mel[k])return mel[k];if(mbad[k]||!MUSF[k]||!AC)return null;
+ try{const E=window.__MUS,a=new Audio();a.preload='auto';a.loop=true;a.src=E&&E[k]?'data:audio/mpeg;base64,'+E[k]:MUSF[k];
+  a.addEventListener('error',()=>{mbad[k]=1;if(mcur===k)mcur=null;});
+  const g=AC.createGain();g.gain.value=0;AC.createMediaElementSource(a).connect(g);g.connect(FG);mel[k]=a;mgn[k]=g;return a;}catch(e){mbad[k]=1;return null;}}
+function loadMusic(){if(NOMUSIC||!AC)return;musEl('boss');}
 const IN_RUN={play:1,levelup:1,pause:1,cut:1,chest:1,dead:1,adwait:1,boom:1};
 function musNextBattle(k){return BATTLE[(BATTLE.indexOf(k)+1)%BATTLE.length];}
 function musWant(){if(!G||!IN_RUN[G.state])return 'boss';if(G.bossE&&!G.bossE.dead)return 'boss';return G.mTrack||BATTLE[(save.mRot||0)%3];}
+function musPlay(a){try{const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
 function musicFile(){ // 파일 음악이 재생 중이면 true (합성 음악은 파일을 못 불러왔을 때만 대신 재생)
- const t=AC.currentTime;
+ const t=AC.currentTime,cur=mcur&&mel[mcur];
  // 전투곡 한 바퀴가 끝나기 1초 전에 다음 전투곡으로 넘김(긴 판에서도 같은 곡만 반복되지 않게)
- if(G&&IN_RUN[G.state]&&mcur&&mcur.startsWith('battle')&&mcur===G.mTrack&&mLen>0&&t-mStart>=mLen-1){G.mTrack=musNextBattle(mcur);save.mRot=BATTLE.indexOf(G.mTrack);} // 다음 판은 마지막으로 들은 곡의 다음 곡부터
- const want=musWant(),nb=IN_RUN[G&&G.state]?musNextBattle(G.mTrack||'battle1'):BATTLE[((save.mRot||0)+1)%3];
- musNeed(want);musNeed('boss');musNeed(nb);musGC([want,'boss',nb]);
- if(!mbuf[want])return !!mcur; // 아직 디코딩 중이면 지금 곡 유지
- if(mcur!==want){if(msrc){const og=mgain,os=msrc;og.gain.cancelScheduledValues(t);og.gain.setTargetAtTime(0,t,.35);setTimeout(()=>{try{os.stop();}catch(e){}},1800);}
-  const lp=mloop[want]||{s:0,e:mbuf[want].duration};
-  msrc=AC.createBufferSource();msrc.buffer=mbuf[want];msrc.loop=true;msrc.loopStart=lp.s;msrc.loopEnd=lp.e;mgain=AC.createGain();mgain.gain.setValueAtTime(0,t);mgain.gain.linearRampToValueAtTime(1,t+.9);msrc.connect(mgain);mgain.connect(FG);msrc.start(t,lp.s);mcur=want;mStart=t;mLen=lp.e-lp.s;}
- return true;}
-window.__ck_mus={get cur(){return mcur},want:()=>musWant(),get decoded(){return Object.keys(mbuf)},get G(){return G},get len(){return mLen},get start(){return mStart},age:s=>{mStart-=s;},get loop(){return mcur&&mloop[mcur]},get src(){return msrc&&{ls:msrc.loopStart,le:msrc.loopEnd,loop:msrc.loop}}};
+ if(G&&IN_RUN[G.state]&&cur&&mcur.startsWith('battle')&&mcur===G.mTrack&&cur.duration>0&&cur.currentTime>=cur.duration-1){G.mTrack=musNextBattle(mcur);save.mRot=BATTLE.indexOf(G.mTrack);} // 다음 판은 마지막으로 들은 곡의 다음 곡부터
+ const want=musWant(),a=musEl(want);
+ if(!a)return !!(cur&&!cur.paused);
+ if(mcur!==want){
+  if(cur){const og=mgn[mcur],k=mcur;og.gain.cancelScheduledValues(t);og.gain.setTargetAtTime(0,t,.35);setTimeout(()=>{if(mcur!==k)try{mel[k].pause();}catch(e){}},1800);}
+  try{a.currentTime=0;}catch(e){}const g=mgn[want];g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.9);musPlay(a);mcur=want;}
+ else if(a.paused&&!document.hidden)musPlay(a);
+ return !a.paused||a.readyState<2;}
+window.__ck_mus={get cur(){return mcur},want:()=>musWant(),get decoded(){return Object.keys(mel)},get G(){return G},get len(){const a=mcur&&mel[mcur];return a?a.duration||0:0},get pos(){const a=mcur&&mel[mcur];return a?a.currentTime:0},seek:s=>{const a=mcur&&mel[mcur];if(a)a.currentTime=s;},get playing(){const a=mcur&&mel[mcur];return !!(a&&!a.paused)}};
 function tone(f,d,type,v,slide,t0,out,att){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=t0||AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+(att||.006));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out||SG);if(out===DL||out===RV)g.connect(SG);o.start(t);o.stop(t+d+.03);}catch(e){}}
 function noise(d,v,f0,f1,type,t0,out){if(!AC)return;try{const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain(),t=t0||AC.currentTime;s.buffer=NB;s.loop=true;fl.type=type||'lowpass';fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+d);
@@ -1722,7 +1723,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.1.6'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.1.7'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -4934,7 +4935,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 function pause(){if(G&&G.state==='play'){G.state='pause';G.hold=false;ptrs.clear();
  $('#pauseW').innerHTML=G.weapons.map(w=>{const d=WD[w.id];return '<div class="card" style="--ec:'+ELEM[d.el].c+';padding:7px 10px"><div class="ic" style="width:34px;height:34px;font-size:20px">'+d.ic+'</div><div><b style="font-size:13px">'+d.n+'</b><div class="meta"><span class="el">'+ELEM[d.el].n+'</span><span class="tr">'+d.tr+'</span>'+(w.myth?'':stars(w.g))+'</div>'+(w.myth?'':statBars(w))+(!w.myth&&partnerOf(w.id)?'<p style="color:'+MCOL+';font-size:10.5px;margin-top:4px">✦ '+partnerOf(w.id).m.n+' = +'+WD[partnerOf(w.id).p].n+(has(partnerOf(w.id).p)?T('b2_180')+FUSE_SUB:T('b2_055'))+'</p>':'')+'</div><div class="rt" style="color:'+(w.myth?MCOL:GCOL[w.g-1])+'">'+(w.myth?T('b2_040'):GRADE[w.g-1])+'</div></div>';}).join('');
  show('pause');}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();try{if(AC){if(document.hidden)AC.suspend();else AC.resume();}}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();try{if(AC){if(document.hidden)AC.suspend();else AC.resume();}}catch(e){}if(document.hidden)for(const k in mel)try{mel[k].pause();}catch(e){}}); // 백그라운드에선 음악 스트림도 멈춤(복귀하면 musicTick이 이어서 재생)
 addEventListener('blur',()=>{ptrs.clear();if(G)G.hold=false;});
 
 const on=(id,f)=>$('#'+id).addEventListener('click',e=>{e.stopPropagation();audio();f();});
