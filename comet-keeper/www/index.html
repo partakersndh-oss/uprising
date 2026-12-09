@@ -1742,7 +1742,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.3.1'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.3.2'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -2216,10 +2216,12 @@ function startRush(){
  G.rush={k,dirs,t:2.8};G.rushDirs=dirs;G.rushAll=!k;G.rushShow=8;G.banner=2.8;G.bannerDur=2.8;G.bannerTx=T('b2_105');
  G.bannerSub=k?['',T('b2_059'),T('b2_038'),T('b2_058'),T('b2_066')][k]+T('b2_161'):T('b2_160');sfx.alarm();buzz(40);
 }
+const ECAP=[150,130,110,90];
+function liveN(){let n=0;for(const e of G.enemies)if(!e.dead&&e.type!=='orb')n++;return n;}
 function doRush(){
  const r=G.rush,w=G.wave+Math.round((G.cwo||0)*.5);G.rush=null;G.rushT=(Math.max(9,19-w*.6)+rnd(0,4))*(G.mode==='stage'?1.45:1); // 사방에서 몰려오는 대군 습격 빈도 상향(기존 11~26초 → 약 9~23초 간격으로 더 잦게)
- const n=Math.round(Math.min(300,28+w*9)),edge=a=>{const ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a));return Math.max(300*S,Math.min(ca>1e-3?(W/2)/ca:1e9,sa>1e-3?(H/2)/sa:1e9)+22*S);}; // 물량 상한·성장폭을 더 올려(260→300, 웨이브당 증가량 8→9) 후반 웨이브까지도 습격 규모가 계속 커지도록 함
- const put=(t,a,d)=>{const e=spawn(t,CX+Math.cos(a)*d,CY+Math.sin(a)*d);e.sp*=.8;};
+ const n0=Math.round(Math.min(300,28+w*9)),room=Math.max(24,ECAP[PQ.lv]-liveN()),n=Math.min(n0,room),boost=Math.min(3,n0/n),edge=a=>{const ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a));return Math.max(300*S,Math.min(ca>1e-3?(W/2)/ca:1e9,sa>1e-3?(H/2)/sa:1e9)+22*S);}; // 물량 상한·성장폭을 더 올려(260→300, 웨이브당 증가량 8→9) 후반 웨이브까지도 습격 규모가 계속 커지도록 함
+ const put=(t,a,d)=>{const e=spawn(t,CX+Math.cos(a)*d,CY+Math.sin(a)*d);e.sp*=.8;if(boost>1.01){e.hp*=boost;e.mhp*=boost;e.val=Math.round(e.val*boost);}}; // v1.3.2 물량 상한으로 줄어든 만큼 체력·보상 보정
  const aceP=Math.min(.9,.25+w*.035); // 방향별 중간보스 동반 확률 — 웨이브가 오를수록 거의 매번 섞여 나옴
  if(!r.k){const aceN=w>=4?Math.min(3,1+Math.floor(w/12)):0;for(let i=0;i<aceN;i++){const a=(i+.5)*TAU/Math.max(aceN,1)+rnd(-.1,.1);spawnAce(null,CX+Math.cos(a)*(edge(a)+40*S),CY+Math.sin(a)*(edge(a)+40*S));} // 전방위 포위 습격도 중간보스가 원형 대형 곳곳에 섞여서 등장(기존엔 전무했음)
   if(w>=9)for(let i=0;i<Math.min(3,1+Math.floor(w/14));i++){const a=rnd(TAU);spawn(Math.random()<.5?'bomber':'ufo',CX+Math.cos(a)*(edge(a)+40*S),CY+Math.sin(a)*(edge(a)+40*S));} // 전방위 포위 습격에도 폭격기·UFO 같은 신형 지원기가 섞여 등장
@@ -2256,11 +2258,11 @@ function pickType(){if(G.mode==='dun'){const r=Math.random();return r<.42?'basic
   if(x[0]==='siege'&&G.enemies.filter(e=>e.type==='siege').length>=2)return 'basic';
   return x[0];}}return 'basic';}
 
-function spark(x,y,col,n,sp=140){const pc=PQ.parts[PQ.lv];if(G.parts.length>pc)return;if(PQ.lv>=2)n=Math.ceil(n*(PQ.lv>=3?.5:.7));for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(.3,1)*sp*S,hot=Math.random()<.22;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:rnd(.25,.55),col:hot?'#FFFFFF':col,s:rnd(1.5,3.5)*S*(hot?.7:1)});}} // 입자 일부를 백열색으로 섞어 모든 무기의 타격 스파크가 더 반짝이는 느낌으로
+function spark(x,y,col,n,sp=140){const pc=PQ.parts[PQ.lv]*(G.crowd?.5:1);if(G.parts.length>pc)return;if(PQ.lv>=2)n=Math.ceil(n*(PQ.lv>=3?.5:.7));for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(.3,1)*sp*S,hot=Math.random()<.22;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:rnd(.25,.55),col:hot?'#FFFFFF':col,s:rnd(1.5,3.5)*S*(hot?.7:1)});}} // 입자 일부를 백열색으로 섞어 모든 무기의 타격 스파크가 더 반짝이는 느낌으로
 function text(x,y,s,col,big){s=String(s).replace(/\u00AD/g,'');if(big){const m=Math.min(W/2,(s.length*7+14)*S);x=clamp(x,m,W-m);y=Math.max(y,96*S);}
  if(!big){const r2=(46*S)*(46*S);for(const o of G.texts)if(o.s===s&&o.t<.4&&(o.x-x)*(o.x-x)+(o.y-y)*(o.y-y)<r2)return;} // 같은 자리에 같은 문구가 연달아 뜨면 하나로(예: '중력 압착!' 도배 방지)
  if(G.texts.length<PQ.texts[PQ.lv])G.texts.push({x,y,s,col,t:0,big});}
-function ring(x,y,r,R,l,col){if(G.rings.length<60)G.rings.push({x,y,r,R,t:0,l,col});}
+function ring(x,y,r,R,l,col){if(G.rings.length<(G.crowd?28:60))G.rings.push({x,y,r,R,t:0,l,col});}
 function wname(id){const w=WEAPONS.find(x=>x.id===id);return w?w.n:'';} // 무기 런타임 상태 객체(w)엔 이름 필드가 없어 카탈로그(WEAPONS)에서 현재 언어로 번역된 표시 이름을 조회
 
 /* ---- 피해 처리: 속성 효과 + 속성 반응 ---- */
@@ -2701,6 +2703,7 @@ function update(dt){
    if(G.wave===10||G.wave===15||G.wave===20)G.bannerSub+=(G.bannerSub?'  ':'')+T('b2_111');}}}
  if(G.state!=='play')return;
  G.spawnT-=dt;
+ if(G.spawnT<=0&&G.enemies.length>ECAP[PQ.lv]&&liveN()>=ECAP[PQ.lv])G.spawnT=.25; // v1.3.2 적이 상한에 닿으면 일반 소환을 잠시 미룸
  if(G.spawnT<=0){const w=cwv(),wi=G.wave+(G.cwo||0)*.35,boss=G.bossPending;const sty=curSty();G.spawnT=Math.max(.06,1.1*Math.pow(.915,wi-1))*(wi<=4?1.15:1)*(boss?1.6:1)*(G.mode==='dun'?.5:1)*(G.mut==='swarm'?.55:1)*(STY_SP[sty]||1)*rnd(.7,1.3);const roll=Math.random(); // 기본 전투기 물량전이 기본이 되도록 평상시 소환 간격 단축(1.5→1.1, 저웨이브 배율 1.35→1.15, 보스전 배율 1.9→1.6) + 편대(squad) 출현 빈도 상향(14%→22%)
   if(G.wgSkip>0)G.wgSkip--; // 편대가 나온 만큼 일반 소환을 건너뛰어 화면의 적 총량은 그대로 유지(렉 방지)
   else if(w>=5&&roll>.93&&!boss&&G.mode!=='dun'&&!(G.wgT>0)&&G.enemies.length<120&&spawnWing()){G.wgT=rnd(5,8);G.wgSkip=Math.round(G.wings[G.wings.length-1].n*.85);} // v1.3.1 편대 비행 신형기(교차·선회·방패 편대)
@@ -4493,22 +4496,21 @@ function render(){
  const now=performance.now()/1000;
  if(now-cacheChkT>.35&&!(G&&IN_RUN[G.state])){cacheChkT=now;try{cacheTick();}catch(e){}} // v1.1.9: 게임 중에는 GPU 읽기 검사 중지(주기적 멈칫 원인) — 메뉴·복귀·그래픽 복구 때만 검사 // v0.40.7: 0.35초마다 캔버스 1개만 검사(기존: 0.6초마다 적 종류 수만큼 + 1.5초마다 20여 개를 한꺼번에 GPU에서 읽어와 주기적으로 뚝뚝 끊겼음)
  drawSpace(now);
- for(const st of starsBg){
+ ctx.globalCompositeOperation='lighter';for(const st of starsBg){
   const y=(st.y+now*st.d)%H,tw=clamp(.2+.62*Math.pow(Math.abs(Math.sin(now*st.v+st.p)),1.7)+.1*Math.max(0,Math.sin(now*st.v2+st.p2)),0,1),gc=st.c==='#ffffff'?'#CFE0FF':st.c;
-  ctx.globalCompositeOperation='lighter';
   if(st.spark){const z=st.s*6*S+2.5*S;ctx.globalAlpha=tw*.85;ctx.drawImage(glow(gc),st.x-z,y-z,z*2,z*2);
    ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(st.x,y,z*.2,0,TAU);ctx.fill();
    {const L=z*1.9;ctx.globalAlpha=tw*.6;ctx.drawImage(diffStarSpr(st.c),st.x-L,y-L,L*2,L*2);ctx.globalAlpha=1;}} // 기존 두꺼운 십자선 → 실제 우주사진처럼 가늘고 끝으로 갈수록 투명해지는 회절광 스파이크
-  else{const z=st.s*2.4*S+.6*S;ctx.globalAlpha=tw*.9;ctx.drawImage(glow(gc),st.x-z,y-z,z*2,z*2);
+  else{const z=st.s*2.4*S+.6*S;if(!G.crowd){ctx.globalAlpha=tw*.9;ctx.drawImage(glow(gc),st.x-z,y-z,z*2,z*2);}
    ctx.globalAlpha=tw;ctx.fillStyle=st.c;ctx.fillRect(st.x-st.s*.5,y-st.s*.5,st.s,st.s);}
-  ctx.globalCompositeOperation='source-over';
- }
+
+ }ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=1;
  if(G.shake>0){const k=G.shake*18*S;ctx.translate(rnd(-k,k),rnd(-k,k));}
  // 궤도 가이드
  ctx.lineWidth=1;ctx.setLineDash([3,7]);ctx.strokeStyle='rgba(140,170,255,.16)';
  ctx.beginPath();ctx.arc(CX,CY,Rmin,0,TAU);ctx.stroke();ctx.beginPath();ctx.arc(CX,CY,Rmax,0,TAU);ctx.stroke();ctx.setLineDash([]);
- ctx.strokeStyle='rgba(140,170,255,.22)';for(let i=0;i<36;i++){const a=i*TAU/36+now*.05,c=Math.cos(a),q=Math.sin(a),l=(i%3?3:7)*S;ctx.beginPath();ctx.moveTo(CX+c*Rmax,CY+q*Rmax);ctx.lineTo(CX+c*(Rmax+l),CY+q*(Rmax+l));ctx.stroke();}
+ ctx.strokeStyle='rgba(140,170,255,.22)';ctx.beginPath();for(let i=0;i<36;i++){const a=i*TAU/36+now*.05,c=Math.cos(a),q=Math.sin(a),l=(i%3?3:7)*S;ctx.moveTo(CX+c*Rmax,CY+q*Rmax);ctx.lineTo(CX+c*(Rmax+l),CY+q*(Rmax+l));}ctx.stroke();
  ctx.strokeStyle=col+'22';ctx.lineWidth=5*S;ctx.beginPath();ctx.arc(CX,CY,G.r,0,TAU);ctx.stroke();ctx.strokeStyle=col+'66';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(CX,CY,G.r,0,TAU);ctx.stroke();
  if(G.rushShow>0&&G.state!=='menu'){const pre=!!G.rush,a=pre?.45+.45*Math.sin(now*14):clamp(G.rushShow/5,0,1)*.5,R1=Rmax+16*S;ctx.strokeStyle='#FF3B30';ctx.fillStyle='#FF3B30';ctx.lineCap='butt';
   if(G.rushAll){ctx.globalAlpha=a*.8;ctx.lineWidth=5*S;ctx.setLineDash([14*S,8*S]);ctx.beginPath();ctx.arc(CX,CY,R1,now*.5,now*.5+TAU);ctx.stroke();ctx.setLineDash([]);}
@@ -4557,10 +4559,10 @@ function render(){
  // 조각 + 적 글로우
  ctx.globalCompositeOperation='lighter';
  const gs=glow('#7CF5FF'),gsBig=glow('#FFC94D');for(const h of G.shards){const big=h.c==='#FFC94D',z=(big?12:8)*S;ctx.drawImage(big?gsBig:gs,h.x-z,h.y-z,z*2,z*2);} /* 보스·에이스 보상 조각은 금색+확대 글로우로 일반 조각과 구분 */
- let nvis=0;for(const e of G.enemies)if(e.x>-20&&e.x<W+20&&e.y>-20&&e.y<H+20)nvis++;const crowd=nvis>(PQ.lv>=1?40:60)||PQ.lv>=2,LOD=crowd; // 화면 안 적 수 기준 군중 LOD(발광·상태 효과 간소화)
+ let nvis=0;for(const e of G.enemies)if(e.x>-20&&e.x<W+20&&e.y>-20&&e.y<H+20)nvis++;const crowd=nvis>(PQ.lv>=1?36:50)||PQ.lv>=2,LOD=crowd; // 화면 안 적 수 기준 군중 LOD(발광·상태 효과 간소화)
  {for(const e of G.enemies){const z=e.rad*(e.gold>=2?3.6:2.6);if(e.x<-z||e.x>W+z||e.y<-z||e.y>H+z)continue;if(crowd&&!(e.elite||e.gold||e.type==='ace'||e.type==='boss'||e.rad>=13*S))continue;if(PQ.lv>=3&&e.type!=='boss'&&e.type!=='ace')continue;const g=glow(e.elite||e.gold?'#FFC94D':e.col);ctx.globalAlpha=.5;ctx.drawImage(g,e.x-z,e.y-z,z*2,z*2);}}/* 대군 습격 최대치(260기) 상향에 맞춰 글로우 렌더 상한도 함께 상향 — 대규모 몰려옴 장면에서 일부만 빛나 보이는 어색함 방지 */
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
- let ind=0;
+ let ind=0;const BT0=ctx.getTransform(),HB=[];G.crowd=crowd;
  for(const e of G.enemies){
   if(e.cloak){ctx.strokeStyle=e.col;ctx.globalAlpha=.12+.1*Math.sin(now*20);ctx.lineWidth=1.5*S;ctx.setLineDash([3,6]);ctx.beginPath();ctx.arc(e.x,e.y,e.rad*1.3,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;continue;}
   if(e.type==='orb'){ // 적 플라즈마탄: 백열 핵 + 가늘어지는 꼬리 + 회전 고리
@@ -4575,18 +4577,19 @@ function render(){
    continue;}}
   const isBs=e.type==='boss',ak=artKey(e),art=ART[ak],sp=sprite(e),ang=e.type==='zig'?e.rot*1.5:Math.atan2(CY-e.y,CX-e.x),z=e.rad*(art?2.2:1.8),R=e.rad;
   if(e.rage){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;const q=R*2.6;ctx.drawImage(glow('#FF3030'),e.x-q,e.y-q,q*2,q*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
-  ctx.save();ctx.translate(e.x,e.y);ctx.rotate(ang);
-  if(art)bossEng(e,R,ak);
+  const small=LOD&&!isBs&&e.type!=='ace'&&!e.gold; // v1.3.2 군중 모드의 작은 기체: 엔진 화염·표시등·포탑 생략
+  ctx.translate(e.x,e.y);ctx.rotate(ang);
+  if(art){if(!small)bossEng(e,R,ak);}
   else if(e.type!=='orb'&&e.type!=='zig'&&e.stun<=0&&!(PQ.lv>=3&&e.rad<12*S)&&!(LOD&&!isBs&&e.rad<13*S)){ // 엔진 분사 화염 (v1.1.9: 적이 많을 땐 작은 적의 화염 생략 — 합성모드 전환이 적마다 일어나 GPU 부담)
    ctx.globalCompositeOperation='lighter';const fl=R*(.7+.6*Math.random())*(e.st===2?2.4:1),w=e.type==='boss'?.36:.2;
    ctx.fillStyle=e.col;ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(-R*1.05,-R*w);ctx.lineTo(-R*1.05-fl,0);ctx.lineTo(-R*1.05,R*w);ctx.fill();
    if(!LOD){ctx.fillStyle='#fff';ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(-R*1.05,-R*w*.5);ctx.lineTo(-R*1.05-fl*.45,0);ctx.lineTo(-R*1.05,R*w*.5);ctx.fill();}
    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
-  if(sp.bad){const q=2*z/(art?4.4:3.6);ctx.save();ctx.scale(q,q);ctx.lineJoin='round';spriteVec(ctx,sp);ctx.restore();if(sp.bad&&performance.now()>sp.retry)delete spriteCache[sp.key];}else ctx.drawImage(e.flash>0&&!isBs?sp.w:sp.c,-z,-z,z*2,z*2);if(isBs&&e.flash>0&&!sp.bad){ctx.globalAlpha=.45;ctx.drawImage(sp.w,-z,-z,z*2,z*2);ctx.globalAlpha=1;}if(art&&!(e.flash>0&&!isBs))bossTop(e,now,R,ak);
+  if(sp.bad){const q=2*z/(art?4.4:3.6);ctx.save();ctx.scale(q,q);ctx.lineJoin='round';spriteVec(ctx,sp);ctx.restore();if(sp.bad&&performance.now()>sp.retry)delete spriteCache[sp.key];}else ctx.drawImage(e.flash>0&&!isBs?sp.w:sp.c,-z,-z,z*2,z*2);if(isBs&&e.flash>0&&!sp.bad){ctx.globalAlpha=.45;ctx.drawImage(sp.w,-z,-z,z*2,z*2);ctx.globalAlpha=1;}if(art&&!small&&!(e.flash>0&&!isBs))bossTop(e,now,R,ak);
   if((e.stun>0||e.slow>0)&&!sp.bad){ctx.globalAlpha=e.stun>0?.6:.3;ctx.drawImage(sp.i,-z,-z,z*2,z*2);ctx.globalAlpha=1;}
-  if(e.armor){ctx.strokeStyle='#BFE9FF';ctx.lineWidth=2*S;ctx.globalAlpha=.5+.25*Math.sin(now*6+e.ph);ctx.beginPath();ctx.arc(0,0,R*1.5,-.85,.85);ctx.stroke();ctx.globalAlpha=1;}
+  if(e.armor&&!small){ctx.strokeStyle='#BFE9FF';ctx.lineWidth=2*S;ctx.globalAlpha=.5+.25*Math.sin(now*6+e.ph);ctx.beginPath();ctx.arc(0,0,R*1.5,-.85,.85);ctx.stroke();ctx.globalAlpha=1;}
   if(isBs&&!sp.bad)bossLights(e,now,R);
-  ctx.restore();if(isBs)bossKitDraw(e,now);
+  ctx.setTransform(BT0);if(isBs)bossKitDraw(e,now);
   if(e.lk>0){const k=Math.min(1,e.lk/.3),r=R*(1.55+.35*(1-k)),a0=now*3;ctx.save();ctx.translate(e.x,e.y);ctx.rotate(a0);ctx.strokeStyle='rgba(255,106,92,'+(.9*k)+')';ctx.lineWidth=1.8*S;for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(r,-r*.38);ctx.lineTo(r,-r);ctx.lineTo(r*.62,-r);ctx.stroke();}ctx.restore();} // 단일 집중 무기의 조준 표식
   if(e.burn>0){ // 화염: 지속 연소 - 몸 위로 일렁이는 불꽃 애니메이션(강화: 더 크고 밝게, 불씨 한 줄기 추가)
    ctx.globalCompositeOperation='lighter';const fk=.5+.5*Math.sin(now*14+e.ph);
@@ -4613,7 +4616,7 @@ function render(){
     ctx.strokeStyle='rgba(255,233,168,.55)';ctx.lineWidth=.8*S;ctx.beginPath();ctx.arc(0,0,lr,0,TAU);ctx.stroke();
     ctx.strokeStyle='rgba(255,233,168,.22)';ctx.beginPath();ctx.arc(0,0,lr*1.12,0,TAU);ctx.stroke();
     ctx.strokeStyle='rgba(255,233,168,.5)';ctx.lineWidth=1*S;
-    for(let i=0;i<24;i++){const a=i*TAU/24,l=(i%4===0?5:2.2)*S,c=Math.cos(a),s2=Math.sin(a);ctx.beginPath();ctx.moveTo(c*lr,s2*lr);ctx.lineTo(c*(lr+l),s2*(lr+l));ctx.stroke();}
+    ctx.beginPath();for(let i=0;i<24;i++){const a=i*TAU/24,l=(i%4===0?5:2.2)*S,c=Math.cos(a),s2=Math.sin(a);ctx.moveTo(c*lr,s2*lr);ctx.lineTo(c*(lr+l),s2*(lr+l));}ctx.stroke();
     ctx.lineWidth=1.6*S;ctx.setLineDash([lr*.26,lr*.22]);
     ctx.strokeStyle=e.col;ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(0,0,lr*.86,now*1.4,now*1.4+TAU);ctx.stroke();
     ctx.strokeStyle='#FFE9A8';ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(0,0,lr,-now*1.1,-now*1.1+TAU);ctx.stroke();
@@ -4638,12 +4641,14 @@ function render(){
   if((e.boss==='aegis'||e.boss==='omega'||e.boss==='emperor'||e.boss==='hive')&&e.shieldN>0){ctx.strokeStyle='#8FDCFF';ctx.fillStyle='rgba(92,200,255,.12)';ctx.lineWidth=2*S;ctx.globalAlpha=.6+.25*Math.sin(now*5);ctx.beginPath();ctx.arc(e.x,e.y,e.rad*1.75,0,TAU);ctx.fill();ctx.stroke();ctx.globalAlpha=1;}
   if(e.type==='drone'&&e.own){ctx.strokeStyle='rgba(92,200,255,.35)';ctx.lineWidth=1*S;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.own.x,e.own.y);ctx.stroke();}
   if(e.elite){ctx.strokeStyle='#FFC94D';ctx.lineWidth=1.5*S;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(e.x,e.y,R*1.55,now*2,now*2+TAU);ctx.stroke();ctx.setLineDash([]);}
-  if(e.mhp>1.5&&e.hp<e.mhp&&e.type!=='boss'&&e.type!=='ace'){const bw=R*2,bx=e.x-R,by=e.y-R*1.5-5*S;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(bx,by,bw,2.5*S);ctx.fillStyle=e.elite?'#FFC94D':'#7CFF9E';ctx.fillRect(bx,by,bw*clamp(e.hp/e.mhp,0,1),2.5*S);}
+  if(e.mhp>1.5&&e.hp<e.mhp&&e.type!=='boss'&&e.type!=='ace')HB.push(e.x-R,e.y-R*1.5-5*S,R*2,clamp(e.hp/e.mhp,0,1),e.elite?1:0);
   if(e.type==='boss'&&e.gen&&!e.decoy){ctx.strokeStyle='#FFB07A';ctx.lineWidth=2.5*S;ctx.beginPath();ctx.arc(e.x,e.y,R*1.4,-Math.PI/2,-Math.PI/2+TAU*clamp(e.hp/e.mhp,0,1));ctx.stroke();}
   // 화면 밖 적 방향 표시
   if(G.state!=='menu'&&ind<24&&e.type!=='orb'&&(e.x<-R||e.x>W+R||e.y<-R||e.y>H+R)){ind++;const ix=clamp(e.x,12*S,W-12*S),iy=clamp(e.y,12*S,H-12*S),a=Math.atan2(e.y-CY,e.x-CX),q=(e.type==='boss'?9:5)*S;
    ctx.save();ctx.translate(ix,iy);ctx.rotate(a);ctx.fillStyle=e.col;ctx.globalAlpha=.55+.3*Math.sin(now*8);ctx.beginPath();ctx.moveTo(q,0);ctx.lineTo(-q*.7,q*.8);ctx.lineTo(-q*.7,-q*.8);ctx.closePath();ctx.fill();ctx.restore();ctx.globalAlpha=1;}
  }
+ if(HB.length){const h=2.5*S;ctx.globalAlpha=1;ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();for(let i=0;i<HB.length;i+=5)ctx.rect(HB[i],HB[i+1],HB[i+2],h);ctx.fill();
+  for(const el of[0,1]){ctx.fillStyle=el?'#FFC94D':'#7CFF9E';ctx.beginPath();let any=0;for(let i=0;i<HB.length;i+=5)if(HB[i+4]===el){ctx.rect(HB[i],HB[i+1],HB[i+2]*HB[i+3],h);any=1;}if(any)ctx.fill();}}
  for(const d of G.debris){const k=d.t/d.l;ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.rot);ctx.globalAlpha=1-k*k;ctx.fillStyle='#1a2242';ctx.strokeStyle=k<.25?'#FFD9A0':d.col;ctx.lineWidth=1.2*S;ctx.beginPath();for(let i=0;i<d.n;i++){const a=i*TAU/d.n,r=d.sz*(i&1?.6:1);ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
  ctx.globalAlpha=1;
  alliesDraw(now);supplyDraw(now);
@@ -4774,9 +4779,10 @@ function render(){
   const c=q*.55*(1-k*.5);ctx.globalAlpha=Math.pow(1-k,2);ctx.drawImage(glow('#FFFFFF'),b.x-c,b.y-c,c*2,c*2);
   for(let i=0;i<5;i++){const a=i*1.26+b.x,d=q*.55,z=q*.34*(1-k);ctx.globalAlpha=(1-k)*.6;ctx.drawImage(glow(i&1?'#FFD25C':'#FF7A3D'),b.x+Math.cos(a+k*2)*d-z,b.y+Math.sin(a+k*2)*d-z,z*2,z*2);}}
  for(const f of G.flares){const k=f.t/f.l,a=(1-k);ctx.globalAlpha=a;ctx.strokeStyle='#FFFFFF';ctx.lineCap='round';ctx.lineWidth=2.2*S*a;ctx.beginPath();ctx.moveTo(f.x-f.r,f.y);ctx.lineTo(f.x+f.r,f.y);ctx.stroke();ctx.lineWidth=1.4*S*a;ctx.beginPath();ctx.moveTo(f.x,f.y-f.r*.45);ctx.lineTo(f.x,f.y+f.r*.45);ctx.stroke();ctx.globalAlpha=a*.5;ctx.strokeStyle='#9FD8FF';ctx.lineWidth=5*S*a;ctx.beginPath();ctx.moveTo(f.x-f.r*.6,f.y);ctx.lineTo(f.x+f.r*.6,f.y);ctx.stroke();}
- ctx.lineCap='round';for(const p of G.parts){ctx.globalAlpha=1-p.t/p.l;if(p.st){ctx.strokeStyle=p.col;ctx.lineWidth=p.s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.045,p.y-p.vy*.045);ctx.stroke();}else{ctx.fillStyle=p.col;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s);}}
+ ctx.lineCap='round';{const PB=new Map();for(const p of G.parts){const al=1-p.t/p.l;if(p.st){ctx.globalAlpha=al;ctx.strokeStyle=p.col;ctx.lineWidth=p.s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.045,p.y-p.vy*.045);ctx.stroke();}else{const k=p.col+(al>.75?3:al>.5?2:al>.25?1:0);let L=PB.get(k);if(!L)PB.set(k,L=[]);L.push(p.x-p.s/2,p.y-p.s/2,p.s);}}
+  for(const[k,L]of PB){ctx.globalAlpha=(+k.slice(-1)+.6)/4;ctx.fillStyle=k.slice(0,-1);ctx.beginPath();for(let i=0;i<L.length;i+=3)ctx.rect(L[i],L[i+1],L[i+2],L[i+2]);ctx.fill();}} // v1.3.2 파편을 색·밝기별로 묶어 한 번에 그림
  for(const r of G.rings){const k=r.t/r.l,rad=r.r+(r.R-r.r)*(1-(1-k)*(1-k));ctx.globalAlpha=1-k;ctx.strokeStyle=r.col;ctx.lineWidth=3*S*(1-k)+1;ctx.beginPath();ctx.arc(r.x,r.y,rad,0,TAU);ctx.stroke();
-  ctx.globalAlpha=(1-k)*.5;ctx.strokeStyle='#fff';ctx.lineWidth=1*S;ctx.beginPath();ctx.arc(r.x,r.y,rad*.93,0,TAU);ctx.stroke();} // 안쪽에 얇은 백색 에코 링을 더해 모든 무기의 충격파가 더 또렷한 SF 연출로
+  if(!G.crowd){ctx.globalAlpha=(1-k)*.5;ctx.strokeStyle='#fff';ctx.lineWidth=1*S;ctx.beginPath();ctx.arc(r.x,r.y,rad*.93,0,TAU);ctx.stroke();}} // 안쪽에 얇은 백색 에코 링을 더해 모든 무기의 충격파가 더 또렷한 SF 연출로
  ctx.strokeStyle='#FFF6B0';ctx.lineWidth=2*S;for(const b of G.bolts){const bl=b.gl||.14,bp=b.t/bl;ctx.strokeStyle=b.c||'#FFF6B0';
   if(b.gl){ // 중력 사슬 전용: 두꺼운 체인 라인 + 맥동하는 연결 노드(마디) — 기존 번개 잔상(0.14초)보다 오래 유지되고 눈에 띄게
    ctx.globalAlpha=Math.min(1,(1-bp)*1.6);ctx.lineWidth=(3.4-1.6*bp)*S;ctx.globalCompositeOperation='lighter';
@@ -4850,11 +4856,14 @@ function radar(now){
  ctx.strokeStyle='rgba(92,225,255,.18)';ctx.lineWidth=1;for(const k of[.33,.66]){ctx.beginPath();ctx.arc(0,0,R*k,0,TAU);ctx.stroke();}
  ctx.beginPath();ctx.moveTo(-R,0);ctx.lineTo(R,0);ctx.moveTo(0,-R);ctx.lineTo(0,R);ctx.stroke();
  for(let i=0;i<10;i++){ctx.fillStyle='rgba(92,225,255,'+(.24*(1-i/10))+')';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,sw-(i+1)*.1,sw-i*.1);ctx.closePath();ctx.fill();}
+ const RD=[];for(let i=0;i<16;i++)RD.push([]);
  for(const e of G.enemies){if(e.cloak||e.type==='orb')continue;let dx=(e.x-CX)/rng,dy=(e.y-CY)/rng;const m=Math.hypot(dx,dy);if(m>.93){dx*=.93/m;dy*=.93/m;}
   const isB=e.type==='boss';th+=isB?25:e.val;const da=((sw-Math.atan2(dy,dx))%TAU+TAU)%TAU;
+  if(!isB&&e.type!=='ace'&&!e.elite){const c=e.armor?0:e.atk>1?1:e.sp>60*S?2:3,b=Math.min(3,Math.floor(Math.max(0,1-da/2.6)*4));RD[c*4+b].push(dx*R,dy*R);continue;} // v1.3.2 일반 적 점은 모아서 그림
   ctx.globalAlpha=isB?1:.4+.6*Math.max(0,1-da/2.6);ctx.fillStyle=isB?'#FF8A3D':e.type==='ace'?'#FF5CF0':e.elite?'#FFC94D':e.armor?'#B08CFF':e.atk>1?'#FF3D5A':e.sp>60*S?'#FFE14D':'#FF7A96';
   const q=(isB?(e.gen?2.6:3.6+Math.sin(now*8)):e.type==='ace'?3:e.elite?2.3:1.5)*S;if(e.type==='ace')ctx.globalAlpha=1;ctx.beginPath();ctx.arc(dx*R,dy*R,q,0,TAU);ctx.fill();
   if(isB&&!e.gen){ctx.strokeStyle='#FF8A3D';ctx.lineWidth=1;ctx.beginPath();ctx.arc(dx*R,dy*R,q+2.5*S,0,TAU);ctx.stroke();}}
+ {const RC=['#B08CFF','#FF3D5A','#FFE14D','#FF7A96'],q=1.5*S;for(let i=0;i<16;i++){const L=RD[i];if(!L.length)continue;ctx.globalAlpha=.4+.6*((i%4)+.5)/4;ctx.fillStyle=RC[i>>2];ctx.beginPath();for(let j=0;j<L.length;j+=2){ctx.moveTo(L[j]+q,L[j+1]);ctx.arc(L[j],L[j+1],q,0,TAU);}ctx.fill();}}
  ctx.globalAlpha=1;ctx.fillStyle='#7CF5FF';for(const a of G.allies){if(a.t<0)continue;const q=(a.kind==='bs'?2.6:a.kind==='d'?1.9:1.3)*S;ctx.fillRect((a.x-CX)/rng*R-q,(a.y-CY)/rng*R-q,q*2,q*2);}
  ctx.strokeStyle='rgba(92,225,255,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,G.r/rng*R,0,TAU);ctx.stroke();
  ctx.fillStyle='#6FE3FF';ctx.beginPath();ctx.arc(0,0,2.4*S,0,TAU);ctx.fill();
@@ -5312,8 +5321,8 @@ on('rsLeagueBtn',()=>{renderLeague();show('league');});
 let last=0;
 /* 자동 품질: 실제 프레임 간격을 재서 48fps를 못 지키면 해상도·효과를 단계적으로 낮추고, 안정되면 다시 올려 봄
    단계별 해상도 상한 2 → 1.6 → 1.3 → 1, 입자·글자 상한과 적 발광 범위도 함께 축소. 정해진 단계는 저장해 다음 실행에 바로 적용 */
-function pqTick(d){if(!G||G.state!=='play'||d<=0||d>150)return;PQ.ema+=(d-PQ.ema)*.08;if(PQ.cool>0){PQ.cool-=d;return;}
- if(PQ.ema>20.8){PQ.bad+=d;PQ.good=0;if(PQ.bad>(PQ.ema>28?300:550)&&PQ.lv<3){if(performance.now()-PQ.upAt<6000)PQ.block=performance.now()+60000;pqSet(PQ.lv+1);}}
+function pqTick(d){if(!G||G.state!=='play'||d<=0||d>1000)return;d=Math.min(d,150);PQ.ema+=(d-PQ.ema)*.08;if(PQ.cool>0){PQ.cool-=d*(PQ.ema>40?2:1);return;}
+ if(PQ.ema>20.8){PQ.bad+=d;PQ.good=0;if(PQ.bad>(PQ.ema>40?150:PQ.ema>28?300:550)&&PQ.lv<3){if(performance.now()-PQ.upAt<6000)PQ.block=performance.now()+60000;pqSet(PQ.lv+1);}}
  else if(PQ.ema<17.6){PQ.good+=d;PQ.bad=Math.max(0,PQ.bad-d);if(PQ.good>10000&&PQ.lv>0&&performance.now()>PQ.block){PQ.upAt=performance.now();pqSet(PQ.lv-1);}}
  else{PQ.bad=Math.max(0,PQ.bad-d*.5);PQ.good=Math.max(0,PQ.good-d*.5);}}
 function pqSet(l){PQ.lv=clamp(l,0,3);PQ.bad=PQ.good=0;PQ.cool=2500;PQ.ema=16.7;const cap=Math.min(PQ.caps[PQ.lv],window.devicePixelRatio||1);
