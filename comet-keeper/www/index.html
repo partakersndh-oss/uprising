@@ -82,7 +82,9 @@ button:active{transform:scale(.97)}
 .logo{margin-top:5vh;text-align:center}
 .logo small{display:block;letter-spacing:.5em;font:700 12px var(--num);color:var(--cy);margin-bottom:4px;padding-left:.5em}
 .logo h1{margin:0;font-size:44px;line-height:1;font-weight:900;letter-spacing:-1px;background:linear-gradient(180deg,#fff 20%,#9fdcff 60%,#8B7CFF);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(92,225,255,.45))}
-.logo p{margin:8px 0 0;color:var(--mut);font-size:13px}
+.logo p{margin:10px auto 0;display:table;max-width:96%;padding:6px 14px 7px;border-radius:16px;font-size:12.5px;word-break:keep-all;text-wrap:balance;font-weight:700;letter-spacing:.02em;line-height:1.35;color:#EAF4FF;
+ background:linear-gradient(180deg,rgba(8,14,36,.72),rgba(8,14,36,.5));border:1px solid rgba(124,200,255,.28);box-shadow:0 4px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+ text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 10px rgba(92,200,255,.25)} /* v1.2.4: 행성·성운 위에서도 읽히도록 반투명 남색 알약 배경 + 밝은 글자 */
 .stats{display:flex;gap:8px;margin-top:12px}
 .pill{background:rgba(10,16,38,.6);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;backdrop-filter:blur(6px);white-space:nowrap}
 .grow{flex:1}
@@ -1726,7 +1728,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.2.3'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.2.4'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -1734,7 +1736,7 @@ const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  info(){const A=this.app();if(!A||!A.getInfo){this.paint();return Promise.resolve();}
   return Promise.resolve(A.getInfo()).then(i=>{if(i&&i.version){this.ver=String(i.version);this.code=String(i.build||'');}}).catch(()=>{}).then(()=>this.paint());},
  check(manual){const U=this.plug();
-  if(!U){if(manual)toast(T('up_none'));return Promise.resolve();}
+  if(!U){if(manual===true)toast(T('up_none'));return Promise.resolve();}
   return Promise.resolve(U.getAppUpdateInfo()).then(r=>{
    if(!r)return;
    if(r.currentVersionName){this.ver=String(r.currentVersionName);if(r.currentVersionCode)this.code=String(r.currentVersionCode);this.paint();}
