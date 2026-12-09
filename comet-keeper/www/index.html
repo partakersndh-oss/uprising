@@ -1726,7 +1726,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.2.2'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.2.3'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -4847,13 +4847,13 @@ const lgListHtml=rows=>{rows.forEach((r,i)=>r.idx=i);return'<div class="lginner"
 /* 승급/강등까지 거리 및 1위와의 점수차 안내 — 경쟁 목표를 한눈에 보여주기 위한 보조 정보 */
 function lgDistanceHtml(rows,me,tier){
  if(me.lp<=0)return'';
- if(me.zone==='up')returnT('b2_208');
- if(me.zone==='dn')returnT('b2_211');
+ if(me.zone==='up')return T('b2_208');
+ if(me.zone==='dn')return T('b2_211');
  const up=LG.UP[tier];
- if(up>0&&me.rank>up){const cut=rows[up-1],gap=Math.max(1,cut.lp-me.lp+1);returnT('b2_077')+(me.rank-up)+T('b2_033')+gap+T('b2_001');}
+ if(up>0&&me.rank>up){const cut=rows[up-1],gap=Math.max(1,cut.lp-me.lp+1);return T('b2_077')+(me.rank-up)+T('b2_033')+gap+T('b2_001');}
  const down=LG.DOWN[tier],n=rows.length;
- if(down>0){const distRank=(n-down)-me.rank;if(distRank>=0&&distRank<=3){const cut=rows[n-down],gap=Math.max(1,me.lp-cut.lp+1);returnT('b2_202')+(distRank+1)+T('b2_033')+gap+T('b2_101');}}
- returnT('b2_070')+Math.max(0,rows[0].lp-me.lp)+T('b2_037');
+ if(down>0){const distRank=(n-down)-me.rank;if(distRank>=0&&distRank<=3){const cut=rows[n-down],gap=Math.max(1,me.lp-cut.lp+1);return T('b2_202')+(distRank+1)+T('b2_033')+gap+T('b2_101');}}
+ return T('b2_070')+Math.max(0,rows[0].lp-me.lp)+T('b2_037');
 }
 function renderLeague(){
  if(!lgUnlocked())return;lgTick();const s=lgState(),t=s.tier;
