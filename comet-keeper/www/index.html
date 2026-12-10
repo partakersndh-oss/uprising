@@ -327,6 +327,18 @@ svg.i{width:1em;height:1em;display:block}
 @keyframes myth{0%,100%{box-shadow:0 0 14px #FF8CF5}33%{box-shadow:0 0 18px #7CF5FF}66%{box-shadow:0 0 18px #FFC94D}}
 .sb{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:5px}.sb span{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--mut);font-weight:800}.sb span.up{color:var(--gd)}
 .sb i{display:flex;gap:2px;flex:1}.sb u{flex:1;max-width:11px;height:4px;border-radius:2px;background:rgba(255,255,255,.14);text-decoration:none}.sb u.on{background:var(--cy)}.sb u.nw{background:var(--gd);box-shadow:0 0 6px var(--gd)}
+/* v1.3.5 강화 시인성: 올라가는 능력치만 고유 색·발광, 나머지 흐리게 */
+.sb.hu span:not(.up){opacity:.42}.sb span.up{color:var(--sc,var(--gd));font-size:10.5px;font-weight:900}.sb span.up u.nw{background:var(--sc,var(--gd));box-shadow:0 0 8px var(--sc,var(--gd));animation:nwp .7s ease-in-out infinite alternate}
+@keyframes nwp{from{opacity:.45;transform:scaleY(1)}to{opacity:1;transform:scaleY(1.6)}}
+.upi{display:inline-grid;place-items:center;width:1.25em;height:1.25em;flex:none}.upi svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.upc{display:inline-flex;align-items:center;gap:5px;margin:3px 0 1px;padding:3px 9px 3px 6px;border-radius:9px;color:var(--sc);background:color-mix(in srgb,var(--sc) 15%,transparent);border:1.5px solid color-mix(in srgb,var(--sc) 55%,transparent);font-size:12.5px;line-height:1.2;max-width:100%;flex-wrap:wrap}
+.upc b{font-weight:900;color:var(--sc)}.upc .upl{color:#E8EEFF;font:700 12px var(--num);white-space:nowrap}.upc .upl strong{color:var(--sc);font-size:14px;text-shadow:0 0 8px color-mix(in srgb,var(--sc) 70%,transparent)}
+.upd{display:block;margin-top:3px;font-size:11.5px;font-weight:800;color:#E8EEFF;line-height:1.35}.upd[style]{color:color-mix(in srgb,var(--sc) 55%,#fff)}
+.upm{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 1px}.upm>span{display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 5px;border-radius:8px;font-size:11.5px;font-weight:900;color:var(--sc);background:color-mix(in srgb,var(--sc) 15%,transparent);border:1.5px solid color-mix(in srgb,var(--sc) 55%,transparent)}
+.upr{display:inline-flex;flex-direction:column;align-items:center;gap:1px;color:var(--sc);line-height:1.05}.upr .upi{width:22px;height:22px;filter:drop-shadow(0 0 6px var(--sc))}.upr b{font:900 22px var(--num);color:var(--sc);text-shadow:0 0 10px color-mix(in srgb,var(--sc) 70%,transparent)}.upr small{font-size:10px;font-weight:900;color:var(--sc)}.upr small:first-child{color:var(--mut);font-size:9.5px}
+#fuSub{display:flex;flex-direction:column;align-items:center;gap:2px}#fuSub:empty{display:none}
+.fus{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:12px;font-size:16px;font-weight:900;color:var(--sc);background:rgba(6,10,26,.78);border:2px solid var(--sc);box-shadow:0 0 16px color-mix(in srgb,var(--sc) 60%,transparent);text-shadow:0 0 8px color-mix(in srgb,var(--sc) 60%,transparent)}.fus b{font:900 18px var(--num);color:#fff}.fus .upi{width:20px;height:20px}
+.fud{display:block;max-width:300px;white-space:normal;font-size:12.5px;font-weight:800;color:#fff;text-shadow:0 2px 8px #000,0 0 12px #000}
 .det p.my{color:#FF8CF5;background:rgba(255,140,245,.09);border-radius:10px;padding:7px 10px;font-size:12.5px}.det p.my b{font-size:11px;background:#FF8CF5;color:#2a0528;border-radius:5px;padding:1px 6px;margin-right:4px}
 #toast{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:rgba(10,16,38,.94);border:1px solid var(--line);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:800;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1}
@@ -1124,7 +1136,7 @@ html:lang(ko) .cm p,html:lang(ko) .crhead p,html:lang(ko) .cm b,html:lang(ko) .c
       <button class="btn sm" id="adSkip" style="color:var(--mut)"><span data-i18n="ui097">닫기 (보상 없음)</span></button>
     </div>
   </section>
-  <div id="fuse"><div id="fuRay"></div><div id="fuIc"></div><b id="fuTx"></b><span id="fuSt"></span></div>
+  <div id="fuse"><div id="fuRay"></div><div id="fuIc"></div><b id="fuTx"></b><span id="fuSub"></span><span id="fuSt"></span></div>
   <div id="toast"></div>
 </div>
 
@@ -1745,7 +1757,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.3.4'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.3.5'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -2393,6 +2405,11 @@ function gameOver(){
 /* ============ 레벨업 · 합성 ============ */
 let cardSet=[];
 /* ============ 무기 강화: 무기마다 위력·속도·범위·지속을 따로 Lv.5까지 → 등급(★) → 전설(★7) → 신화 합체 ============ */
+const SKC={d:'#FF7A5C',s:'#FFD24D',a:'#5CFFB0',t:'#9DB8FF'}; /* v1.3.5 능력치별 고유 색 */
+const SKI={d:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',s:'<svg viewBox="0 0 24 24"><path d="M5 5l7 7-7 7M12 5l7 7-7 7"/></svg>',a:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5"/></svg>',t:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>'};
+const upChip=(k,lv,desc)=>'<span class="upc" style="--sc:'+SKC[k]+'"><span class="upi">'+SKI[k]+'</span><b>'+SK[k][0]+'</b><span class="upl">Lv.'+lv+' → <strong>Lv.'+(lv+1)+'</strong></span></span>'+(desc?'<span class="upd" style="--sc:'+SKC[k]+'">'+desc+'</span>':'');
+const upRt=(k,n,lab)=>'<span class="upr" style="--sc:'+SKC[k]+'"><small>'+lab+'</small><span class="upi">'+SKI[k]+'</span><b>+'+n+'</b><small>'+SK[k][0]+'</small></span>';
+const upMini=ks=>'<span class="upm">'+ks.map(k=>'<span style="--sc:'+SKC[k]+'"><span class="upi">'+SKI[k]+'</span>'+SK[k][0]+' +1</span>').join('')+'</span>';
 const SK={d:['위력','피해량 증가'],s:['속도','재장전·공전 속도 향상'],a:['범위','크기·폭발 반경 확대'],t:['지속','유지 시간·개수·부가 효과 강화']};
 applyDataLang();
 const wStats=w=>(WD[w.id].stats??'dsat').split(''); /* '' 빈 문자열(웨이브 회복 위성처럼 성장 능력치가 전혀 없는 무기)이 ||로는 'dsat' 기본값으로 되살아나 강화 카드가 떴던 버그 수정 — ??로 교체해 빈 문자열을 그대로 존중 */
@@ -2403,12 +2420,12 @@ const partnerOf=id=>{const m=MYTH.find(m=>m.a===id||m.b===id);return m?{m,p:m.a=
 function bump(w,key,quiet){ // 능력치 1단계 강화 → 등급 재계산 → 전설·신화 판정
  const o=w.g,d=WD[w.id];w.st[key]++;recalc(w);let r='';
  if(w.g>=LEG&&o<LEG){r='leg';G.flash=.35;G.shake=.25;ring(CX,CY,CORE,Rmax*1.3,.7,'#FFC94D');if(w.id==='pulse')G.shield=true;if(!cutQ('leg',{wd:d,id:w.id})){fuseFx(d,w.g,T('b2_117')+d.n);sfx.legend();}}
- else if(!quiet){fuseFx(d,w.g,d.n+' · '+SK[key][0]+' Lv.'+w.st[key]);sfx.merge();}
+ else if(!quiet){fuseFx(d,w.g,d.n,false,'<span class="fus" style="--sc:'+SKC[key]+'"><span class="upi">'+SKI[key]+'</span>'+SK[key][0]+' <b>Lv.'+w.st[key]+'</b></span>'+((d.sd&&d.sd[key])?'<small class="fud">'+d.sd[key]+'</small>':''));sfx.merge();}
  if(checkFusion())r='myth';return r;
 }
 function boost(w,n){ // 가장 낮은 능력치부터 n단계 강화 (광고·보스 상자)
- if(!canUp(w))return;const d=WD[w.id];let r='';while(n-->0&&canUp(w)){const x=bump(w,lowStat(w),true);if(x)r=x;if(G.weapons.indexOf(w)<0)break;}
- if(!r){fuseFx(d,w.g,T('b2_078')+d.n+' ★'+w.g);sfx.merge();}
+ if(!canUp(w))return;const d=WD[w.id];let r='';const ks=[];while(n-->0&&canUp(w)){const k=lowStat(w);ks.push(k);const x=bump(w,k,true);if(x)r=x;if(G.weapons.indexOf(w)<0)break;}
+ if(!r){fuseFx(d,w.g,T('b2_078')+d.n+' ★'+w.g,false,ks.map(k=>'<span class="fus" style="--sc:'+SKC[k]+'"><span class="upi">'+SKI[k]+'</span>'+SK[k][0]+' <b>Lv.'+w.st[k]+'</b></span>').join(' '));sfx.merge();}
 }
 function merge(w,n){ // 등급을 n단계 올림 (광고·보스 상자·개발 도구): 가장 낮은 능력치부터 채움
  if(!canUp(w))return;const tg=Math.min(MAXG,w.g+n),d=WD[w.id];let r='',guard=40;
@@ -2428,7 +2445,7 @@ function checkFusion(){
  return false;
 }
 function levelUp(){G.lvl++;G.xp-=G.need;G.need=Math.round((4+G.lvl*1.85)*2);G.state='levelup';G.rerolled=false;G.hold=false;$('#reroll').disabled=false;rollCards();show('levelup');sfx.level();}
-const statBars=(w,key)=>'<div class="sb">'+wStats(w).map(k=>'<span'+(k===key?' class="up"':'')+'>'+SK[k][0]+'<i>'+[0,1,2,3,4].map(i=>'<u class="'+(i<w.st[k]?'on':k===key&&i===w.st[k]?'nw':'')+'"></u>').join('')+'</i></span>').join('')+'</div>';
+const statBars=(w,key)=>{const ks=Array.isArray(key)?key:key?[key]:[],add={};ks.forEach(k=>add[k]=(add[k]||0)+1);return '<div class="sb'+(ks.length?' hu':'')+'">'+wStats(w).map(k=>'<span'+(add[k]?' class="up" style="--sc:'+SKC[k]+'"':'')+'>'+SK[k][0]+'<i>'+[0,1,2,3,4].map(i=>'<u class="'+(i<w.st[k]?'on':add[k]&&i<w.st[k]+add[k]?'nw':'')+'"></u>').join('')+'</i></span>').join('')+'</div>';};
 function rollCards(){
  const pool=[];
  G.weapons.forEach(w=>{if(w.myth)return;for(const k of wStats(w))if(w.st[k]<5)pool.push({k:'stat',w,key:k,wt:1.15*(1-.17*w.st[k])});});
@@ -2450,13 +2467,13 @@ function rollCards(){
    const showHint=po&&(mythReady||G.lvl>=4); // 레벨 1~3 · 재료 미보유 시엔 신화 조합 힌트를 생략해 초반 정보 과부하를 줄임(레벨4 이후이거나 재료를 이미 보유하면 그대로 강조 표시)
    h=cardH(d.ic,d.n,d.d+(showHint?'<br><span style="color:'+MCOL+T('b2_127')+WD[po.p].n+(mythReady?T('b2_080'):'')+' → '+po.m.n+'</span>'+(mythReady?'<br><span style="color:'+MCOL+T('b2_162')+FUSE_SUB+T('b2_157'):''):''),d,stars(g),c.k==='new'?T('b2_137'):adTag()+T('b2_103'));}
   else if(c.k==='stat'||c.k==='gold'){const w=c.w,d=WD[w.id],po=partnerOf(w.id);ec=ELEM[d.el].c;let ng,txt,rt;
-   if(c.k==='stat'){const lv=w.st[c.key];w.st[c.key]++;const o=w.g;recalc(w);ng=w.g;w.st[c.key]--;w.g=o;txt='<b style="display:inline;font-size:12.5px;color:'+ec+'">'+SK[c.key][0]+' Lv.'+lv+' → '+(lv+1)+'</b> · '+((d.sd&&d.sd[c.key])||SK[c.key][1]);rt=T('b2_064')+SK[c.key][0]+' +1';}
-   else{const sv=Object.assign({},w.st),o=w.g;for(let i=0;i<2&&lowStat(w);i++)w.st[lowStat(w)]++;recalc(w);ng=w.g;w.st=sv;w.g=o;txt=T('b2_178');rt=adTag()+T('b2_169');}
+   if(c.k==='stat'){const lv=w.st[c.key];w.st[c.key]++;const o=w.g;recalc(w);ng=w.g;w.st[c.key]--;w.g=o;txt=upChip(c.key,lv,(d.sd&&d.sd[c.key])||SK[c.key][1]);rt=upRt(c.key,1,T('b2_064'));}
+   else{const sv=Object.assign({},w.st),o=w.g,ks=[];for(let i=0;i<2&&lowStat(w);i++){const k=lowStat(w);ks.push(k);w.st[k]++;}recalc(w);ng=w.g;w.st=sv;w.g=o;c.ks=ks;txt=upMini(ks)+'<span class="upd">'+T('b2_178')+'</span>';rt=adTag()+T('b2_169');}
    const ev=ng>=LEG&&w.g<LEG,pw=po&&has(po.p),fu=pw&&fuseOK(ng,pw.g);
    if(!fu&&pw)txt+='<br><span style="color:'+MCOL+';font-size:10.5px">✦ '+po.m.n+T('b2_073')+(Math.max(ng,pw.g)>=LEG?'':T('b2_056'))+(Math.min(ng,pw.g)>=FUSE_SUB?'':T('b2_063')+FUSE_SUB)+T('b2_119');
    if(fu)txt+='<br><span style="color:'+MCOL+T('b2_156')+po.m.n+'</span>';else if(ev)txt+=T('b2_209')+d.leg+'</span>';
    if(fu){tier='tm';rb=T('b2_040');}else if(ev){tier='tl';rb=T('b2_034');}else if(c.k==='stat'){const nl=w.st[c.key]+1;if(nl>=5){tier='t5';rb='MAX';}else if(nl===4){tier='t4';rb=GRADE[5];}else if(nl===3){tier='t3';rb=GRADE[3];}}
-   h=cardH(d.ic,d.n,txt+statBars(w,c.key),d,stars(ng)+' <span style="font-size:9.5px;font-weight:900;color:'+GCOL[ng-1]+'">'+GRADE[ng-1]+'</span>',fu?T('b2_120'):ev?T('b2_114'):rt);}
+   h=cardH(d.ic,d.n,txt+statBars(w,c.k==='gold'?c.ks:c.key),d,stars(ng)+' <span style="font-size:9.5px;font-weight:900;color:'+GCOL[ng-1]+'">'+GRADE[ng-1]+'</span>',fu?T('b2_120'):ev?T('b2_114'):rt);}
   else if(c.k==='pas'){const p=c.p,l=G.pas[p.id]||0;ec='#8FA0C8';h='<div class="ic">'+p.ic+'</div><div><b>'+p.n+'</b><p>'+p.d+T('b2_212')+(l+1)+' / '+p.max+'</div>';}
   else h='<div class="ic">'+COIN_SVG+T('b2_210');
   if(c.k==='pas'&&(G.pas[c.p.id]||0)+1>=c.p.max){tier='t4';rb='MAX';}
@@ -2469,7 +2486,7 @@ function choose(i){
  if(c.k[0]==='g'){if(save.freeGold){save.freeGold=false;persist();apply(c);}else Ads.show('gold',()=>apply(c));return;}
  apply(c);
 }
-function fuseFx(d,g,msg,myth){
+function fuseFx(d,g,msg,myth,sub){try{$('#fuSub').innerHTML=sub||'';}catch(e){}
  const f=$('#fuse'),c=myth?(MCOL2[d.id]?MCOL2[d.id].c:MCOL):GCOL[g-1]; // 신화 등급: 공용 핑크 대신 해당 신화 고유 색으로 연출(SF 영화 연출감을 살리기 위한 전용 도색)f.style.setProperty('--fc',c);$('#fuIc').innerHTML=d.ic;$('#fuTx').textContent=msg;$('#fuSt').innerHTML=myth?'<span style="color:'+c+T('b2_197'):stars(g)+' <span style="color:'+c+';font-size:11px;font-weight:900">'+GRADE[g-1]+'</span>';$('#fuRay').style.display=g>=LEG?'block':'none';
  try{const T='translate(-50%,-50%) ';f.animate([{opacity:0,transform:T+'scale(.4)'},{opacity:1,transform:T+'scale(1.15)',offset:.15},{opacity:1,transform:T+'scale(1)',offset:.3},{opacity:1,transform:T+'scale(1)',offset:.8},{opacity:0,transform:T+'scale(1.08)'}],{duration:myth?3200:g>=LEG?2400:1300});}catch(e){}
 }
@@ -3574,7 +3591,7 @@ function weapons(dt,s){
    else w.cd=.1;}break;
   case 'aurora':{const La=w.g>=LEG,ac=w.myth?LCOL[w.id]:La?LCOL.aurora:'#E8FFF4'; // 오로라 스톰: 혜성 궤도반경과 무관하게 화면 전체를 가로지르는 '폭넓은 띠'가 천천히 회전 — 궤도에 묶인 서리창(G.arcs)과는 완전히 다른 전장 전역 커버리지
    w.aang=(w.aang===undefined?rnd(TAU):w.aang)+dt*(.2+.025*gS(w));
-   const halfw=(66+8*gA(w))*S*s.area,tickD=.5*gm;
+   const halfw=(26+12*gA(w))*S*s.area,tickD=.5*gm; /* v1.3.5 폭: 범위 Lv0 38 → Lv5 86 (기존 75 → 107) */
    const sweep=(ang,key)=>{const nx=-Math.sin(ang),ny=Math.cos(ang); // 띠의 '진행 방향'(법선)은 띠 자체의 각도(ang)와 수직이어야 함 — 렌더링(rotate(ang) 후 폭=halfw인 가로 직사각형)과 반드시 일치시킴
     for(const e of G.enemies){if(e.dead||e.cloak)continue;const px=e.x-CX,py=e.y-CY,d=Math.abs(px*nx+py*ny);if(d<halfw+e.rad){e[key]=(e[key]||0)-dt;if(e[key]<=0){e[key]=.35*(1-.06*w.st.t);dmg(e,tickD,'light','tick');spark(e.x,e.y,ac,4,110);ring(e.x,e.y,e.rad*.3,e.rad*1.5,.3,ac);}}}}; // 띠에 스친 순간 스파크+링으로 "공격이 적중했다"를 분명히 표시
    sweep(w.aang,'auroraCd');
@@ -4708,7 +4725,7 @@ function render(){
    if(fl>0){ctx.globalAlpha=fl*.8;ctx.strokeStyle='#fff';ctx.lineWidth=(1.5+4*fl)*S;ctx.beginPath();ctx.moveTo(b0.x,b0.y);ctx.lineTo(p.x,p.y);ctx.stroke();}
    const q=(10+3*Math.sin(now*6)+10*fl)*S;ctx.globalAlpha=.9;ctx.drawImage(glow(c),p.x-q,p.y-q,q*2,q*2);ctx.strokeStyle='#fff';ctx.lineWidth=1.4*S;ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(p.x-7*S,p.y);ctx.lineTo(p.x+7*S,p.y);ctx.moveTo(p.x,p.y-7*S);ctx.lineTo(p.x,p.y+7*S);ctx.stroke();}}
  // 오로라 스톰: 화면 전체를 가로지르는 넓은 빛의 띠(궤도 반경에 묶인 서리창 G.arcs와 달리 '전장 전역'을 천천히 휩쓺 — 눈에 보이는 커버리지로 광역형임을 분명히 전달)
- {const aw=has('aurora');if(aw&&aw.aang!==undefined){const La=aw.g>=LEG,ac=aw.myth?LCOL[aw.id]:La?LCOL.aurora:'#E8FFF4',halfw=(66+8*gA(aw))*S*G.S.area,diag=Math.hypot(W,H)*1.2,baseHue=(now*14)%360;
+ {const aw=has('aurora');if(aw&&aw.aang!==undefined){const La=aw.g>=LEG,ac=aw.myth?LCOL[aw.id]:La?LCOL.aurora:'#E8FFF4',halfw=(26+12*gA(aw))*S*G.S.area,diag=Math.hypot(W,H)*1.2,baseHue=(now*14)%360;
   // 은은하고 넓게 일렁이는 '진짜 우주 오로라' 커튼 — 색조가 서서히 흐르고 가장자리가 물결침. 실제 피격 판정(halfw)과 정확히 일치하는 밝은 점선 경계로 공격범위를 분명히 드러냄
   const band=(ang,alpha,ph)=>{ctx.save();ctx.translate(CX,CY);ctx.rotate(ang);
    for(let L2=0;L2<2;L2++){const w2=halfw*(1-L2*.3),hue=(baseHue+ph*70+L2*50)%360;
