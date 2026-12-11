@@ -104,6 +104,11 @@ button:active{transform:scale(.97)}
 .row .btn em{font-style:normal;font-size:20px}
 .panel{width:100%;max-width:370px;background:var(--panel);border:1px solid var(--line);border-radius:8px 26px 8px 26px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);max-height:100%;overflow-y:auto}
 .panel h2{margin:0 0 4px;font-size:22px;font-weight:900;text-align:center}
+#luN{font:800 15px var(--num);font-style:normal;color:#0B1230;background:linear-gradient(135deg,#FFD25C,#FF9A3D);border-radius:8px;padding:2px 8px;vertical-align:3px;margin-inline-start:4px}#luN:empty{display:none}
+.xpw em.pend{background:linear-gradient(135deg,#FFD25C,#FF9A3D);animation:lvp .9s ease-in-out infinite}@keyframes lvp{50%{filter:brightness(1.35);transform:scale(1.07)}}
+.scr.arm .panel{pointer-events:none;position:relative}.panel #cards,.panel .btn{transition:opacity .18s,filter .18s}.scr.arm .panel #cards,.scr.arm .panel .btn{opacity:.5;filter:saturate(.35)}
+.scr.arm .panel::after{content:'';position:absolute;left:14px;right:14px;top:6px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--cy),var(--vi));transform-origin:left;animation:armBar .65s linear both}html[dir=rtl] .scr.arm .panel::after{transform-origin:right}
+@keyframes armBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .panel .sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:8px}
 
 /* cards */
@@ -1065,7 +1070,7 @@ html[dir=rtl] #novaTip{right:auto;left:8px}html[dir=rtl] #novaTip .ntA{right:aut
   </section>
 
   <section id="levelup" class="scr dim">
-    <div class="panel"><h2>LEVEL UP!</h2><div class="sub" id="luSub"><span data-i18n="ui045">무기를 얻거나 합성하세요 (최대 ★10)</span></div>
+    <div class="panel"><h2>LEVEL UP! <i id="luN"></i></h2><div class="sub" id="luSub"><span data-i18n="ui045">무기를 얻거나 합성하세요 (최대 ★10)</span></div>
       <div id="cards"></div>
       <div style="display:flex;gap:7px">
         <button class="btn sm" id="reroll"><span class="tag g">AD</span><span data-i18n="ui046"> 다시 뽑기</span></button>
@@ -1809,7 +1814,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.4.0'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.4.1'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -1847,7 +1852,11 @@ const Pay={buy(sku,name,price,onOk0){const onOk=()=>{onOk0();try{vipAdd(price);}
  $('#payOk').onclick=()=>{el.classList.remove('on');onOk();persist();sfx.legend();toast(T('mt_purchase_done')+name);renderShop();};$('#payNo').onclick=()=>el.classList.remove('on');}};
 /* ============ 화면 ============ */
 const scr=['menu','shop','levelup','revive','over','pause','chestM','daily','league','lgProfScr','lgRulesScr','lgRewardsScr','lgSeasonScr','nameScr','stages','dungeon','events','result','endless','rift'];
-function show(id){scr.forEach(s=>$('#'+s).classList.toggle('on',s===id));fitSoon();}
+const ARM_SCR=['levelup','chestM','revive'];let armT=0;
+function show(id){scr.forEach(s=>$('#'+s).classList.toggle('on',s===id));
+ if(ARM_SCR.includes(id)){const el=$('#'+id);el.classList.remove('arm');void el.offsetWidth;el.classList.add('arm');clearTimeout(armT);armT=setTimeout(()=>el.classList.remove('arm'),ARM_MS);}
+ fitSoon();}
+const ARM_MS=650;
 let toastT=0;
 function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1900);}
 const stars=g=>'<span class="st" style="color:'+GCOL[g-1]+'">★'+g+'</span>';
@@ -2074,7 +2083,7 @@ function newRun(state,boost){
  const hp=6+save.perm.hp;if(state!=='menu'){save.mRot=((save.mRot||0)+1)%3;} // 판마다 전투곡 번갈아(battle1→2→3) // 기본 방어막 5→6칸: 초반 학습 구간에 여유를 조금 더 줌
  G={state,mTrack:BATTLE[(save.mRot||0)%3],t:0,wave:1,waveT:0,spawnT:1.2,core:{hp,max:hp,inv:0,pulse:0,hitA:0,hitT:0},th:-Math.PI/2,r:Rmin,hold:false,
   enemies:[],shards:[],parts:[],bolts:[],texts:[],shots:[],rings:[],blasts:[],rush:null,rushT:18,rushShow:0,rushDirs:[],rushAll:false,allies:[],nukes:[],nfx:[],sweeps:[],arcs:[],jam:0,inv:0,pin:0,chill:0,net:0,debris:[],flares:[],slowT:0,wells:[],meteors:[],booms:[],warn:0,warnN:'',warnT:'',lasers:[],mflash:[],missiles:[],mines:[],trails:{},bodies:[],supply:[],supT:rnd(16,22),
-  weapons:[],slots:slotN(),chg:0,pH:false,waves:[],chain:0,chainT:0,chainR:0,chainD:0,anchor:null,anchor2:null,pas:{},xp:0,lvl:1,need:8,kills:0,score:0,combo:0,comboT:0,maxCombo:0,nova:Math.min(1,save.perm.nova*(1/12)),novaT:30,bossKills:0, // '노바 예열' 최대 레벨이 5→12로 늘어난 데 맞춰 레벨당 증가폭도 재조정(기존처럼 만렙에서 정확히 100% 시작 충전에 도달)
+  weapons:[],slots:slotN(),chg:0,pH:false,waves:[],chain:0,chainT:0,chainR:0,chainD:0,anchor:null,anchor2:null,pas:{},xp:0,lvl:1,need:8,lvClock:0,lvLast:-99,lvWave:1,lvBatch:false,kills:0,score:0,combo:0,comboT:0,maxCombo:0,nova:Math.min(1,save.perm.nova*(1/12)),novaT:30,bossKills:0, // '노바 예열' 최대 레벨이 5→12로 늘어난 데 맞춰 레벨당 증가폭도 재조정(기존처럼 만렙에서 정확히 100% 시작 충전에 도달)
   revived:false,repaired:false,shake:0,banner:2.2,bannerDur:2.2,bannerTx:'WAVE 1',bannerSub:'',flash:0,revT:0,earned:0,bank:0,doubled:false,rerolled:false,stageHits:0,stageT0:0,
   bossPending:false,shield:false,shT:0,chest:0,S:null};
  G.S=stats();G.mode=state==='play'?(runCfg.mode||'endless'):'menu';G.rift=0;if(G.mode==='rift'){G.mode='stage';G.rift=(runCfg.tier||0)+1;}applyMode();
@@ -2497,7 +2506,9 @@ function checkFusion(){
  for(const m of MYTH){const wa=has(m.a),wb=has(m.b);if(wa&&wb&&fuseOK(wa.g,wb.g)){doFuse(m,wa,wb);return true;}}
  return false;
 }
-function levelUp(){G.lvl++;G.xp-=G.need;G.need=Math.round((4+G.lvl*1.85)*2);G.state='levelup';G.rerolled=false;G.hold=false;$('#reroll').disabled=false;rollCards();show('levelup');sfx.level();}
+const LV_GAP=20,LV_CAP=5;
+function lvPend(){let x=G.xp,nd=G.need,l=G.lvl,n=0;while(x>=nd&&n<20){x-=nd;l++;nd=Math.round((4+l*1.85)*2);n++;}return n;}
+function levelUp(){G.lvl++;G.xp-=G.need;G.need=Math.round((4+G.lvl*1.85)*2);G.state='levelup';G.lvBatch=true;G.rerolled=false;G.hold=false;try{ptrs.clear();}catch(e){}$('#reroll').disabled=false;rollCards();const lr=lvPend();try{$('#luN').textContent=lr>0?'×'+(lr+1):'';}catch(e){}show('levelup');sfx.level();}
 const statBars=(w,key)=>{const ks=Array.isArray(key)?key:key?[key]:[],add={};ks.forEach(k=>add[k]=(add[k]||0)+1);return '<div class="sb'+(ks.length?' hu':'')+'">'+wStats(w).map(k=>'<span'+(add[k]?' class="up" style="--sc:'+SKC[k]+'"':'')+'>'+skN(w.id,k)+'<i>'+[0,1,2,3,4].map(i=>'<u class="'+(i<w.st[k]?'on':add[k]&&i<w.st[k]+add[k]?'nw':'')+'"></u>').join('')+'</i></span>').join('')+'</div>';};
 function rollCards(){
  const pool=[];
@@ -2866,7 +2877,10 @@ function update(dt){
  G.bossE=bossE;
  fx(dt);clean();
  if(G.bossPending&&!G.enemies.some(e=>e.type==='boss')){if(G.bossDeadT===undefined||G.bossDeadT===null)G.bossDeadT=1.4;G.bossDeadT-=dt;if(G.bossDeadT<=0){G.bossPending=false;G.bossDeadT=null;if(G.finalBoss&&(G.mode==='stage'||G.mode==='dun'))finishRun(true);else openChest();return;}fx(dt);clean();return;} // 폭발 연출이 끝날 때까지 짧게 대기(파티클은 계속 재생), 끝나면 보물상자 보상 등장
- if(G.xp>=G.need&&G.state==='play')levelUp();
+ /* v1.4.1 레벨업 창을 모아서 띄움: 처음 3번은 바로, 그 뒤로는 ①지난 창에서 20초 경과 ②5개 이상 쌓임 ③쌓인 채로 웨이브가 바뀜(10초 경과) 중 하나일 때만. 한번 열리면 쌓인 만큼 연속으로 고름 */
+ if(G.state==='play'){G.lvClock+=dt;
+  if(G.xp>=G.need){const gap=G.lvClock-G.lvLast;if(G.lvBatch||G.lvl<4||gap>=LV_GAP||lvPend()>=LV_CAP||(G.wave!==G.lvWave&&gap>=LV_GAP/2)){G.lvWave=G.wave;levelUp();}}
+  else{G.lvWave=G.wave;if(G.lvBatch){G.lvBatch=false;G.lvLast=G.lvClock;}}}
 }
 /* ---- 적 이동 · 패턴 ---- */
 function lineBlock(e,pad){const ux=CX-e.x,uy=CY-e.y,l2=ux*ux+uy*uy||1;for(const b of G.bodies){const px=b.x-e.x,py=b.y-e.y,q=clamp((px*ux+py*uy)/l2,0,1),qx=px-ux*q,qy=py-uy*q;if(qx*qx+qy*qy<(b.rad+pad)*(b.rad+pad))return {x:b.x,y:b.y,rad:b.rad};}return null;}
@@ -4977,7 +4991,7 @@ function hud(){
  setTx('wvLbl',G.rift?'RIFT '+RIFT_RN[G.rift-1]:G.mode==='stage'?'STAGE '+stgLbl(G.stg):G.mode==='dun'?'GOLD RUSH '+G.dlv:'WAVE');
  if(hc.cr!==G.crys){hc.cr=G.crys;$('#crLiveWrap').classList.toggle('hide',!G.crys);$('#crLive').textContent=G.crys;}
  {const dv=G.mode==='dun';if(hc.dv!==dv){hc.dv=dv;$('#dunBar').classList.toggle('hide',!dv);$('#hud').classList.toggle('dunm',dv);}if(dv){const fb=G.finalBoss&&G.bossPending;setTx('dunTime',fb?'⏱ '+T('n_h_escape')+' '+Math.max(0,Math.ceil(G.bossT))+'s':'🪙 GOLD +'+G.dgold.toLocaleString());const f=Math.round((fb?clamp(G.bossT/38,0,1):clamp((G.wave-1+G.waveT/G.wl)/G.stgWaves,0,1))*100);if(hc.df!==f){hc.df=f;$('#dunFill').style.width=f+'%';$('#dunBar').classList.toggle('urg',fb&&G.bossT<10);}}}
- setTx('score',G.score.toLocaleString());setTx('lvl','Lv.'+G.lvl);
+ setTx('score',G.score.toLocaleString());{const lp=G.state==='play'&&G.xp>=G.need?lvPend():0;setTx('lvl','Lv.'+G.lvl+(lp?' ▲'+lp:''));if(hc.lp!==lp){hc.lp=lp;$('#lvl').classList.toggle('pend',lp>0);}}
  if(hc.wavePulseSeen!==hc.wavePulse){hc.wavePulseSeen=hc.wavePulse;try{$('#wave').animate([{transform:'scale(1.6)',color:'#5CE1FF'},{transform:'scale(1)',color:'#fff'}],{duration:420,easing:'ease-out'});$('.wv').animate([{boxShadow:'0 0 0 3px rgba(92,225,255,.9)'},{boxShadow:'0 0 0 0 rgba(92,225,255,0)'}],{duration:420});}catch(e){}} // 웨이브가 바뀔 때 HUD의 WAVE 숫자가 확실히 눈에 띄도록 확대+발광 펄스
  const wp=Math.round((G.finalBoss?1:G.waveT/(md?G.wl:WAVE_LEN))*50)*2;if(hc.wp!==wp){hc.wp=wp;$('#wvbar').style.width=wp+'%';}
  const xp=Math.round(clamp(G.xp/G.need,0,1)*100);if(hc.xp!==xp){hc.xp=xp;$('#xpbar').style.width=xp+'%';}
