@@ -106,7 +106,7 @@ button:active{transform:scale(.97)}
 .panel h2{margin:0 0 4px;font-size:22px;font-weight:900;text-align:center}
 #luN{font:800 15px var(--num);font-style:normal;color:#0B1230;background:linear-gradient(135deg,#FFD25C,#FF9A3D);border-radius:8px;padding:2px 8px;vertical-align:3px;margin-inline-start:4px}#luN:empty{display:none}
 .xpw em.pend{background:linear-gradient(135deg,#FFD25C,#FF9A3D);animation:lvp .9s ease-in-out infinite}@keyframes lvp{50%{filter:brightness(1.35);transform:scale(1.07)}}
-.scr.arm .panel{pointer-events:none;position:relative}.panel #cards,.panel .btn{transition:opacity .18s,filter .18s}.scr.arm .panel #cards,.scr.arm .panel .btn{opacity:.5;filter:saturate(.35)}
+.scr.arm .panel{pointer-events:none;position:relative}
 .scr.arm .panel::after{content:'';position:absolute;left:14px;right:14px;top:6px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--cy),var(--vi));transform-origin:left;animation:armBar .65s linear both}html[dir=rtl] .scr.arm .panel::after{transform-origin:right}
 @keyframes armBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .panel .sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:8px}
@@ -1814,7 +1814,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.4.1'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.4.2'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
