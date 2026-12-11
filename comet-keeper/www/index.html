@@ -326,7 +326,8 @@ svg.i{width:1em;height:1em;display:block}
 .slot.myth{border-color:#FF8CF5!important;--sc:#FF8CF5;animation:myth 1.6s linear infinite;background:linear-gradient(160deg,rgba(255,140,245,.22),rgba(124,245,255,.14))}
 @keyframes myth{0%,100%{box-shadow:0 0 14px #FF8CF5}33%{box-shadow:0 0 18px #7CF5FF}66%{box-shadow:0 0 18px #FFC94D}}
 .sb{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:5px}.sb span{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--mut);font-weight:800}.sb span.up{color:var(--gd)}
-.sb i{display:flex;gap:2px;flex:1}.sb u{flex:1;max-width:11px;height:4px;border-radius:2px;background:rgba(255,255,255,.14);text-decoration:none}.sb u.on{background:var(--cy)}.sb u.nw{background:var(--gd);box-shadow:0 0 6px var(--gd)}
+.sb i{display:flex;gap:2px;flex:1}.sb u{flex:1;max-width:11px;height:4px;border-radius:2px;background:rgba(255,255,255,.14);text-decoration:none}.fit2{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15!important;word-break:keep-all;overflow-wrap:anywhere;text-overflow:clip!important}
+.sb u.on{background:var(--cy)}.sb u.nw{background:var(--gd);box-shadow:0 0 6px var(--gd)}
 /* v1.3.5 강화 시인성: 올라가는 능력치만 고유 색·발광, 나머지 흐리게 */
 .sb.hu span:not(.up){opacity:.42}.sb span.up{color:var(--sc,var(--gd));font-size:10.5px;font-weight:900}.sb span.up u.nw{background:var(--sc,var(--gd));box-shadow:0 0 8px var(--sc,var(--gd));animation:nwp .7s ease-in-out infinite alternate}
 @keyframes nwp{from{opacity:.45;transform:scaleY(1)}to{opacity:1;transform:scaleY(1.6)}}
@@ -1157,7 +1158,14 @@ html[dir=rtl] #novaTip{right:auto;left:8px}html[dir=rtl] #novaTip .ntA{right:aut
 (()=>{'use strict';
 /* ============ 유틸 ============ */
 const $=s=>document.querySelector(s);
-const cv=$('#cv'),ctx=cv.getContext('2d',{alpha:false}); // 성능: 매 프레임 배경을 전부 칠하므로 불투명 캔버스(브라우저가 뒤 화면과 섞는 합성 생략)
+const cv=$('#cv'),ctx=cv.getContext('2d',{alpha:false});
+/* v1.3.9 화면 글자 안전 영역: 메인 캔버스의 모든 글자는 화면 폭을 넘으면 가로로 압축하고, 가장자리 밖으로 나가면 안쪽으로 밀어 넣음(다국어 긴 문구 대응) */
+(function(){const P=CanvasRenderingContext2D.prototype,of=P.fillText,os=P.strokeText;
+ const adj=(c,t,x,mw)=>{const m=c.getTransform();if(Math.abs(m.b)>1e-3||Math.abs(m.c)>1e-3||!m.a)return[x,mw];const sc=m.a,cw=c.canvas.width/sc,X=x+m.e/sc,mg=6*(typeof S!=='undefined'?S:1),av=cw-2*mg;
+  let w=c.measureText(t).width;const lim=mw!==undefined?Math.min(mw,av):av;if(w>lim){w=lim;mw=lim;}const al=c.textAlign,rtl=c.direction==='rtl';
+  const l=al==='center'?X-w/2:(al==='right'||(al==='end'&&!rtl)||(al==='start'&&rtl))?X-w:X;let dx=0;if(l<mg)dx=mg-l;else if(l+w>cw-mg)dx=cw-mg-(l+w);return[x+dx,mw];};
+ ctx.fillText=function(t,x,y,mw){t=String(t);const r=adj(this,t,x,mw);return r[1]!==undefined?of.call(this,t,r[0],y,r[1]):of.call(this,t,r[0],y);};
+ ctx.strokeText=function(t,x,y,mw){t=String(t);const r=adj(this,t,x,mw);return r[1]!==undefined?os.call(this,t,r[0],y,r[1]):os.call(this,t,r[0],y);};})(); // 성능: 매 프레임 배경을 전부 칠하므로 불투명 캔버스(브라우저가 뒤 화면과 섞는 합성 생략)
 const TAU=Math.PI*2;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -1250,6 +1258,18 @@ function applyDataLang(){
  }catch(e){}
 }
 /* 화면 비율에 맞춰 긴 번역 텍스트가 넘치지 않도록 글자 크기를 자동으로 줄임 */
+/* v1.3.9 말줄임 글자 자동 맞춤: 화면에 보이는 '…' 처리 요소를 최대 26%까지 줄이고, 그래도 넘치면 2줄로 보여줌 */
+function fitEllipsis(root){
+ try{(root||document).querySelectorAll('*').forEach(el=>{
+  if(!el.firstChild||el.closest('#hud,svg'))return;const cs=getComputedStyle(el);if((cs.textOverflow!=='ellipsis'&&el.dataset.fe!=='1')||el.clientWidth===0)return;el.dataset.fe='1';
+  if(el.dataset.fb==null)el.dataset.fb=parseFloat(cs.fontSize)||14;const base=+el.dataset.fb;el.style.fontSize='';el.classList.remove('fit2');
+  const over=()=>{const pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0,rg=document.createRange();rg.selectNodeContents(el);return rg.getBoundingClientRect().width>el.clientWidth-pl-pr+.3||el.scrollWidth>el.clientWidth;}; /* 소수점 넘침까지 정확히 판정 */
+  let f=base,n=0;while(over()&&f>base*.7&&n<9){f*=.94;el.style.fontSize=f+'px';n++;}
+  if(over()){el.style.fontSize=Math.max(base*.8,f)+'px';el.classList.add('fit2');}
+ });}catch(e){}
+}
+let fitQ=0;function fitSoon(){if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;document.querySelectorAll('.scr.on').forEach(x=>fitEllipsis(x));});}
+try{const mo=new MutationObserver(fitSoon);addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.scr').forEach(x=>mo.observe(x,{childList:true,subtree:true,characterData:true}));});addEventListener('resize',fitSoon);}catch(e){}
 function fitAllText(){
  try{
   document.querySelectorAll('.btn,.card,.tab,.dlgTitle,.lbl,.row2 small,small,.pc:not(.pc2) b,.pc:not(.pc2) span,.tabs button,.pill,.wp span:not(#wpList span),.item b').forEach(el=>{
@@ -1771,7 +1791,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.3.8'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.3.9'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -1809,7 +1829,7 @@ const Pay={buy(sku,name,price,onOk){
  $('#payOk').onclick=()=>{el.classList.remove('on');onOk();persist();sfx.legend();toast(T('mt_purchase_done')+name);renderShop();};$('#payNo').onclick=()=>el.classList.remove('on');}};
 /* ============ 화면 ============ */
 const scr=['menu','shop','levelup','revive','over','pause','chestM','daily','league','lgProfScr','lgRulesScr','lgRewardsScr','lgSeasonScr','nameScr','stages','dungeon','events','result','endless','rift'];
-function show(id){scr.forEach(s=>$('#'+s).classList.toggle('on',s===id));}
+function show(id){scr.forEach(s=>$('#'+s).classList.toggle('on',s===id));fitSoon();}
 let toastT=0;
 function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1900);}
 const stars=g=>'<span class="st" style="color:'+GCOL[g-1]+'">★'+g+'</span>';
@@ -4674,7 +4694,7 @@ function render(){
     ctx.globalAlpha=.25;ctx.lineWidth=1;ctx.setLineDash([4,6]);ctx.beginPath();ctx.arc(e.x,e.y,88*S,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
    const bw=R*2.8,bx=e.x-bw/2,by=e.y-R*1.95-8*S;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx-1,by-1,bw+2,3.5*S+2);ctx.fillStyle=e.col;ctx.fillRect(bx,by,bw*clamp(e.hp/e.mhp,0,1),3.5*S);
    if(e.msh){ctx.fillStyle='#8FDCFF';ctx.fillRect(bx,by-3*S,bw*clamp(e.sh/e.msh,0,1),2*S);}
-   ctx.fillStyle='#FFE9A8';ctx.font='800 '+(9*S)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('★ '+e.name,clamp(e.x,50*S,W-50*S),by-5*S);}
+   ctx.fillStyle='#FFE9A8';ctx.font='800 '+(9*S)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';{const nm='★ '+e.name,nw=Math.min(ctx.measureText(nm).width,W-12*S);if(ctx.measureText(nm).width>W-12*S)ctx.font='800 '+(9*S*(W-12*S)/ctx.measureText(nm).width)+'px system-ui,sans-serif';ctx.fillText(nm,clamp(e.x,nw/2+6*S,W-nw/2-6*S),by-5*S);}}
   if(e.prot>0){ctx.strokeStyle='rgba(143,220,255,.75)';ctx.lineWidth=1.2*S;ctx.beginPath();ctx.arc(e.x,e.y,R*1.45,0,TAU);ctx.stroke();}
   if(e.gk){const mn=e.gk==='mine',c=mn?'#FF6A5C':'#FFD98A',q=e.rad*1.9,k=clamp(e.gt/e.gt0,0,1);ctx.fillStyle='#0a0610';ctx.beginPath();ctx.arc(e.x,e.y,q,0,TAU);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=1.6*S;ctx.stroke();
    if(mn){for(let i=0;i<8;i++){const a=i*TAU/8+now*.6;ctx.beginPath();ctx.moveTo(e.x+Math.cos(a)*q,e.y+Math.sin(a)*q);ctx.lineTo(e.x+Math.cos(a)*q*1.4,e.y+Math.sin(a)*q*1.4);ctx.stroke();}ctx.fillStyle=c;ctx.globalAlpha=(now*(2+7*(1-k)))%1<.5?1:.25;ctx.beginPath();ctx.arc(e.x,e.y,q*.42,0,TAU);ctx.fill();ctx.globalAlpha=1;}
@@ -4848,7 +4868,7 @@ function render(){
   }else{ctx.globalAlpha=1-bp;ctx.beginPath();ctx.moveTo(b.x1,b.y1);ctx.lineTo((b.x1+b.x2)/2+rnd(-10,10)*S,(b.y1+b.y2)/2+rnd(-10,10)*S);ctx.lineTo(b.x2,b.y2);ctx.stroke();}}
  ctx.globalCompositeOperation='source-over';ctx.textAlign='center';ctx.textBaseline='middle';
  sevDrawTop(now);cfxDraw(now);
- for(const t of G.texts){ctx.globalAlpha=clamp(2-t.t*2,0,1);ctx.font='800 '+((t.big?19:11)*S)+'px system-ui,sans-serif';const x=clamp(t.x,90*S,W-90*S);if(t.big){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(t.s,x+1,t.y+2);}ctx.fillStyle=t.col;ctx.fillText(t.s,x,t.y);}
+ for(const t of G.texts){ctx.globalAlpha=clamp(2-t.t*2,0,1);let fz=(t.big?19:11)*S;ctx.font='800 '+fz+'px system-ui,sans-serif';const mw=W-16*S;let tw=ctx.measureText(t.s).width;if(tw>mw){fz*=mw/tw;tw=mw;ctx.font='800 '+fz+'px system-ui,sans-serif';}const x=clamp(t.x,tw/2+8*S,W-tw/2-8*S); /* v1.3.9 긴 번역 문구가 화면 밖으로 나가지 않게 축소·위치 보정 */if(t.big){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(t.s,x+1,t.y+2);}ctx.fillStyle=t.col;ctx.fillText(t.s,x,t.y);}
  ctx.globalAlpha=1;
  if(G.state!=='menu'){
   if(G.banner>0){ // 웨이브 시작 배너: 기존엔 대부분 구간이 반투명(최대 불투명 구간이 2.2초 중 0.4초뿐)이라 체감이 약했음 → 빠르게 켜지고 꺼지는 방식으로 변경, 글자도 키우고 외곽선 추가
