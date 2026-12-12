@@ -163,6 +163,9 @@ button:active{transform:scale(.97)}
 .gad .gpl,.gad .gfree{display:inline-flex;align-items:center;gap:3px;font:800 9.5px/1 var(--num);font-style:normal;letter-spacing:.8px;color:#2A1500;background:linear-gradient(135deg,#FFE38A,#FFB03D);padding:3px 7px 3px 5px;border-radius:7px}
 .gad .gpl svg{width:8px;height:8px}.gad .gfree{background:linear-gradient(135deg,#9BFFC9,#3DDC97);padding:3px 7px}
 .gad b{font:800 26px/1.05 var(--num);letter-spacing:-.5px;background:linear-gradient(180deg,#FFF7D6 15%,#FFD25C 55%,#FF9A3D);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 6px rgba(255,170,60,.45));margin-top:3px}
+.gad.g3{border-color:#FFE48A;background:linear-gradient(180deg,rgba(255,120,200,.22),rgba(255,200,80,.12));box-shadow:inset 0 1px 0 rgba(255,240,200,.35),0 0 22px rgba(255,150,210,.45)}
+.gad.g3 b{background:linear-gradient(180deg,#FFFFFF 10%,#FFD8F0 40%,#FFD25C 75%,#FF9A3D);-webkit-background-clip:text;background-clip:text;animation:g3p 1.2s ease-in-out infinite}@keyframes g3p{50%{filter:drop-shadow(0 0 10px rgba(255,150,220,.9))}}
+#cards .card.gold.g3{border-color:#FFE48A;background:linear-gradient(120deg,rgba(255,214,92,.34),rgba(255,120,200,.22) 55%,rgba(160,110,255,.24))}
 .gad small{font:800 8.5px/1 var(--num);letter-spacing:1.6px;color:rgba(255,226,160,.75)}
 .card .gx{position:absolute;left:0;top:0;z-index:3;font:800 14px/1 var(--num);font-style:normal;color:#2A1500;background:linear-gradient(135deg,#FFF6C0,#FFC23D);padding:3px 10px 3px 8px;border-radius:0 0 11px 0;box-shadow:0 2px 10px rgba(255,160,40,.7);transform-origin:0 0;animation:gxPop 1.5s ease-in-out infinite}
 @keyframes gxPop{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
@@ -1894,7 +1897,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.6.4'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.6.5'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -2705,7 +2708,7 @@ function bump(w,key,quiet){ // 능력치 1단계 강화 → 등급 재계산 →
  else if(!quiet){fuseFx(d,w.g,d.n,false,'<span class="fus" style="--sc:'+SKC[key]+'"><span class="upi">'+SKI[key]+'</span>'+skN(w.id,key)+' <b>Lv.'+w.st[key]+'</b></span>'+((d.sd&&d.sd[key])?'<small class="fud">'+d.sd[key]+'</small>':''));sfx.merge();}
  if(checkFusion())r='myth';return r;
 }
-const GOLD_N=3; /* v1.6.0 광고(금색) 카드: 가진 무기의 능력치를 한 번에 3단계 */
+const GOLD_N=2,GOLD_RARE=.18; /* v1.6.5 광고(금색) 카드: 기본 +2, 18% 확률로 +3 */
 function boost(w,n){ // 가장 낮은 능력치부터 n단계 강화 (광고·보스 상자)
  if(!canUp(w))return;const d=WD[w.id];let r='';const ks=[];while(n-->0&&canUp(w)){const k=lowStat(w);ks.push(k);const x=bump(w,k,true);if(x)r=x;if(G.weapons.indexOf(w)<0)break;}
  if(!r){fuseFx(d,w.g,T('b2_078')+d.n+' ★'+w.g,false,ks.map(k=>'<span class="fus" style="--sc:'+SKC[k]+'"><span class="upi">'+SKI[k]+'</span>'+skN(w.id,k)+' <b>Lv.'+w.st[k]+'</b></span>').join(' '));sfx.merge();}
@@ -2742,7 +2745,7 @@ function rollCards(){
  // 칸이 가득 차 조합 재료를 얻을 수 없는 전설 무기 → 재료 모듈을 바로 융합하는 신화 카드 (★10이면 반드시 등장)
  if(G.weapons.length>=G.slots){const cs=G.weapons.filter(w=>{const po=partnerOf(w.id);return !w.myth&&w.g>=LEG&&po&&!has(po.p);});const mx=cs.find(w=>w.g>=MAXG),w=mx||(cs.length&&Math.random()<.3?pick(cs):null);if(w)cardSet[0]={k:'fuse',w,m:partnerOf(w.id).m,p:partnerOf(w.id).p};}
  const up=G.weapons.filter(canUp);
- if(up.length){const room=w=>wStats(w).reduce((a,k)=>a+(5-w.st[k]),0),big=up.filter(w=>room(w)>=GOLD_N);cardSet.push({k:'gold',w:pick(big.length?big:up)});}else if(G.weapons.length<G.slots){const gnPool=WEAPONS.filter(w=>!has(w.id)&&w.id!=='wavesat');if(gnPool.length)cardSet.push({k:'goldnew',wd:pick(gnPool)});} // 웨이브 회복 위성은 상점 전용 — 골드 카드 풀에서도 제외
+ if(up.length){const gn=Math.random()<GOLD_RARE?3:GOLD_N,room=w=>wStats(w).reduce((a,k)=>a+(5-w.st[k]),0),big=up.filter(w=>room(w)>=gn);cardSet.push({k:'gold',gn,w:pick(big.length?big:up)});}else if(G.weapons.length<G.slots){const gnPool=WEAPONS.filter(w=>!has(w.id)&&w.id!=='wavesat');if(gnPool.length)cardSet.push({k:'goldnew',wd:pick(gnPool)});} // 웨이브 회복 위성은 상점 전용 — 골드 카드 풀에서도 제외
  $('#luSub').textContent=T('b2_057')+G.weapons.length+' / '+G.slots+T('b2_181')+FUSE_SUB+T('b2_093');
  $('#slotAd').classList.toggle('hide',G.slots>=SLOT_MAX);
  const box=$('#cards');box.innerHTML='';
@@ -2753,7 +2756,7 @@ function rollCards(){
    h=cardH(d.ic,d.n,d.d+(showHint?'<br><span style="color:'+MCOL+T('b2_127')+WD[po.p].n+(mythReady?T('b2_080'):'')+' → '+po.m.n+'</span>'+(mythReady?'<br><span style="color:'+MCOL+T('b2_162')+FUSE_SUB+T('b2_157'):''):''),d,stars(g),c.k==='new'?T('b2_137'):adTag()+T('b2_103'));}
   else if(c.k==='stat'||c.k==='gold'){const w=c.w,d=WD[w.id],po=partnerOf(w.id);ec=ELEM[d.el].c;let ng,txt,rt;
    if(c.k==='stat'){const lv=w.st[c.key];w.st[c.key]++;const o=w.g;recalc(w);ng=w.g;w.st[c.key]--;w.g=o;txt=upChip(c.key,lv,(d.sd&&d.sd[c.key])||SK[c.key][1],w.id);rt=upRt(c.key,1,T('b2_064'),w.id);}
-   else{const sv=Object.assign({},w.st),o=w.g,ks=[];for(let i=0;i<GOLD_N&&lowStat(w);i++){const k=lowStat(w);ks.push(k);w.st[k]++;}recalc(w);ng=w.g;w.st=sv;w.g=o;c.ks=ks;txt=upMini(ks,w.id);rt='<span class="gad">'+(save.freeGold?'<i class="gfree">FREE</i>':'<i class="gpl"><svg viewBox="0 0 10 10"><path d="M2.5 1.6v6.8L8.4 5z" fill="currentColor"/></svg>AD</i>')+'<b>+'+ks.length+'</b><small>LEVEL</small></span>';}
+   else{const sv=Object.assign({},w.st),o=w.g,ks=[];for(let i=0;i<(c.gn||GOLD_N)&&lowStat(w);i++){const k=lowStat(w);ks.push(k);w.st[k]++;}recalc(w);ng=w.g;w.st=sv;w.g=o;c.ks=ks;txt=upMini(ks,w.id);rt='<span class="gad'+(ks.length>=3?' g3':'')+'">'+(save.freeGold?'<i class="gfree">FREE</i>':'<i class="gpl"><svg viewBox="0 0 10 10"><path d="M2.5 1.6v6.8L8.4 5z" fill="currentColor"/></svg>AD</i>')+'<b>+'+ks.length+'</b><small>LEVEL</small></span>';}
    const ev=ng>=LEG&&w.g<LEG,pw=po&&has(po.p),fu=pw&&fuseOK(ng,pw.g);
    if(!fu&&pw)txt+='<br><span style="color:'+MCOL+';font-size:10.5px">✦ '+po.m.n+T('b2_073')+(Math.max(ng,pw.g)>=LEG?'':T('b2_056'))+(Math.min(ng,pw.g)>=FUSE_SUB?'':T('b2_063')+FUSE_SUB)+T('b2_119');
    if(fu)txt+='<br><span style="color:'+MCOL+T('b2_156')+po.m.n+'</span>';else if(ev)txt+=T('b2_209')+d.leg+'</span>';
@@ -2762,7 +2765,7 @@ function rollCards(){
   else if(c.k==='pas'){const p=c.p,l=G.pas[p.id]||0;ec='#8FA0C8';h='<div class="ic">'+p.ic+'</div><div><b>'+p.n+'</b><p>'+p.d+T('b2_212')+(l+1)+' / '+p.max+'</div>';}
   else h='<div class="ic">'+COIN_SVG+T('b2_210');
   if(c.k==='pas'&&(G.pas[c.p.id]||0)+1>=c.p.max){tier='t4';rb='MAX';}
-  b.className='card'+(c.k[0]==='g'?' gold':'')+(tier?' '+tier:'');b.style.setProperty('--ec',ec);b.style.animationDelay=(i*.07)+'s';b.innerHTML=h+(rb?'<span class="rb">'+rb+'</span>':'')+(c.k==='gold'?'<i class="gsp s1">✦</i><i class="gsp s2">✦</i><i class="gsp s3">✦</i>':c.k==='goldnew'?'<i class="gsp s1">✦</i><i class="gsp s2">✦</i>':'');b.onclick=()=>choose(i);box.appendChild(b);});
+  b.className='card'+(c.k[0]==='g'?' gold':'')+(c.k==='gold'&&c.ks&&c.ks.length>=3?' g3':'')+(tier?' '+tier:'');b.style.setProperty('--ec',ec);b.style.animationDelay=(i*.07)+'s';b.innerHTML=h+(rb?'<span class="rb">'+rb+'</span>':'')+(c.k==='gold'?'<i class="gsp s1">✦</i><i class="gsp s2">✦</i><i class="gsp s3">✦</i>':c.k==='goldnew'?'<i class="gsp s1">✦</i><i class="gsp s2">✦</i>':'');b.onclick=()=>choose(i);box.appendChild(b);});
 }
 const adTag=()=>save.freeGold?T('b2_075'):'<span class="tag g">AD</span>';
 function cardH(ic,n,d,wd,st,rt){return '<div class="ic">'+ic+'</div><div><b>'+n+'</b><div class="meta"><span class="el">'+ELEM[wd.el].n+'</span><span class="tr">'+wd.tr+'</span>'+st+'</div><p>'+d+'</p></div><div class="rt">'+rt+'</div>';}
@@ -2782,7 +2785,7 @@ function apply(c){
  else if(c.k==='goldnew'){addWeapon(c.wd.id,2);if(!cutQ('new',{wd:c.wd,g:2}))fuseFx(c.wd,2,T('b2_113')+c.wd.n);}
  else if(c.k==='fuse')doFuse(c.m,c.w,null);
  else if(c.k==='stat')bump(c.w,c.key);
- else if(c.k==='gold')boost(c.w,GOLD_N);
+ else if(c.k==='gold')boost(c.w,c.ks?c.ks.length:(c.gn||GOLD_N));
  else{G.pas[c.p.id]=(G.pas[c.p.id]||0)+1;if(c.p.id==='heal'){G.core.max++;G.core.hp=Math.min(G.core.max,G.core.hp+1);}}
  G.S=stats();G.core.inv=Math.max(G.core.inv,.6);G.state='play';show(null);sfx.ui();
 }
