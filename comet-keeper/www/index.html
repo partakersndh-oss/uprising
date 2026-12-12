@@ -153,12 +153,16 @@ button:active{transform:scale(.97)}
 .card.gold::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:shine 2.2s infinite}
 @keyframes shine{to{left:130%}}html[dir="rtl"] .btn.pri::after{left:auto;right:-60%;animation-name:shineR;background:linear-gradient(-100deg,transparent,rgba(255,255,255,.3),transparent)}@keyframes shineR{to{right:130%}}
 .card.gold b{color:var(--gd)}
-#cards .card.gold{border-width:2px;border-color:#FFD25C;background:linear-gradient(120deg,rgba(255,214,92,.32),rgba(255,130,60,.2) 52%,rgba(255,92,168,.22));animation:goldBeat 1.5s ease-in-out infinite;padding-top:15px}
+#cards .card.gold{border-width:2px;border-color:#FFD25C;background:linear-gradient(120deg,rgba(255,214,92,.32),rgba(255,130,60,.2) 52%,rgba(255,92,168,.22));animation:goldBeat 1.5s ease-in-out infinite}
 .card.gold .upm>span{font-size:10.5px;padding:1px 6px 1px 4px}.card.gold .upd{font-size:10.5px;margin-top:2px;word-break:keep-all;color:#FFE9B5}
 @keyframes goldBeat{0%,100%{transform:scale(1);box-shadow:0 0 20px rgba(255,190,70,.35),inset 0 0 16px rgba(255,220,120,.12)}50%{transform:scale(1.022);box-shadow:0 0 42px rgba(255,205,90,.8),inset 0 0 22px rgba(255,230,140,.26)}}
 .card.gold .ic{filter:drop-shadow(0 0 8px rgba(255,210,92,.9))}
-.card.gold .rt{color:#2A1500;background:linear-gradient(135deg,#FFF0A0,#FFB03D 60%,#FF8A2B);border-radius:5px 13px 5px 13px;padding:6px 9px;text-align:center;box-shadow:0 3px 12px rgba(255,150,40,.55),inset 0 1px 0 rgba(255,255,255,.7);min-width:5.6em;line-height:1.25}
-.card.gold .rt .tag.g{background:#2A1500;color:#FFD25C}
+.card.gold .rt{min-width:0;max-width:none;width:auto;padding:0;background:none;box-shadow:none;margin-inline-start:auto;flex:none}
+.gad{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:62px;padding:8px 10px 7px;border-radius:6px 16px 6px 16px;background:linear-gradient(180deg,rgba(255,214,110,.16),rgba(255,150,50,.06));border:1px solid rgba(255,210,110,.55);box-shadow:inset 0 1px 0 rgba(255,240,200,.25),0 0 16px rgba(255,180,60,.22)}
+.gad .gpl,.gad .gfree{display:inline-flex;align-items:center;gap:3px;font:800 9.5px/1 var(--num);font-style:normal;letter-spacing:.8px;color:#2A1500;background:linear-gradient(135deg,#FFE38A,#FFB03D);padding:3px 7px 3px 5px;border-radius:7px}
+.gad .gpl svg{width:8px;height:8px}.gad .gfree{background:linear-gradient(135deg,#9BFFC9,#3DDC97);padding:3px 7px}
+.gad b{font:800 26px/1.05 var(--num);letter-spacing:-.5px;background:linear-gradient(180deg,#FFF7D6 15%,#FFD25C 55%,#FF9A3D);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 6px rgba(255,170,60,.45));margin-top:3px}
+.gad small{font:800 8.5px/1 var(--num);letter-spacing:1.6px;color:rgba(255,226,160,.75)}
 .card .gx{position:absolute;left:0;top:0;z-index:3;font:800 14px/1 var(--num);font-style:normal;color:#2A1500;background:linear-gradient(135deg,#FFF6C0,#FFC23D);padding:3px 10px 3px 8px;border-radius:0 0 11px 0;box-shadow:0 2px 10px rgba(255,160,40,.7);transform-origin:0 0;animation:gxPop 1.5s ease-in-out infinite}
 @keyframes gxPop{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
 .card .gsp{position:absolute;z-index:2;pointer-events:none;font-style:normal;color:#FFF8D0;text-shadow:0 0 8px #FFD25C,0 0 14px #FF9A3D;animation:gTw 1.4s ease-in-out infinite}
@@ -1889,7 +1893,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.6.2'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.6.3'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -2748,7 +2752,7 @@ function rollCards(){
    h=cardH(d.ic,d.n,d.d+(showHint?'<br><span style="color:'+MCOL+T('b2_127')+WD[po.p].n+(mythReady?T('b2_080'):'')+' → '+po.m.n+'</span>'+(mythReady?'<br><span style="color:'+MCOL+T('b2_162')+FUSE_SUB+T('b2_157'):''):''),d,stars(g),c.k==='new'?T('b2_137'):adTag()+T('b2_103'));}
   else if(c.k==='stat'||c.k==='gold'){const w=c.w,d=WD[w.id],po=partnerOf(w.id);ec=ELEM[d.el].c;let ng,txt,rt;
    if(c.k==='stat'){const lv=w.st[c.key];w.st[c.key]++;const o=w.g;recalc(w);ng=w.g;w.st[c.key]--;w.g=o;txt=upChip(c.key,lv,(d.sd&&d.sd[c.key])||SK[c.key][1],w.id);rt=upRt(c.key,1,T('b2_064'),w.id);}
-   else{const sv=Object.assign({},w.st),o=w.g,ks=[];for(let i=0;i<GOLD_N&&lowStat(w);i++){const k=lowStat(w);ks.push(k);w.st[k]++;}recalc(w);ng=w.g;w.st=sv;w.g=o;c.ks=ks;txt=upMini(ks,w.id);rt=adTag()+T('b2_169');}
+   else{const sv=Object.assign({},w.st),o=w.g,ks=[];for(let i=0;i<GOLD_N&&lowStat(w);i++){const k=lowStat(w);ks.push(k);w.st[k]++;}recalc(w);ng=w.g;w.st=sv;w.g=o;c.ks=ks;txt=upMini(ks,w.id);rt='<span class="gad">'+(save.freeGold?'<i class="gfree">FREE</i>':'<i class="gpl"><svg viewBox="0 0 10 10"><path d="M2.5 1.6v6.8L8.4 5z" fill="currentColor"/></svg>AD</i>')+'<b>+'+ks.length+'</b><small>LEVEL</small></span>';}
    const ev=ng>=LEG&&w.g<LEG,pw=po&&has(po.p),fu=pw&&fuseOK(ng,pw.g);
    if(!fu&&pw)txt+='<br><span style="color:'+MCOL+';font-size:10.5px">✦ '+po.m.n+T('b2_073')+(Math.max(ng,pw.g)>=LEG?'':T('b2_056'))+(Math.min(ng,pw.g)>=FUSE_SUB?'':T('b2_063')+FUSE_SUB)+T('b2_119');
    if(fu)txt+='<br><span style="color:'+MCOL+T('b2_156')+po.m.n+'</span>';else if(ev)txt+=T('b2_209')+d.leg+'</span>';
@@ -2757,7 +2761,7 @@ function rollCards(){
   else if(c.k==='pas'){const p=c.p,l=G.pas[p.id]||0;ec='#8FA0C8';h='<div class="ic">'+p.ic+'</div><div><b>'+p.n+'</b><p>'+p.d+T('b2_212')+(l+1)+' / '+p.max+'</div>';}
   else h='<div class="ic">'+COIN_SVG+T('b2_210');
   if(c.k==='pas'&&(G.pas[c.p.id]||0)+1>=c.p.max){tier='t4';rb='MAX';}
-  b.className='card'+(c.k[0]==='g'?' gold':'')+(tier?' '+tier:'');b.style.setProperty('--ec',ec);b.style.animationDelay=(i*.07)+'s';b.innerHTML=h+(rb?'<span class="rb">'+rb+'</span>':'')+(c.k==='gold'?'<i class="gx">×'+(c.ks?c.ks.length:GOLD_N)+'</i><i class="gsp s1">✦</i><i class="gsp s2">✦</i><i class="gsp s3">✦</i>':c.k==='goldnew'?'<i class="gsp s1">✦</i><i class="gsp s2">✦</i>':'');b.onclick=()=>choose(i);box.appendChild(b);});
+  b.className='card'+(c.k[0]==='g'?' gold':'')+(tier?' '+tier:'');b.style.setProperty('--ec',ec);b.style.animationDelay=(i*.07)+'s';b.innerHTML=h+(rb?'<span class="rb">'+rb+'</span>':'')+(c.k==='gold'?'<i class="gsp s1">✦</i><i class="gsp s2">✦</i><i class="gsp s3">✦</i>':c.k==='goldnew'?'<i class="gsp s1">✦</i><i class="gsp s2">✦</i>':'');b.onclick=()=>choose(i);box.appendChild(b);});
 }
 const adTag=()=>save.freeGold?T('b2_075'):'<span class="tag g">AD</span>';
 function cardH(ic,n,d,wd,st,rt){return '<div class="ic">'+ic+'</div><div><b>'+n+'</b><div class="meta"><span class="el">'+ELEM[wd.el].n+'</span><span class="tr">'+wd.tr+'</span>'+st+'</div><p>'+d+'</p></div><div class="rt">'+rt+'</div>';}
