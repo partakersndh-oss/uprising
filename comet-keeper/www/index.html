@@ -1889,7 +1889,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.6.1'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.6.2'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -2119,7 +2119,7 @@ function scLayout(){const sc=scnOf(scKey==null?0:scKey);SP={sc};if(sc.sp==='bh')
 /* ============ v1.6.0 스테이지(섹터)별 천체 — 달 · 화성 · 소행성대 · 목성 · 토성 · 얼음 거인 · 카이퍼 벨트 · 성간 심연 · 망자의 성운 · 황제의 옥좌 ============
    자전: 가로로 이어지는 표면 그림(192×96)을 세로 띠 20개로 나눠 구면처럼 가장자리를 눌러 그리고, 명암·대기 테두리를 덧씌움. 작은 캔버스에 초당 14번만 다시 그리고 화면에는 한 장으로 올림 */
 const SEC_BODY=[
- {k:'moon',r:44,x:.78,y:.215,spin:.05,tilt:.1,rim:[150,190,255],glow:'#AFC4F0'},
+ {k:'moon',r:17,x:.77,y:.2,spin:.11,tilt:0,rim:[150,190,255],glow:'#AFC4F0'},
  {k:'mars',r:42,x:.79,y:.205,spin:.13,tilt:.42,rim:[255,150,100],glow:'#FF8A5C'},
  {k:'belt'},
  {k:'jup',r:68,x:.87,y:.2,spin:.24,tilt:.06,rim:[255,214,170],glow:'#FFC890'},
@@ -2175,8 +2175,44 @@ function secRockMk(ice){const N=6,Z=56,cv=document.createElement('canvas');cv.wi
   for(let i=0;i<5;i++){g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=1;g.beginPath();g.moveTo(cx+(rs()-.5)*Z*.7,cy+(rs()-.5)*Z*.7);g.lineTo(cx+(rs()-.5)*Z*.7,cy+(rs()-.5)*Z*.7);g.stroke();}
   g.restore();g.strokeStyle=ice?'rgba(220,240,255,.35)':'rgba(255,225,190,.22)';g.lineWidth=1;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();}
  return cv;}
+
+/* ============ v1.6.2 달(구역 1) 전용 렌더 — 지구보다 작은 위성, 픽셀 단위 구면 자전 + 높이 지도 조명 ============
+   지형: 384×192 높이·반사율 지도(고지대·바다·충돌구 90개: 그릇 모양 + 솟은 테두리 + 큰 충돌구 중앙봉 + 젊은 충돌구 광조)
+   화면: 작은 캔버스의 각 픽셀마다 구면 좌표를 미리 계산해 두고, 자전량만 바꿔 높이 기울기로 법선을 휘어 햇빛을 받게 함 → 충돌구가 해 쪽은 그늘·반대쪽 테두리는 밝게 */
+const MTW=384,MTH=192;let mAlb=null,mHt=null,mLt=null,mPix=null,mImg=null,mD=0;
+function moonTerrain(){mAlb=new Float32Array(MTW*MTH);mHt=new Float32Array(MTW*MTH);mLt=new Float32Array(MTW*MTH);const rs=lgRng(1969),cr=[];
+ for(let i=0;i<90;i++){const a=rs()*TAU,y=rs()*1.8-.9,q=Math.sqrt(1-y*y),big=i<7,sz=big?.13+rs()*.1:.018+Math.pow(rs(),2.2)*.1;cr.push({x:q*Math.cos(a),y,z:q*Math.sin(a),r:sz,d:big?.9:.7+rs()*.4,ray:i===2||i===5||(i>40&&i<44),ph:rs()*9});}
+ const B=[];for(let i=0;i<12;i++)B.push([rs(),.3+rs()*.4]);
+ for(let v=0;v<MTH;v++){const lat=(.5-(v+.5)/MTH)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);
+  for(let u=0;u<MTW;u++){const lon=u/MTW*TAU,x=cl*Math.sin(lon),y=sl,z=cl*Math.cos(lon),i=v*MTW+u;
+   const mar=fbm(x*1.3+4,y*1.3+9,z*1.3+2,4),mk=Math.min(1,Math.max(0,(.47-mar)*9)); /* 바다(현무암 평원) */
+   let al=.78+.16*(fbm(x*4+1,y*4+3,z*4+5,4)-.5)+.07*(fbm(x*16+7,y*16+2,z*16+8,3)-.5),h=.25*(fbm(x*3+2,y*3+6,z*3+1,4)-.5)-.05*mk;al=al*(1-.42*mk);
+   for(const o of cr){const dot=x*o.x+y*o.y+z*o.z;if(dot<.6)continue;const t=Math.acos(Math.min(1,dot))/o.r;
+    if(t<1){h+=o.d*o.r*(-(1-t*t)+(o.r>.12&&t<.22?.55*(1-t/.22):0));al*=.92+.06*t;}
+    if(t>.75&&t<1.5){const e=Math.exp(-Math.pow((t-1)/.17,2));h+=o.d*o.r*.45*e;al+=.06*e;}
+    if(o.ray&&t>1&&t<5.5){const ang=Math.atan2(y-o.y,x-o.x+z-o.z),ry=Math.pow(Math.max(0,Math.sin(ang*9+o.ph)),14)+.5*Math.pow(Math.max(0,Math.sin(ang*14+o.ph*2)),18);al+=.22*ry*Math.exp(-(t-1)/1.6);}
+    if(o.ray&&t<1.25)al+=.12;}
+   mAlb[i]=al;mHt[i]=h;
+   let lt=0;for(const[bu,bv]of B){let du=Math.abs(u/MTW-bu);du=Math.min(du,1-du);const d2=(du*du*4+Math.pow(v/MTH-bv,2))*2600;if(d2<1)lt+=(1-d2)*.9*(h3(u,v,5)>.55?1:.25);}mLt[i]=Math.min(1,lt);}}}
+function moonSetup(D){mD=D;secCv.width=secCv.height=D;mImg=secG.createImageData(D,D);const P=[],c=D/2,r=c-.5;
+ for(let j=0;j<D;j++)for(let i=0;i<D;i++){const x=(i+.5-c)/r,y=-(j+.5-c)/r,r2=x*x+y*y;if(r2>1)continue;const z=Math.sqrt(1-r2),lat=Math.asin(y),lon=Math.atan2(x,z),cl=Math.cos(lat);
+  const edge=Math.min(1,(1-Math.sqrt(r2))*r*1.2); /* 가장자리 부드럽게 */P.push((j*D+i)*4,lon/TAU*MTW,Math.min(MTH-2,Math.max(1,((.5-lat/Math.PI)*MTH)|0)),x,y,z,Math.cos(lon),Math.sin(lon),Math.sin(lat),cl,edge);}
+ mPix=new Float32Array(P);}
+function moonRender(now,B){const D=mD,d=mImg.data,P=mPix,off=((now*B.spin/TAU)%1+1)%1*MTW,Lx=-.6,Ly=.5,Lz=.62,K=5.2;
+ d.fill(0);
+ for(let k=0;k<P.length;k+=11){const o=P[k],v=P[k+2],x=P[k+3],y=P[k+4],z=P[k+5],cL=P[k+6],sL=P[k+7],sT=P[k+8],cT=P[k+9];
+  const uf=P[k+1]+off,u=((uf|0)%MTW+MTW)%MTW,u1=(u+1)%MTW,u0=(u+MTW-1)%MTW,row=v*MTW,i=row+u;
+  const hu=(mHt[row+u1]-mHt[row+u0])*MTW/TAU/Math.max(.25,cT),hv=(mHt[row-MTW+u]-mHt[row+MTW+u])*MTH/Math.PI; /* 경도·위도 방향 기울기 */
+  let nx=x-K*.02*(hu*cL-hv*sT*sL),ny=y-K*.02*(hv*cT),nz=z-K*.02*(-hu*sL-hv*sT*cL);const nl=1/Math.sqrt(nx*nx+ny*ny+nz*nz);nx*=nl;ny*=nl;nz*=nl;
+  const df=nx*Lx+ny*Ly+nz*Lz,lit=df>0?Math.pow(df,.85):0,sm=Math.min(1,Math.max(0,(x*Lx+y*Ly+z*Lz+.08)*6)),al=mAlb[i];
+  let R=al*(lit*232*sm+10),G=al*(lit*228*sm+13),Bc=al*(lit*222*sm+24); /* 어두운 쪽은 지구빛으로 아주 옅은 푸른빛 */
+  const night=1-sm,lt=mLt[i]*night;if(lt>0){R+=255*lt;G+=200*lt;Bc+=120*lt;}
+  const rim=Math.pow(1-z,3)*(.35+.65*sm);R+=40*rim;G+=60*rim;Bc+=95*rim;
+  d[o]=R>255?255:R;d[o+1]=G>255?255:G;d[o+2]=Bc>255?255:Bc;d[o+3]=255*P[k+10];}
+ secG.putImageData(mImg,0,0);}
 function secBuild(si){const B=SEC_BODY[si];secTexCv=secCv=secShade=secRingCv=secRocks=secRockCv=null;secLast=-9;
- if(B.k!=='belt'){secTexCv=secTex(B.k);const D=Math.max(72,Math.min(280,Math.round(B.r*S*2*Math.min(DPR,1.6))));secCv=document.createElement('canvas');secCv.width=secCv.height=D;secG=secCv.getContext('2d');secShade=secShadeMk(D,B.rim,B.k==='moon');if(B.ring)secRingCv=makeRing(B.ring,288);if(B.k==='moon'){secLtTex=secLights(B.k);secLtCv=document.createElement('canvas');secLtCv.width=secLtCv.height=D;secLtG=secLtCv.getContext('2d');}else secLtTex=null;}
+ if(B.k==='moon'){if(!mAlb)moonTerrain();secTexCv=1;secCv=document.createElement('canvas');secG=secCv.getContext('2d');moonSetup(Math.max(56,Math.min(200,Math.round(B.r*S*2*Math.min(DPR,2.2)))));secLtTex=null;}
+ else if(B.k!=='belt'){secTexCv=secTex(B.k);const D=Math.max(72,Math.min(280,Math.round(B.r*S*2*Math.min(DPR,1.6))));secCv=document.createElement('canvas');secCv.width=secCv.height=D;secG=secCv.getContext('2d');secShade=secShadeMk(D,B.rim,B.k==='moon');if(B.ring)secRingCv=makeRing(B.ring,288);if(B.k==='moon'){secLtTex=secLights(B.k);secLtCv=document.createElement('canvas');secLtCv.width=secLtCv.height=D;secLtG=secLtCv.getContext('2d');}else secLtTex=null;}
  if(B.k==='belt'||B.rocks){const rs=lgRng(si*77+5),n=B.rocks||30;secRockCv=secRockMk(!!B.ice);secRocks=[];
   for(let i=0;i<n;i++){const hero=B.k==='belt'&&i<3,band=B.k==='belt'&&i>=3&&i<21; /* 큰 바위 3 · 대각선 띠 18 · 흩어진 것 */
    secRocks.push({u:rs(),w:band?(rs()-.5)*.2:rs(),band,z:hero?[34,26,22][i]:band?5+rs()*10:6+rs()*13,sp:(hero?.006:.012+rs()*.02)*(rs()<.5?1:.7),a:rs()*TAU,vr:(rs()-.5)*(hero?.25:.9),i:Math.floor(rs()*6),al:hero?.95:.5+rs()*.4,hero,hx:[.84,.1,.9][i]||0,hy:[.2,.78,.62][i]||0});}}}
@@ -2188,13 +2224,13 @@ function secRender(now,B){const D=secCv.width,c=D/2,r=c-1,g=secG,N=20,du=STW/2/N
   for(let i=0;i<N;i++){const a0=-Math.PI/2+i*Math.PI/N,x0=Math.sin(a0)*r,x1=Math.sin(a0+Math.PI/N)*r;q.drawImage(secLtTex,(off+i*du)%STW,0,du,STH,x0-.6,-r,x1-x0+1.2,2*r);}q.restore();
   q.globalCompositeOperation='destination-in';const m=q.createRadialGradient(c-r*.42,c-r*.42,r*.55,c-r*.42,c-r*.42,r*1.6);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.3,'rgba(0,0,0,.2)');m.addColorStop(.52,'rgba(0,0,0,1)');q.fillStyle=m;q.fillRect(0,0,D,D); /* 불빛은 밤쪽에서만 */
   g.globalCompositeOperation='lighter';g.drawImage(secLtCv,0,0);g.globalCompositeOperation='source-over';}}
-function moonRing(X,Y,R,now,front){const rx=R*1.72,ry=R*.4,tl=-.3,a0=front?0:Math.PI,a1=front?Math.PI:TAU;ctx.save();ctx.translate(X,Y);ctx.rotate(tl);ctx.globalCompositeOperation='lighter';
- ctx.strokeStyle='rgba(110,210,255,.10)';ctx.lineWidth=5*S;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,a0,a1);ctx.stroke();
+function moonRing(X,Y,R,now,front){const q=Math.max(.42,R/(44*S)),rx=R*1.9,ry=R*.46,tl=-.3,a0=front?0:Math.PI,a1=front?Math.PI:TAU;ctx.save();ctx.translate(X,Y);ctx.rotate(tl);ctx.globalCompositeOperation='lighter';
+ ctx.strokeStyle='rgba(110,210,255,.10)';ctx.lineWidth=5*S*q;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,a0,a1);ctx.stroke();
  ctx.strokeStyle='rgba(150,225,255,'+(front?.62:.3)+')';ctx.lineWidth=1.1*S;ctx.setLineDash([R*.2,R*.05]);ctx.lineDashOffset=-now*R*.06;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,a0,a1);ctx.stroke();ctx.setLineDash([]);
  ctx.strokeStyle='rgba(150,225,255,'+(front?.22:.1)+')';ctx.lineWidth=.7*S;ctx.beginPath();ctx.ellipse(0,0,rx*1.08,ry*1.1,0,a0,a1);ctx.stroke(); /* 바깥 보조 궤도 */
  for(let i=0;i<5;i++){const a=now*.16+i*TAU/5,sn=Math.sin(a);if((sn>0)!==front)continue;const x=Math.cos(a)*rx,y=sn*ry,dk=front?1:.55,tg=Math.atan2(Math.cos(a)*ry,-Math.sin(a)*rx);
-  ctx.save();ctx.translate(x,y);ctx.rotate(tg);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=dk;ctx.fillStyle='#9AA7C2';ctx.fillRect(-3.4*S,-1.1*S,6.8*S,2.2*S);ctx.fillStyle='#3A6FA8';ctx.fillRect(-6.6*S,-.7*S,2.6*S,1.4*S);ctx.fillRect(4*S,-.7*S,2.6*S,1.4*S); /* 정거장 몸체 + 태양 전지판 */
-  ctx.restore();const bl=Math.sin(now*3.2+i*1.7)>.55;if(bl){const z=4.5*S;ctx.globalAlpha=dk;ctx.drawImage(glow(i%2?'#FF4D6D':'#7FE8FF'),x-z,y-z,z*2,z*2);}}
+  ctx.save();ctx.translate(x,y);ctx.rotate(tg);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=dk;ctx.scale(q,q);ctx.fillStyle='#9AA7C2';ctx.fillRect(-3.4*S,-1.1*S,6.8*S,2.2*S);ctx.fillStyle='#3A6FA8';ctx.fillRect(-6.6*S,-.7*S,2.6*S,1.4*S);ctx.fillRect(4*S,-.7*S,2.6*S,1.4*S); /* 정거장 몸체 + 태양 전지판 */
+  ctx.restore();const bl=Math.sin(now*3.2+i*1.7)>.55;if(bl){const z=4.5*S*Math.max(.6,q);ctx.globalAlpha=dk;ctx.drawImage(glow(i%2?'#FF4D6D':'#7FE8FF'),x-z,y-z,z*2,z*2);}}
  ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
 function drawSector(now){const si=stgSec(G.stg||1),B=SEC_BODY[si];if(!B)return;const key=si+'|'+Math.round(S*100)+'|'+DPR;if(secK!==key||(B.k!=='belt'&&!secCv)){secK=key;try{secBuild(si);}catch(e){secK=null;return;}}
  const lod=PQ.lv>=2||G.crowd;
@@ -2206,11 +2242,11 @@ function drawSector(now){const si=stgSec(G.stg||1),B=SEC_BODY[si];if(!B)return;c
    const z=o.z*S;ctx.globalAlpha=o.al;ctx.translate(x,y);ctx.rotate(o.a+now*o.vr);ctx.drawImage(secRockCv,o.i*Z,0,Z,Z,-z,-z,z*2,z*2);ctx.rotate(-(o.a+now*o.vr));ctx.translate(-x,-y);}
   ctx.restore();ctx.globalAlpha=1;}
  if(B.k==='belt'||!secCv)return;
- const X=W*B.x,Y=H*B.y,R=B.r*S;if(now-secLast>(lod?.22:.07)||now<secLast){secRender(now,B);secLast=now;}
+ const X=W*B.x,Y=H*B.y,R=B.r*S;if(now-secLast>(B.k==='moon'?(lod?.1:.033):(lod?.22:.07))||now<secLast){if(B.k==='moon')moonRender(now,B);else secRender(now,B);secLast=now;}
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.28;ctx.drawImage(glow(B.glow),X-R*2.1,Y-R*2.1,R*4.2,R*4.2);ctx.restore();
  const RR=R*(B.rk||0),half=y0=>{if(!secRingCv)return;ctx.save();ctx.translate(X,Y);ctx.rotate(B.tilt);ctx.beginPath();ctx.rect(-RR,y0,RR*2,RR);ctx.clip();ctx.scale(1,.3);ctx.rotate(now*.2);ctx.globalAlpha=B.ra||.9;ctx.drawImage(secRingCv,-RR,-RR,RR*2,RR*2);ctx.restore();};
  half(-RR);if(B.k==='moon')moonRing(X,Y,R,now,false);ctx.globalAlpha=.97;ctx.drawImage(secCv,X-R,Y-R,R*2,R*2);ctx.globalAlpha=1;half(0);
- if(B.k==='moon'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,250,235,.4)';ctx.lineWidth=1.3*S;ctx.beginPath();ctx.arc(X,Y,R*.985,Math.PI*.98,Math.PI*1.62);ctx.stroke();ctx.strokeStyle='rgba(255,250,235,.12)';ctx.lineWidth=4*S;ctx.beginPath();ctx.arc(X,Y,R*1.01,Math.PI*1.05,Math.PI*1.55);ctx.stroke();ctx.restore(); /* 햇빛 받는 가장자리 */
+ if(B.k==='moon'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,250,235,.4)';ctx.lineWidth=Math.max(.8,1.3*S*R/(44*S));ctx.beginPath();ctx.arc(X,Y,R*.985,Math.PI*.98,Math.PI*1.62);ctx.stroke();ctx.strokeStyle='rgba(255,250,235,.12)';ctx.lineWidth=Math.max(1.5,4*S*R/(44*S));ctx.beginPath();ctx.arc(X,Y,R*1.01,Math.PI*1.05,Math.PI*1.55);ctx.stroke();ctx.restore(); /* 햇빛 받는 가장자리 */
   moonRing(X,Y,R,now,true);}}
 function drawSpace(now){
  if(scKey!==thCur()||!galCv||(SP&&SP.sc&&!SP.sc.sp&&!plCv))buildSpace(thCur()); // 테마 변경·GPU 손실 시 다시 생성
