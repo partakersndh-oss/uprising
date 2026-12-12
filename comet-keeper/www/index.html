@@ -105,7 +105,8 @@ button:active{transform:scale(.97)}
 .panel{width:100%;max-width:370px;background:var(--panel);border:1px solid var(--line);border-radius:8px 26px 8px 26px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);max-height:100%;overflow-y:auto}
 .panel h2{margin:0 0 4px;font-size:22px;font-weight:900;text-align:center}
 #luN{font:800 15px var(--num);font-style:normal;color:#0B1230;background:linear-gradient(135deg,#FFD25C,#FF9A3D);border-radius:8px;padding:2px 8px;vertical-align:3px;margin-inline-start:4px}#luN:empty{display:none}
-.xpw em.pend{background:linear-gradient(135deg,#FFD25C,#FF9A3D);animation:lvp .9s ease-in-out infinite}@keyframes lvp{50%{filter:brightness(1.35);transform:scale(1.07)}}
+#perf{position:absolute;left:6px;bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:30;pointer-events:none;font:700 10px/1 var(--num);color:#9FFFC8;background:rgba(0,0,0,.55);padding:3px 6px;border-radius:5px;display:none;letter-spacing:.3px}#perf.on{display:block}
+.xpw em.pend{background:linear-gradient(135deg,#FFD25C,#FF9A3D)}
 .scr.arm .panel{pointer-events:none;position:relative}
 .scr.arm .panel::after{content:'';position:absolute;left:14px;right:14px;top:6px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--cy),var(--vi));transform-origin:left;animation:armBar .65s linear both}html[dir=rtl] .scr.arm .panel::after{transform-origin:right}
 @keyframes armBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -943,6 +944,7 @@ html[dir=rtl] #novaTip{right:auto;left:8px}html[dir=rtl] #novaTip .ntA{right:aut
 <div id="app">
   <canvas id="cv"></canvas>
 
+  <div id="perf"></div>
   <div id="hud" class="hide">
     <div id="vig"></div>
     <div class="top">
@@ -1185,6 +1187,7 @@ html[dir=rtl] #novaTip{right:auto;left:8px}html[dir=rtl] #novaTip .ntA{right:aut
       <div class="vrow"><label><span data-i18n="ui077">음악</span></label><button class="vb" data-k="mu" data-d="-1">−</button><input type="range" id="v_mu" min="0" max="100" step="5"><button class="vb" data-k="mu" data-d="1">＋</button><b class="num" id="t_mu">70</b></div>
       <div class="vrow"><label><span data-i18n="ui078">효과음</span></label><button class="vb" data-k="fx" data-d="-1">−</button><input type="range" id="v_fx" min="0" max="100" step="5"><button class="vb" data-k="fx" data-d="1">＋</button><b class="num" id="t_fx">100</b></div>
       <div class="vrow"><label><span data-i18n="n_set_cut">컷신</span></label><div class="seg3" id="sCut"><button data-v="full"><span data-i18n="n_cut_full">전체</span></button><button data-v="short"><span data-i18n="n_cut_short">간략</span></button><button data-v="off"><span data-i18n="n_cut_off">끔</span></button></div></div>
+      <div class="vrow"><label>FPS</label><div class="seg3" id="sFps"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
       <button class="btn sm" id="sMute"><span data-i18n="ui079">음소거</span></button>
       <div class="vrow" style="margin-top:6px"><label>🌐</label><select id="sLang" style="flex:1;min-width:0;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 6px;font-size:13px"></select></div>
       <button class="btn sm" id="sUpd"><span data-i18n="up_chk">업데이트 확인</span></button>
@@ -1235,8 +1238,9 @@ const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d',{alpha:false});
 /* v1.3.9 화면 글자 안전 영역: 메인 캔버스의 모든 글자는 화면 폭을 넘으면 가로로 압축하고, 가장자리 밖으로 나가면 안쪽으로 밀어 넣음(다국어 긴 문구 대응) */
 (function(){const P=CanvasRenderingContext2D.prototype,of=P.fillText,os=P.strokeText;
- const adj=(c,t,x,mw)=>{const m=c.getTransform();if(Math.abs(m.b)>1e-3||Math.abs(m.c)>1e-3||!m.a)return[x,mw];const sc=m.a,cw=c.canvas.width/sc,X=x+m.e/sc,mg=6*(typeof S!=='undefined'?S:1),av=cw-2*mg;
-  let w=c.measureText(t).width;const lim=mw!==undefined?Math.min(mw,av):av;if(w>lim){w=lim;mw=lim;}const al=c.textAlign,rtl=c.direction==='rtl';
+ const WC=new Map();let wcN=0;const tw=(c,t)=>{const k=c.font+'|'+t;let w=WC.get(k);if(w===undefined){if(wcN>1500){WC.clear();wcN=0;}w=c.measureText(t).width;WC.set(k,w);wcN++;}return w;};
+ const adj=(c,t,x,mw)=>{if(tw(c,t)*(typeof DPR!=='undefined'?DPR:1)<c.canvas.width*.4)return[x,mw]; /* 화면 폭의 40% 미만인 글자는 넘칠 일이 없어 그대로(떠다니는 글자는 자체 보정) */const m=c.getTransform();if(Math.abs(m.b)>1e-3||Math.abs(m.c)>1e-3||!m.a)return[x,mw];const sc=m.a,cw=c.canvas.width/sc,X=x+m.e/sc,mg=6*(typeof S!=='undefined'?S:1),av=cw-2*mg;
+  let w=tw(c,t);const lim=mw!==undefined?Math.min(mw,av):av;if(w>lim){w=lim;mw=lim;}const al=c.textAlign,rtl=c.direction==='rtl';
   const l=al==='center'?X-w/2:(al==='right'||(al==='end'&&!rtl)||(al==='start'&&rtl))?X-w:X;let dx=0;if(l<mg)dx=mg-l;else if(l+w>cw-mg)dx=cw-mg-(l+w);return[x+dx,mw];};
  ctx.fillText=function(t,x,y,mw){t=String(t);const r=adj(this,t,x,mw);return r[1]!==undefined?of.call(this,t,r[0],y,r[1]):of.call(this,t,r[0],y);};
  ctx.strokeText=function(t,x,y,mw){t=String(t);const r=adj(this,t,x,mw);return r[1]!==undefined?os.call(this,t,r[0],y,r[1]):os.call(this,t,r[0],y);};})(); // 성능: 매 프레임 배경을 전부 칠하므로 불투명 캔버스(브라우저가 뒤 화면과 섞는 합성 생략)
@@ -1869,7 +1873,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.5.0'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.5.1'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -2286,7 +2290,7 @@ function stylePick(sty){const w=cwv(),base=pickType();
 function styleSpawn(sty){const w=cwv();
  if(sty==='swarm'){const a=rnd(TAU),n=3+Math.floor(Math.random()*3)+Math.min(3,Math.floor(w/5));for(let i=0;i<n;i++){const aa=a+rnd(-.16,.16),ca=Math.abs(Math.cos(aa)),sa=Math.abs(Math.sin(aa)),d=Math.max(300*S,Math.min(ca>1e-3?(W/2)/ca:1e9,sa>1e-3?(H/2)/sa:1e9)+16*S)+rnd(0,40)*S,e=spawn(stylePick(sty),CX+Math.cos(aa)*d,CY+Math.sin(aa)*d);e.hp*=.55;e.mhp=e.hp;}return;}
  if(sty==='rush'&&Math.random()<.2){dashSquad();G.spawnT*=1.6;return;}
- if(sty==='formation'){G.fmT=(G.fmT||0);if(G.fmT<=0&&G.forms.filter(F=>!F.done).length<1+(w>=8?1:0)){spawnFormation();G.fmT=rnd(8,11);G.spawnT*=1.8;return;}if(Math.random()<.5)return;}
+ if(sty==='formation'){G.fmT=(G.fmT||0);if(G.fmT<=0&&liveN()<ECAP[PQ.lv]-10&&G.forms.filter(F=>!F.done).length<1+(w>=8?1:0)){spawnFormation();G.fmT=rnd(8,11);G.spawnT*=1.8;return;}if(Math.random()<.5)return;}
  const e=spawn(stylePick(sty));
  if(sty==='elite'&&!e.elite&&e.type!=='orb'&&Math.random()<.4){e.elite=true;e.hp*=3;e.mhp=e.hp;e.rad*=1.3;e.armor+=.3;e.val*=3;e.atk+=1;}}
 function dashSquad(){const w=cwv(),a=rnd(TAU),ux=Math.cos(a),uy=Math.sin(a),ca=Math.abs(ux),sa=Math.abs(uy),d=Math.max(320*S,Math.min(ca>1e-3?(W/2)/ca:1e9,sa>1e-3?(H/2)/sa:1e9)+24*S),n=4+Math.min(3,Math.floor(w/4));
@@ -2349,11 +2353,11 @@ function startRush(){
  G.rush={k,dirs,t:2.8};G.rushDirs=dirs;G.rushAll=!k;G.rushShow=8;G.banner=2.8;G.bannerDur=2.8;G.bannerTx=T('b2_105');
  G.bannerSub=k?['',T('b2_059'),T('b2_038'),T('b2_058'),T('b2_066')][k]+T('b2_161'):T('b2_160');sfx.alarm();buzz(40);
 }
-const ECAP=[150,130,110,90];
+const ECAP=[84,74,64,54]; /* v1.5.1: 150/130/110/90 → 초반 스테이지 대군 습격에서도 화면이 버벅이지 않게 */
 function liveN(){let n=0;for(const e of G.enemies)if(!e.dead&&e.type!=='orb')n++;return n;}
 function doRush(){
  const r=G.rush,w=G.wave+Math.round((G.cwo||0)*.5);G.rush=null;G.rushT=(Math.max(9,19-w*.6)+rnd(0,4))*(G.mode==='stage'?1.45:1); // 사방에서 몰려오는 대군 습격 빈도 상향(기존 11~26초 → 약 9~23초 간격으로 더 잦게)
- const n0=Math.round(Math.min(300,28+w*9)),room=Math.max(24,ECAP[PQ.lv]-liveN()),n=Math.min(n0,room),boost=Math.min(3,n0/n),edge=a=>{const ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a));return Math.max(300*S,Math.min(ca>1e-3?(W/2)/ca:1e9,sa>1e-3?(H/2)/sa:1e9)+22*S);}; // 물량 상한·성장폭을 더 올려(260→300, 웨이브당 증가량 8→9) 후반 웨이브까지도 습격 규모가 계속 커지도록 함
+ const n0=Math.round(Math.min(300,28+w*9)),room=Math.max(14,ECAP[PQ.lv]-liveN()),n=Math.min(n0,room),boost=Math.min(3,n0/n),edge=a=>{const ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a));return Math.max(300*S,Math.min(ca>1e-3?(W/2)/ca:1e9,sa>1e-3?(H/2)/sa:1e9)+22*S);}; // 물량 상한·성장폭을 더 올려(260→300, 웨이브당 증가량 8→9) 후반 웨이브까지도 습격 규모가 계속 커지도록 함
  const put=(t,a,d)=>{const e=spawn(t,CX+Math.cos(a)*d,CY+Math.sin(a)*d);e.sp*=.8;if(boost>1.01){e.hp*=boost;e.mhp*=boost;e.val=Math.round(e.val*boost);}}; // v1.3.2 물량 상한으로 줄어든 만큼 체력·보상 보정
  const aceP=Math.min(.9,.25+w*.035); // 방향별 중간보스 동반 확률 — 웨이브가 오를수록 거의 매번 섞여 나옴
  if(!r.k){const aceN=w>=4?Math.min(3,1+Math.floor(w/12)):0;for(let i=0;i<aceN;i++){const a=(i+.5)*TAU/Math.max(aceN,1)+rnd(-.1,.1);spawnAce(null,CX+Math.cos(a)*(edge(a)+40*S),CY+Math.sin(a)*(edge(a)+40*S));} // 전방위 포위 습격도 중간보스가 원형 대형 곳곳에 섞여서 등장(기존엔 전무했음)
@@ -2850,7 +2854,7 @@ function update(dt){
  if(G.spawnT<=0&&G.enemies.length>ECAP[PQ.lv]&&liveN()>=ECAP[PQ.lv])G.spawnT=.25; // v1.3.2 적이 상한에 닿으면 일반 소환을 잠시 미룸
  if(G.spawnT<=0){const w=cwv(),wi=G.wave+(G.cwo||0)*.35,boss=G.bossPending;const sty=curSty();G.spawnT=Math.max(.06,1.1*Math.pow(.915,wi-1))*(wi<=4?1.15:1)*(boss?1.6:1)*(G.mode==='dun'?.5:1)*(G.mut==='swarm'?.55:1)*(STY_SP[sty]||1)*rnd(.7,1.3);const roll=Math.random(); // 기본 전투기 물량전이 기본이 되도록 평상시 소환 간격 단축(1.5→1.1, 저웨이브 배율 1.35→1.15, 보스전 배율 1.9→1.6) + 편대(squad) 출현 빈도 상향(14%→22%)
   if(G.wgSkip>0)G.wgSkip--; // 편대가 나온 만큼 일반 소환을 건너뛰어 화면의 적 총량은 그대로 유지(렉 방지)
-  else if(w>=5&&roll>.93&&!boss&&G.mode!=='dun'&&!(G.wgT>0)&&G.enemies.length<120&&spawnWing()){G.wgT=rnd(5,8);G.wgSkip=Math.round(G.wings[G.wings.length-1].n*.85);} // v1.3.1 편대 비행 신형기(교차·선회·방패 편대)
+  else if(w>=5&&roll>.93&&!boss&&G.mode!=='dun'&&!(G.wgT>0)&&liveN()<ECAP[PQ.lv]-10&&spawnWing()){G.wgT=rnd(5,8);G.wgSkip=Math.round(G.wings[G.wings.length-1].n*.85);} // v1.3.1 편대 비행 신형기(교차·선회·방패 편대)
   else if(w>=9&&roll<.09){squadHeavy();G.spawnT*=1.8;} // 폭격기·UFO·공성 폭격기 호위 편대(3~5대)도 간간이 등장
   else if(w>=3&&roll<(sty==='mixed'?.31:.12)){squad();G.spawnT*=1.5;}
   else if(sty!=='mixed'&&!boss)styleSpawn(sty);else spawn(pickType());
@@ -4711,7 +4715,7 @@ function render(){
  // 조각 + 적 글로우
  ctx.globalCompositeOperation='lighter';
  const gs=glow('#7CF5FF'),gsBig=glow('#FFC94D');for(const h of G.shards){const big=h.c==='#FFC94D',z=(big?12:8)*S;ctx.drawImage(big?gsBig:gs,h.x-z,h.y-z,z*2,z*2);} /* 보스·에이스 보상 조각은 금색+확대 글로우로 일반 조각과 구분 */
- let nvis=0;for(const e of G.enemies)if(e.x>-20&&e.x<W+20&&e.y>-20&&e.y<H+20)nvis++;const crowd=nvis>(PQ.lv>=1?36:50)||PQ.lv>=2,LOD=crowd; // 화면 안 적 수 기준 군중 LOD(발광·상태 효과 간소화)
+ let nvis=0;for(const e of G.enemies)if(e.x>-20&&e.x<W+20&&e.y>-20&&e.y<H+20)nvis++;const crowd=nvis>(PQ.lv>=1?26:36)||PQ.lv>=2,LOD=crowd; // 화면 안 적 수 기준 군중 LOD(발광·상태 효과 간소화)
  {for(const e of G.enemies){const z=e.rad*(e.gold>=2?3.6:2.6);if(e.x<-z||e.x>W+z||e.y<-z||e.y>H+z)continue;if(crowd&&!(e.elite||e.gold||e.type==='ace'||e.type==='boss'||e.rad>=13*S))continue;if(PQ.lv>=3&&e.type!=='boss'&&e.type!=='ace')continue;const g=glow(e.elite||e.gold?'#FFC94D':e.col);ctx.globalAlpha=.5;ctx.drawImage(g,e.x-z,e.y-z,z*2,z*2);}}/* 대군 습격 최대치(260기) 상향에 맞춰 글로우 렌더 상한도 함께 상향 — 대규모 몰려옴 장면에서 일부만 빛나 보이는 어색함 방지 */
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  if(G.pw){const p=G.pw,k=Math.min(1,p.t/.38),r=CORE+(p.R-CORE)*(1-Math.pow(1-k,3)),al=1-p.t/.5;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -5047,11 +5051,12 @@ function hud(){
  if(G.state==='menu'||G.state==='over'||G.state==='result')return;
  const c=G.core,hk=c.hp+'/'+c.max+G.shield;if(hc.h!==hk){hc.h=hk;let h='';for(let i=0;i<c.max;i++)h+='<i class="'+(i<c.hp?'on':'')+'"></i>';if(G.shield)h+='<i class="sh"></i>';$('#hpsegs').innerHTML=h;$('#vig').classList.toggle('on',c.hp<=1&&c.hp>0);$('#hpsegs').classList.toggle('low',c.hp<=2);}
  const md=G.mode==='stage'||G.mode==='dun';
- setTx('coinLive',String(md?G.bank:Math.round((G.wave*8+G.kills*.5)*goldMul()+G.bank)));setTx('wave',md?(G.finalBoss?'BOSS':G.wave+'/'+G.stgWaves):String(G.wave));
+ const hNow=performance.now(),hSlow=hNow-(hc.tt||0)>120;if(hSlow)hc.tt=hNow;
+ if(hSlow)setTx('coinLive',String(md?G.bank:Math.round((G.wave*8+G.kills*.5)*goldMul()+G.bank)));setTx('wave',md?(G.finalBoss?'BOSS':G.wave+'/'+G.stgWaves):String(G.wave));
  setTx('wvLbl',G.rift?'RIFT '+RIFT_RN[G.rift-1]:G.mode==='stage'?'STAGE '+stgLbl(G.stg):G.mode==='dun'?'GOLD RUSH '+G.dlv:'WAVE');
  if(hc.cr!==G.crys){hc.cr=G.crys;$('#crLiveWrap').classList.toggle('hide',!G.crys);$('#crLive').textContent=G.crys;}
  {const dv=G.mode==='dun';if(hc.dv!==dv){hc.dv=dv;$('#dunBar').classList.toggle('hide',!dv);$('#hud').classList.toggle('dunm',dv);}if(dv){const fb=G.finalBoss&&G.bossPending;setTx('dunTime',fb?'⏱ '+T('n_h_escape')+' '+Math.max(0,Math.ceil(G.bossT))+'s':'🪙 GOLD +'+G.dgold.toLocaleString());const f=Math.round((fb?clamp(G.bossT/38,0,1):clamp((G.wave-1+G.waveT/G.wl)/G.stgWaves,0,1))*100);if(hc.df!==f){hc.df=f;$('#dunFill').style.width=f+'%';$('#dunBar').classList.toggle('urg',fb&&G.bossT<10);}}}
- setTx('score',G.score.toLocaleString());{const lp=G.state==='play'&&G.xp>=G.need?lvPend():0;setTx('lvl','Lv.'+G.lvl+(lp?' ▲'+lp:''));if(hc.lp!==lp){hc.lp=lp;$('#lvl').classList.toggle('pend',lp>0);}}
+ if(hSlow)setTx('score',G.score.toLocaleString());{const lp=G.state==='play'&&G.xp>=G.need?lvPend():0;setTx('lvl','Lv.'+G.lvl+(lp?' ▲'+lp:''));if(hc.lp!==lp){hc.lp=lp;$('#lvl').classList.toggle('pend',lp>0);}}
  if(hc.wavePulseSeen!==hc.wavePulse){hc.wavePulseSeen=hc.wavePulse;try{$('#wave').animate([{transform:'scale(1.6)',color:'#5CE1FF'},{transform:'scale(1)',color:'#fff'}],{duration:420,easing:'ease-out'});$('.wv').animate([{boxShadow:'0 0 0 3px rgba(92,225,255,.9)'},{boxShadow:'0 0 0 0 rgba(92,225,255,0)'}],{duration:420});}catch(e){}} // 웨이브가 바뀔 때 HUD의 WAVE 숫자가 확실히 눈에 띄도록 확대+발광 펄스
  const wp=Math.round((G.finalBoss?1:G.waveT/(md?G.wl:WAVE_LEN))*50)*2;if(hc.wp!==wp){hc.wp=wp;$('#wvbar').style.width=wp+'%';}
  const xp=Math.round(clamp(G.xp/G.need,0,1)*100);if(hc.xp!==xp){hc.xp=xp;$('#xpbar').style.width=xp+'%';}
@@ -5065,7 +5070,7 @@ function hud(){
    if(nt){$('#ntTx').textContent=T(G.ntFirst?'tu_nova1':'tu_nova');try{const r=$('#nova').getBoundingClientRect(),sp=$('#novaSpot');sp.style.setProperty('--nx',(r.left+r.width/2)+'px');sp.style.setProperty('--ny',(r.top+r.height/2)+'px');}catch(e){}}
    $('#nova').classList.toggle('tip',nt);$('#novaTip').classList.toggle('on',nt);$('#novaSpot').classList.toggle('on',nt);}}
  const cb=G.combo>=3;if(hc.cb!==cb){hc.cb=cb;$('#combo').classList.toggle('on',cb);}
- if(cb&&setTx('comboN',String(G.combo))){const t=performance.now();if(t-(hc.pt||0)>160){hc.pt=t;try{$('#comboN').animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:160});}catch(e){}}setTx('comboM','COMBO ×'+(1+Math.min(4,Math.floor(G.combo/8)*.5)));}
+ if(cb&&hSlow&&setTx('comboN',String(G.combo))){const t=performance.now();if(t-(hc.pt||0)>160){hc.pt=t;try{$('#comboN').animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:160});}catch(e){}}setTx('comboM','COMBO ×'+(1+Math.min(4,Math.floor(G.combo/8)*.5)));}
  const be=G.bossE&&!G.bossE.dead?G.bossE:null,bk=be?be.name:'';if(hc.bk!==bk){hc.bk=bk;$('#bossbar').classList.toggle('hide',!be);if(be)$('#bossName').textContent='☠ '+be.name;}
  if(be){const p=Math.round(clamp(be.hp/be.mhp,0,1)*100);if(hc.bp!==p){hc.bp=p;$('#bossHp').style.width=p+'%';}setTx('bossTag',be.enter?T('b2_039'):be.cloak?T('b2_028'):be.shieldN>0?T('b2_091')+be.shieldN+')':be.rage?T('b2_012'):be.armor?T('b2_018'):'');}
  const rp=c.hp<=1&&c.hp>0&&!G.repaired&&G.state==='play';if(hc.rp!==rp){hc.rp=rp;$('#repair').classList.toggle('hide',!rp);}
@@ -5519,8 +5524,11 @@ function pqTick(d){if(!G||G.state!=='play'||d<=0||d>1000)return;d=Math.min(d,150
 function pqSet(l){PQ.lv=clamp(l,0,3);PQ.bad=PQ.good=0;PQ.cool=2500;PQ.ema=16.7;const cap=Math.min(PQ.caps[PQ.lv],window.devicePixelRatio||1);
  if(Math.abs(cap-DPR)>.04){DPR=cap;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);} // 단계 전환 시 캔버스 해상도만 바꾸고 배경은 기존 그림을 확대·축소해 재사용(배경 재생성으로 인한 끊김 방지)
  save.pq=PQ.lv;clearTimeout(PQ.st);PQ.st=setTimeout(()=>{try{persist();}catch(e){}},1500);}
+let pfN=0,pfT=0,pfW=0;function perfTick(ts,d){if(!save.fps)return;pfN++;if(d>pfW)pfW=d;if(ts-pfT>=500){const el=$('#perf');let n=0;if(G&&G.enemies)for(const e of G.enemies)if(!e.dead&&e.type!=='orb')n++;el.textContent=Math.round(pfN*1000/(ts-pfT))+'fps · '+Math.round(pfW)+'ms · E'+n+' · Q'+PQ.lv+' · '+cv.width+'x'+cv.height;pfN=0;pfT=ts;pfW=0;}}
+function perfSet(){try{$('#perf').classList.toggle('on',!!save.fps);document.querySelectorAll('#sFps button').forEach(b=>b.classList.toggle('on',(save.fps?'1':'0')===b.dataset.v));}catch(e){}}
+addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('#sFps button').forEach(b=>b.onclick=()=>{save.fps=b.dataset.v==='1';persist();perfSet();});setTimeout(perfSet,300);});
 let fNext=0;function frame(ts){if(AD_ON){last=ts;requestAnimationFrame(frame);return;}if(ts<fNext-2){requestAnimationFrame(frame);return;}fNext=ts>fNext+50?ts+16.667:fNext+16.667; // v1.1.9: 90·120Hz 화면에서도 초당 60번만 그림(두 배로 그리며 발열·성능저하되던 문제)
- pqTick(ts-last);const dt=Math.min(.1,Math.max(0,(ts-last)/1000));last=ts;try{const n=dt>.034?Math.min(3,Math.ceil(dt/.034)):1;for(let i=0;i<n;i++)update(dt/n);render();}catch(err){console.error(err);}requestAnimationFrame(frame);} // 프레임이 30fps 아래로 떨어져도 게임이 느려지지 않도록 최대 3번 나눠 갱신(전체 0.1초 상한)
+ perfTick(ts,ts-last);pqTick(ts-last);const dt=Math.min(.1,Math.max(0,(ts-last)/1000));last=ts;try{const n=dt>.034?Math.min(3,Math.ceil(dt/.034)):1;for(let i=0;i<n;i++)update(dt/n);render();}catch(err){console.error(err);}requestAnimationFrame(frame);} // 프레임이 30fps 아래로 떨어져도 게임이 느려지지 않도록 최대 3번 나눠 갱신(전체 0.1초 상한)
 addEventListener('resize',resize);
 /* META_BEGIN */
 /* ============ 메타 진행: 스테이지 캠페인 · 골드 러시 · 크리스탈 · 미션/이벤트/업적 ============
