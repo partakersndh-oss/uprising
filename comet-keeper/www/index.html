@@ -972,7 +972,38 @@ html[dir=rtl] #novaTip{right:auto;left:8px}html[dir=rtl] #novaTip .ntA{right:aut
 .ms.pm{border-color:rgba(255,214,110,.5)!important;background:linear-gradient(110deg,rgba(255,201,77,.10),rgba(16,22,48,.6))!important}.ms.lock{opacity:.62}.evsub.pmh{margin-top:12px;color:#FFD86E;font-weight:800}.rwd .x2{font-style:normal;color:#FFD86E;font-weight:900;margin-left:4px}
 .mlst.prem .mnode{border-color:rgba(255,214,110,.55)}.mlst.prem.lock .mnode{opacity:.55}.pdesc{display:block;line-height:1.45}
 .item.flashp{animation:flashp 1.5s ease}@keyframes flashp{0%,100%{box-shadow:none}30%,70%{box-shadow:0 0 0 2px #FFD86E,0 0 24px rgba(255,214,110,.6)}}.apexh{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;padding-top:10px;border-top:1px solid rgba(255,90,120,.35)}.apexh b{font:900 18px/1 var(--num);letter-spacing:3px;background:linear-gradient(90deg,#FF4D6D,#FFB03D,#FF4DD8);-webkit-background-clip:text;background-clip:text;color:transparent}.apexh span{font-size:12px;opacity:.8}
-.rft.apex{border-color:rgba(255,77,109,.6)!important;background:linear-gradient(110deg,rgba(255,60,90,.18),rgba(120,20,60,.22))!important;box-shadow:0 0 18px rgba(255,60,90,.18)}.rft.apex .rn{color:#FF6A85}.rft.apex .rn small{display:block;font-size:8px;letter-spacing:1.5px;opacity:.8}.rft.lk{filter:saturate(.6)}.rft.lk .rgo{opacity:.7}.chip.wv label{white-space:nowrap;overflow:hidden;display:block;height:9px;line-height:9px;width:0;min-width:100%}</style>
+.rft.apex{border-color:rgba(255,77,109,.6)!important;background:linear-gradient(110deg,rgba(255,60,90,.18),rgba(120,20,60,.22))!important;box-shadow:0 0 18px rgba(255,60,90,.18)}.rft.apex .rn{color:#FF6A85}.rft.apex .rn small{display:block;font-size:8px;letter-spacing:1.5px;opacity:.8}.rft.lk{filter:saturate(.6)}.rft.lk .rgo{opacity:.7}.chip.wv label{white-space:nowrap;overflow:hidden;display:block;height:9px;line-height:9px;width:0;min-width:100%}/* v1.6.8 크리스탈 모듈 카드 홀로그램 */
+#crysList .cm{position:relative;overflow:hidden;isolation:isolate}
+#crysList .cm::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.08) 46%,rgba(190,225,255,.2) 50%,rgba(255,170,230,.08) 54%,transparent 64%);background-size:300% 100%;animation:cmSh 6s ease-in-out infinite}
+#crysList .cm.own::after{animation-duration:3.8s}
+#crysList .cm>*{position:relative;z-index:1}
+@keyframes cmSh{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+#crysList .cm .ic{position:relative;width:50px;height:50px;border:none!important;color:#FFFFFF!important;background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.55),color-mix(in srgb,var(--cc) 70%,#3A2A8A) 30%,color-mix(in srgb,var(--cc) 22%,#0B1030) 72%)!important;box-shadow:0 0 16px color-mix(in srgb,var(--cc) 55%,transparent),inset 0 -6px 12px rgba(10,8,40,.55)!important}
+#crysList .cm .ic::before{content:'';position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ga),#7FE9FF,#A78BFF,#FF8AE0,#FFE38A,#8AFFC8,#7FE9FF);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:g3spin 4.5s linear infinite;opacity:.45;pointer-events:none}
+#crysList .cm.own .ic::before{opacity:1;animation-duration:2.6s}
+#crysList .cm .ic svg{filter:drop-shadow(0 0 3px #FFFFFF) drop-shadow(0 0 8px var(--cc));animation:cmFl 3.2s ease-in-out infinite}
+@keyframes cmFl{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+#crysList .cm.own .ic::after{content:'✦';position:absolute;right:-4px;top:-6px;font-size:12px;color:#FFFFFF;text-shadow:0 0 6px var(--cc),0 0 12px #A78BFF;animation:cmTw 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes cmTw{0%,100%{opacity:.15;transform:scale(.55)}50%{opacity:1;transform:scale(1.15) rotate(25deg)}}
+#crysList .cm .pips i.on{background:linear-gradient(90deg,#7FE9FF,#A78BFF,#FF8AE0)!important;box-shadow:0 0 6px rgba(167,139,255,.85)!important}
+#crysList .cm.mx{border-color:rgba(255,227,138,.8)!important;box-shadow:0 0 18px rgba(255,214,110,.28)}
+#crysList .cm.mx .lv{color:#FFE38A}
+#crysList .cm.mx .pips i.on{background:linear-gradient(90deg,#FFE38A,#FFB03D)!important;box-shadow:0 0 6px rgba(255,214,110,.9)!important}
+#crysList .cbuy:not(.no){position:relative;overflow:hidden;box-shadow:0 0 14px rgba(127,233,255,.45),inset 0 1px 0 rgba(255,255,255,.65)}
+#crysList .cbuy:not(.no)::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);background-size:250% 100%;animation:cmSh 2.6s ease-in-out infinite}
+#crysList .cm.bought{animation:cmBuy .9s ease}
+@keyframes cmBuy{0%{transform:none}16%{transform:scale(1.03);filter:brightness(1.9) saturate(1.3)}100%{transform:none;filter:none}}
+#crysList .cm.bought .pips i.on:last-of-type{animation:cmPip .8s ease}
+@keyframes cmPip{0%{transform:scaleY(1)}30%{transform:scaleY(2.6);box-shadow:0 0 12px #FFFFFF}100%{transform:scaleY(1)}}
+.crhead .gem{animation:cmFl 3s ease-in-out infinite}
+.crb{position:fixed;z-index:9999;pointer-events:none;width:11px;height:15px;margin:-7px 0 0 -5px;background:linear-gradient(160deg,#FFFFFF,var(--c) 55%,#5B4BFF);clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%);filter:drop-shadow(0 0 4px var(--c));animation:crbF .85s cubic-bezier(.2,.7,.3,1) forwards}
+.crb.crb2{animation:crbT .55s cubic-bezier(.6,0,.9,.5) both;width:9px;height:12px}
+@keyframes crbF{0%{transform:translate(0,0) rotate(0) scale(.5);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.15);opacity:0}}
+@keyframes crbT{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:.9}}
+.crring{position:fixed;z-index:9999;pointer-events:none;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid #BFF2FF;box-shadow:0 0 14px #A78BFF,inset 0 0 8px #FF8AE0;animation:crR .6s ease-out forwards}
+.crring.g{border-color:#FFE38A;box-shadow:0 0 16px #FFE38A}
+@keyframes crR{to{transform:scale(6);opacity:0}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1917,7 +1948,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.6.7'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.6.8'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -2644,7 +2675,7 @@ function dmg(e,d,el,src){
  if((e.boss==='aegis'||e.boss==='omega'||e.boss==='emperor')&&e.shieldN>0){d*=.1;if(Math.random()<.03)text(e.x,e.y-e.rad,T('t_shield_drone_first'),'#5CC8FF');}
  if(el==='fire'&&(e.slow>0||e.stun>0)){d*=1.5;if(Math.random()<.12)text(e.x,e.y-e.rad,T('t_melt_bonus'),'#FF7A3D');}
  if(e.armor&&el!=='light'&&!(e.lmark>0))d=Math.max(d*.25,d-e.armor); // 빛 속성 '노출' 표식이 걸린 동안은 다른 무기의 공격도 장갑을 무시
- let crit=false,critMul=1;const cfo=.02*cmL('focus');if(s.crit+cfo>0&&src!=='tick'&&Math.random()<s.crit+cfo){ /* 크리스탈 '조준 보정기' */crit=true;const r=Math.random();critMul=r<.04?4:r<.3?3:2;d*=critMul*(1+.15*(save.perm.critd||0));if(cmL('reson')&&G.blasts.length<40&&Math.random()<.08+.04*cmL('reson')){G.blasts.push({x:e.x,y:e.y,r:40*S*s.area,d:d*.6,el:'ice'});spark(e.x,e.y,'#FF8AE0',6,190);spark(e.x,e.y,'#E6FDFF',5,140);if((G.cfx||[]).length<45){cfx({k:'reson',x:e.x,y:e.y,R:46*S*s.area,l:.5,c:(G.wbc=(G.wbc||0)+1)%PRISM.length});crysShards(e.x,e.y,PQ.lv>=2?3:6,170*S,6*S,.55);}}} // 영구강화 '치명 증폭' · 크리스탈 '공명 파편'(치명타 시 확률적 결정 폭발) // 치명타 배율을 고정 2배 대신 2배(보통)/3배(가끔, 26%)/4배(아주 드물게, 4%)로 다단계화
+ let crit=false,critMul=1;const cfo=.02*cmL('focus');if(s.crit+cfo>0&&src!=='tick'&&Math.random()<s.crit+cfo){ /* 크리스탈 '조준 보정기' */crit=true;const r=Math.random();critMul=r<.04?4:r<.3?3:2;if(cfo&&Math.random()<.4)efxAdd({k:4,x:e.x,y:e.y,t:0,l:.24,s:(critMul>=3?20:13)*S,a:rnd(TAU)});d*=critMul*(1+.15*(save.perm.critd||0));if(cmL('reson')&&G.blasts.length<40&&Math.random()<.08+.04*cmL('reson')){G.blasts.push({x:e.x,y:e.y,r:40*S*s.area,d:d*.6,el:'ice'});spark(e.x,e.y,'#FF8AE0',6,190);spark(e.x,e.y,'#E6FDFF',5,140);if((G.cfx||[]).length<45){cfx({k:'reson',x:e.x,y:e.y,R:46*S*s.area,l:.5,c:(G.wbc=(G.wbc||0)+1)%PRISM.length});crysShards(e.x,e.y,PQ.lv>=2?3:6,170*S,6*S,.55);}}} // 영구강화 '치명 증폭' · 크리스탈 '공명 파편'(치명타 시 확률적 결정 폭발) // 치명타 배율을 고정 2배 대신 2배(보통)/3배(가끔, 26%)/4배(아주 드물게, 4%)로 다단계화
  e.hp-=d;e.flash=.08;e.acc+=d;
  if(src!=='tick'){spark(e.x,e.y,ELEM[el]?ELEM[el].c:e.col,crit?(critMul>=4?14:critMul>=3?9:6):2);if(ELEM[el])efxHit(el,e.x,e.y,crit&&critMul>=3);}
  if(crit)text(e.x,e.y-e.rad,critMul>=4?T('t_crit3'):critMul>=3?T('t_crit2'):T('t_crit1'),critMul>=4?'#FF4D6D':critMul>=3?'#FFE14D':'#FFC94D',critMul>=3);
@@ -6044,8 +6075,16 @@ function pdcUpd(dt){const l=save.perm.pdc||0;if(!l||G.state!=='play')return;for(
 function nanoUpd(dt){const l=cmL('nano');if(!l||G.state!=='play')return;const c=G.core;if(c.hp>=c.max||c.hp<=0){G.nanoT=0;return;}G.nanoT=(G.nanoT||0)+dt;if(G.nanoT>=60-6*l){G.nanoT=0;c.hp++;ring(CX,CY,CORE,CORE*2.6,.55,'#5CFFB0');spark(CX,CY,'#5CFFB0',12,200);crysLabel(CX,CY-CORE-30*S,T('n_cm_nano'));sfx.shield();}} // 크리스탈 '나노 수리'
 function metaUpd(dt){nanoUpd(dt);cfxUpd(dt);formUpd(dt);wingUpd(dt);bossEmpUpd(dt);wardenUpd(dt);pdcUpd(dt);sevUpd(dt);if(G.chronoT>0)G.chronoT-=dt;
  if(G.mode==='dun'&&!G.finalBoss){G.tsT-=dt;if(G.tsT<=0){G.tsT=rnd(4.5,6.5);spawnTreasure();}}}
+/* v1.6.8 크리스탈 모듈 전투 연출: 과충전 코어 · 대형함 사냥꾼 · 처형 회로 · 나노 수리 · 재기동 방어막 · 조준 보정기 */
+function crysModDraw(now){if(G.state==='menu'||G.state==='over')return;const lo=PQ.lv>=2;ctx.save();ctx.globalCompositeOperation='lighter';
+ const od=cmL('overdrive');if(od){const n=Math.min(od+2,12),R=CORE*1.62;ctx.lineWidth=2.2*S;ctx.lineCap='round';for(let i=0;i<n;i++){const a=now*1.8+i*TAU/n;ctx.globalAlpha=.32+.28*Math.sin(now*6+i*1.7);ctx.strokeStyle=i%2?'#FF8AE0':'#A78BFF';ctx.beginPath();ctx.arc(CX,CY,R,a,a+TAU/n*.42);ctx.stroke();}if(!lo){const g=glow('#FF8AE0');for(let i=0;i<2;i++){const a=now*1.8+i*Math.PI,x=CX+Math.cos(a)*R,y=CY+Math.sin(a)*R,z=6*S;ctx.globalAlpha=.8;ctx.drawImage(g,x-z,y-z,z*2,z*2);}}}
+ if(cmL('hunter')){let c=0;ctx.strokeStyle='#FF5C7A';ctx.lineWidth=2*S;for(const e of G.enemies){if(e.dead||(e.type!=='boss'&&e.type!=='ace'))continue;if(++c>4)break;const r=e.rad*1.4+5*S,a=now*1.3;ctx.globalAlpha=.7+.3*Math.sin(now*8);ctx.beginPath();for(let q=0;q<4;q++){const aa=a+q*Math.PI/2;ctx.moveTo(e.x+Math.cos(aa-.32)*r,e.y+Math.sin(aa-.32)*r);ctx.arc(e.x,e.y,r,aa-.32,aa+.32);ctx.moveTo(e.x+Math.cos(aa)*r,e.y+Math.sin(aa)*r);ctx.lineTo(e.x+Math.cos(aa)*(r-6*S),e.y+Math.sin(aa)*(r-6*S));}ctx.stroke();}}
+ if(cmL('execute')&&!lo){let c=0;ctx.fillStyle='#FF4D6D';ctx.globalAlpha=.6+.4*Math.sin(now*10);ctx.beginPath();for(const e of G.enemies){if(e.dead||e.type==='orb'||e.hp>e.mhp*.35)continue;if(++c>16)break;const y=e.y-e.rad-6*S,z=3.4*S;ctx.moveTo(e.x,y-z);ctx.lineTo(e.x+z*.62,y);ctx.lineTo(e.x,y+z);ctx.lineTo(e.x-z*.62,y);ctx.closePath();}ctx.fill();}
+ const nl=cmL('nano');if(nl&&!lo&&G.core.hp<G.core.max){const n=Math.min(3+nl,9),p=Math.min(1,(G.nanoT||0)/Math.max(1,60-6*nl)),R=CORE*(2-.7*p),g=glow('#7CFFB0');for(let i=0;i<n;i++){const a=-now*(.9+p)+i*TAU/n,x=CX+Math.cos(a)*R,y=CY+Math.sin(a)*R,z=(2.6+2*p)*S;ctx.globalAlpha=.55+.4*p;ctx.drawImage(g,x-z,y-z,z*2,z*2);}}
+ const c=G.core;if(cmL('guard')&&c.inv>0&&c.hp>0){const k=Math.min(1,c.inv/.5),R=CORE*1.5;ctx.globalAlpha=.6*k;ctx.strokeStyle='#9FE8FF';ctx.lineWidth=1.8*S;ctx.beginPath();for(let i=0;i<=6;i++){const a=i*TAU/6+now*.7,x=CX+Math.cos(a)*R,y=CY+Math.sin(a)*R;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.globalAlpha=.12*k;ctx.fillStyle='#7FE9FF';ctx.fill();ctx.globalAlpha=.8*k;const g=glow('#BFF2FF');for(let i=0;i<6;i++){const a=i*TAU/6+now*.7,x=CX+Math.cos(a)*R,y=CY+Math.sin(a)*R,z=4*S;ctx.drawImage(g,x-z,y-z,z*2,z*2);}}
+ ctx.restore();}
 function metaDraw(now){
- sevDraw(now);formDraw(now);wingDraw(now);bossEmpDraw();
+ sevDraw(now);crysModDraw(now);formDraw(now);wingDraw(now);bossEmpDraw();
  // 중력 감속장: 지구 둘레에 천천히 도는 옅은 중력 고리 · 근접 방어포: 지구 표면 포대에서 뻗는 요격 광선
  if(save.perm.laststand&&G.state==='play'&&G.core.hp<=G.core.max*.3){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,140,60,'+(.45+.3*Math.sin(now*6))+')';ctx.lineWidth=2.2*S;ctx.setLineDash([6*S,5*S]);ctx.lineDashOffset=now*30*S;ctx.beginPath();ctx.arc(CX,CY,CORE*1.62,0,TAU);ctx.stroke();ctx.restore();} /* '최후의 저항' 발동 표시 */
  if(G.sfK&&G.state!=='menu'){const sr=Rmin+30*S;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(140,170,255,'+(.08+G.sfK*.5+.04*Math.sin(now*2))+')';ctx.lineWidth=1.2*S;ctx.setLineDash([2*S,7*S]);ctx.lineDashOffset=-now*14*S;ctx.beginPath();ctx.arc(CX,CY,sr,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.5;ctx.lineWidth=6*S;ctx.strokeStyle='rgba(110,140,255,'+(.03+G.sfK*.25)+')';ctx.beginPath();ctx.arc(CX,CY,sr-3*S,0,TAU);ctx.stroke();ctx.restore();}
@@ -6288,6 +6327,13 @@ function crysGet(){const box=$('#crysGet');if(!box)return;const d=cgDay(),adL=CG
  $('#cgGx').onclick=()=>{const dd=cgDay();if(dd.cgx>=CG_GX){toast(T('n_cg_done'));return;}const c=cgGold(dd.cgx);if(save.coins<c){toast(T('mt_coin_short')+(c-save.coins).toLocaleString()+T('b2_050'));return;}save.coins-=c;dd.cgx++;grant([0,CG_GXN]);renderShop();};
  box.querySelectorAll('.cgp').forEach(b=>b.onclick=()=>cgBuyPack(+b.dataset.i));}
 function cgFlash(){const b=$('#crysGet');if(!b)return;b.scrollIntoView({behavior:'smooth',block:'center'});b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');}
+/* v1.6.8 크리스탈 구매 연출: 버튼에서 무지갯빛 결정 조각이 터져 아이콘으로 빨려 들어감 */
+function crysBurst(x,y,tx,ty){const P=['#7FE9FF','#A78BFF','#FF8AE0','#FFE38A','#8AFFC8'],F=document.createDocumentFragment(),add=(cls,st)=>{const d=document.createElement('i');d.className=cls;d.style.cssText=st;F.appendChild(d);setTimeout(()=>d.remove(),1300);};
+ for(let i=0;i<16;i++){const a=i/16*TAU+Math.random()*.4,v=50+Math.random()*70;add('crb','left:'+x+'px;top:'+y+'px;--c:'+P[i%5]+';--dx:'+(Math.cos(a)*v).toFixed(0)+'px;--dy:'+(Math.sin(a)*v).toFixed(0)+'px;--r:'+(Math.random()*540-270).toFixed(0)+'deg');}
+ add('crring','left:'+x+'px;top:'+y+'px');
+ if(tx!=null)for(let i=0;i<7;i++)add('crb crb2','left:'+x+'px;top:'+y+'px;--c:'+P[i%5]+';--dx:'+(tx-x).toFixed(0)+'px;--dy:'+(ty-y).toFixed(0)+'px;--r:'+(360+i*40)+'deg;animation-delay:'+(.25+i*.05).toFixed(2)+'s');
+ if(tx!=null)setTimeout(()=>{const r=document.createElement('i');r.className='crring g';r.style.cssText='left:'+tx+'px;top:'+ty+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),900);},620);
+ document.body.appendChild(F);}
 function renderCrys(){
  crysGet();$('#crysHead').innerHTML='<div class="crhead"><div class="gem">'+CRYS_SVG+'</div><div><b>'+save.crys+'</b><p>'+T('n_c_head')+'</p></div></div>';
  const L=$('#crysList');L.innerHTML='';
@@ -6295,8 +6341,9 @@ function renderCrys(){
  ids.map(id=>CMOD.find(x=>x.id===id)).forEach(m=>{const l=cmL(m.id),mx=l>=m.max,cost=mx?0:m.cost(l),ok=!mx&&save.crys>=cost,el=document.createElement('div');el.className='cm c'+ck+(l?' own':'');
   let pips='';for(let i=0;i<m.max;i++)pips+='<i class="'+(i<l?'on':'')+'"></i>';
   el.innerHTML='<div class="ic">'+svg(ICN['c_'+m.id])+'</div><div><b>'+T('n_cm_'+m.id)+'<span class="lv">Lv.'+l+'/'+m.max+'</span></b><p>'+T('n_cmd_'+m.id)+'</p><div class="nx">'+cmEff(m.id,l)+(mx?'':' <i>→</i> '+cmEff(m.id,l+1))+'</div><div class="pips">'+pips+'</div></div>';
+  el.dataset.id=m.id;if(mx)el.classList.add('mx');
   const b=document.createElement('button');b.className='cbuy'+(ok?'':' no');b.innerHTML=mx?'MAX':CRYS_SVG+' '+cost;
-  b.onclick=()=>{if(mx)return;if(save.crys<cost){toast(Tf('n_t_crysShort',{n:cost-save.crys}));cgFlash();return;}save.crys-=cost;save.cm[m.id]=l+1;persist();sfx.legend();upFx(T('n_cm_'+m.id));renderShop();};el.appendChild(b);L.appendChild(el);});});
+  b.onclick=()=>{if(mx)return;if(save.crys<cost){toast(Tf('n_t_crysShort',{n:cost-save.crys}));cgFlash();return;}const r=b.getBoundingClientRect(),ir=el.querySelector('.ic').getBoundingClientRect();save.crys-=cost;save.cm[m.id]=l+1;persist();sfx.legend();upFx(T('n_cm_'+m.id));renderShop();crysBurst(r.left+r.width/2,r.top+r.height/2,ir.left+ir.width/2,ir.top+ir.height/2);const nb=document.querySelector('#crysList .cm[data-id="'+m.id+'"]');if(nb){nb.classList.add('bought');setTimeout(()=>nb.classList.remove('bought'),950);}};el.appendChild(b);L.appendChild(el);});});
  $('#crysFoot').textContent=T('n_c_foot');}
 
 /* ---- 메인 메뉴 갱신 ---- */
