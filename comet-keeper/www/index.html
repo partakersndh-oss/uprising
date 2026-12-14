@@ -1997,7 +1997,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.7.0'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.7.1'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -3268,7 +3268,8 @@ function update(dt){
   const dx=tx-h.x,dy=ty-h.y,d=Math.hypot(dx,dy)||1,k=1-Math.min(1,dt*4);
   h.vx*=k;h.vy*=k;h.x+=(h.vx+dx/d*sp)*dt;h.y+=(h.vy+dy/d*sp)*dt;
   if(d<got){h.dead=true;G.xp+=h.v*xm;}}
- G.novaT+=dt;if(G.nova>G.novaT/novaCd())G.nova=G.novaT/novaCd(); // 노바 최소 재충전 시간 30초 보장: 처치 속도가 아무리 빨라도 이 시간 동안 쌓인 충전량을 넘어서지 못하게 상한(느린 처치 시엔 기존처럼 더 오래 걸릴 수 있음)
+ G.novaT+=dt;if(G.state==='play'&&G.nova<1)G.nova=Math.min(1,G.nova+dt/50*((G.S&&G.S.novaRate)||1)); /* v1.7.1 시간 충전: 적을 거의 못 잡는 고난도(APEX 등)에서도 약 50초면 노바가 찬다(처치 충전은 그대로 더해짐) */
+ if(G.nova>G.novaT/novaCd())G.nova=G.novaT/novaCd(); // 노바 최소 재충전 시간 30초 보장: 처치 속도가 아무리 빨라도 이 시간 동안 쌓인 충전량을 넘어서지 못하게 상한(느린 처치 시엔 기존처럼 더 오래 걸릴 수 있음)
  if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0;}
  if(G.core.inv>0)G.core.inv-=dt;if(G.core.hitT>0)G.core.hitT-=dt;
  if(G.shT>0){G.shT-=dt;if(G.shT<=0){const p=has('pulse');if(p&&p.g>=LEG)G.shield=true;}}
@@ -3617,7 +3618,7 @@ function move(e,dt,d,dx,dy){
     else{for(const sd of[-1,1])spawn('tank',e.x-dy*sd*e.rad*1.7,e.y+dx*sd*e.rad*1.7);for(let i=0;i<3;i++)spawn('basic');e.tm=3.2*rg;}}}
   else if(e.boss==='corsair'){ // 약탈함: 11초 습격 → 화면 밖으로 후퇴(무적) → 다른 방향에서 호위와 함께 재습격. NOVA 강탈 광선은 혜성으로 차단
    if(e.st===3){mx=-dx*320*S;my=-dy*320*S;if(e.tm<=0){const a=rnd(TAU),dd=Math.max(W,H)*.62;e.x=CX+Math.cos(a)*dd;e.y=CY+Math.sin(a)*dd;e.away=false;e.enter=true;e.st=0;e.tm=1.6;e.t2=e.rage?9:11;e.hp=Math.min(e.mhp,e.hp+e.mhp*.03);text(CX,CY-CORE-22*S,T('x_return'),e.col,true);sfx.alarm();for(let i=0;i<(e.rage?4:3);i++){const q=a+(i-1)*.16;spawn('raider',CX+Math.cos(q)*(dd+20*S),CY+Math.sin(q)*(dd+20*S));}mx=my=0;}}
-   else if(e.st===1){mx*=.2;my*=.2;if(e.tm<.7&&!e.blk)e.blk=lineBlock(e,12*S);if(e.tm<=0){e.st=0;e.tm=2.4*rg;if(!bossBeam(e,dx,dy,1,T('t_main_cannon_block'))){G.nova=Math.max(0,G.nova-.5);e.hp=Math.min(e.mhp,e.hp+e.mhp*.03);text(CX,CY-CORE-36*S,T('x_stolen'),e.col,true);}}}
+   else if(e.st===1){mx*=.2;my*=.2;if(e.tm<.7&&!e.blk)e.blk=lineBlock(e,12*S);if(e.tm<=0){e.st=0;e.tm=2.4*rg;if(!bossBeam(e,dx,dy,1,T('t_main_cannon_block'))){G.nova=Math.max(0,G.nova-.25);e.hp=Math.min(e.mhp,e.hp+e.mhp*.03);text(CX,CY-CORE-36*S,T('x_stolen'),e.col,true);}}}
    else{hold(176,1.9);e.t2-=dt;
     if(e.t2<=0&&!e.kst){e.st=3;e.tm=1.5;e.away=true;e.blk=null;text(e.x,e.y-e.rad-12*S,T('x_retreat'),e.col,true);sfx.warp();}
     else if(e.tm<=0){const p=e.an++%3;ring(e.x,e.y,e.rad,e.rad*2.2,.4,e.col);
