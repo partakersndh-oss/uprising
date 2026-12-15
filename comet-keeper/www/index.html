@@ -2023,7 +2023,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.7.4'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.7.5'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -2893,7 +2893,7 @@ applyDataLang();
 const wStats=w=>(WD[w.id].stats??'dsat').split(''); /* '' 빈 문자열(웨이브 회복 위성처럼 성장 능력치가 전혀 없는 무기)이 ||로는 'dsat' 기본값으로 되살아나 강화 카드가 떴던 버그 수정 — ??로 교체해 빈 문자열을 그대로 존중 */
 function recalc(w){if(w.myth){w.g=MAXG;return;}const ks=wStats(w);let sum=0;ks.forEach(k=>sum+=w.st[k]);const f=sum/(ks.length*5);w.g=f<.8?1+Math.floor(f/.8*6+1e-9):Math.min(MAXG,7+Math.floor((f-.8)/.2*3+1e-9));} // ★7(전설)은 능력치의 80%를 채워야 해금
 function lowStat(w){let b=null;for(const k of wStats(w))if(w.st[k]<5&&(b===null||w.st[k]<w.st[b]))b=k;return b;}
-const canUp=w=>!w.myth&&lowStat(w)!==null;
+const canUp=w=>!w.myth&&!(w.id==='ship'&&G&&G.weapons&&G.weapons.some(x=>x.id==='m_armada'))&&lowStat(w)!==null; /* v1.7.5 무적 함대 보유 시 전함은 강화 대상에서 제외(광고 카드·보물상자 포함) */
 const partnerOf=id=>{const m=MYTH.find(m=>m.a===id||m.b===id);return m?{m,p:m.a===id?m.b:m.a}:null;};
 function bump(w,key,quiet){ // 능력치 1단계 강화 → 등급 재계산 → 전설·신화 판정
  const o=w.g,d=WD[w.id];w.st[key]++;recalc(w);let r='';
@@ -2930,8 +2930,9 @@ function levelUp(){try{trk('lvup',1);}catch(e){}G.lvl++;G.xp-=G.need;G.need=Math
 const statBars=(w,key)=>{const ks=Array.isArray(key)?key:key?[key]:[],add={};ks.forEach(k=>add[k]=(add[k]||0)+1);return '<div class="sb'+(ks.length?' hu':'')+'">'+wStats(w).map(k=>'<span'+(add[k]?' class="up" style="--sc:'+SKC[k]+'"':'')+' title="'+skN(w.id,k)+'"><span class="sbi" style="--sc:'+SKC[k]+'">'+SKI[k]+'</span><i>'+[0,1,2,3,4].map(i=>'<u class="'+(i<w.st[k]?'on':add[k]&&i<w.st[k]+add[k]?'nw':'')+'"></u>').join('')+'</i></span>').join('')+'</div>';};
 function rollCards(){
  const pool=[];
- G.weapons.forEach(w=>{if(w.myth)return;for(const k of wStats(w))if(w.st[k]<5)pool.push({k:'stat',w,key:k,wt:1.15*(1-.17*w.st[k])});});
- if(G.weapons.length<G.slots)WEAPONS.forEach(wd=>{if(wd.id==='wavesat')return;const po=partnerOf(wd.id);if(!has(wd.id)&&!(po&&has(po.m.id)))pool.push({k:'new',wd,wt:po&&has(po.p)?5:G.weapons.length<3?3:1.6});}); // 웨이브 회복 위성은 상점 전용 — 레벨업 카드 풀에는 등장하지 않음
+ const noShip=!!has('m_armada'); /* v1.7.5 무적 함대 보유 시 전함 카드 제외 */
+ G.weapons.forEach(w=>{if(w.myth||(noShip&&w.id==='ship'))return;for(const k of wStats(w))if(w.st[k]<5)pool.push({k:'stat',w,key:k,wt:1.15*(1-.17*w.st[k])});});
+ if(G.weapons.length<G.slots)WEAPONS.forEach(wd=>{if(wd.id==='wavesat'||(noShip&&wd.id==='ship'))return;const po=partnerOf(wd.id);if(!has(wd.id)&&!(po&&has(po.m.id)))pool.push({k:'new',wd,wt:po&&has(po.p)?5:G.weapons.length<3?3:1.6});}); // 웨이브 회복 위성은 상점 전용 — 레벨업 카드 풀에는 등장하지 않음
  PAS.forEach(p=>{if((G.pas[p.id]||0)<p.max&&!(p.id==='heal'&&G.core.max>=11))pool.push({k:'pas',p,wt:1.5});});
  cardSet=[];
  while(cardSet.length<3&&pool.length){let t=0;pool.forEach(x=>t+=x.wt);let r=rnd(t),i=0;for(;i<pool.length-1;i++){if((r-=pool[i].wt)<=0)break;}cardSet.push(pool.splice(i,1)[0]);}
