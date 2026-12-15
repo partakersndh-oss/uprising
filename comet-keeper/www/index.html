@@ -1997,7 +1997,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.7.1'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.7.2'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -4126,8 +4126,9 @@ function weapons(dt,s){
   case 'repair':w.cd-=dt/wPermCDR(w.id);if(w.cd<=0){const c=G.core;if(c.hp<c.max){const n=(L?2:1)+(Math.random()<.15*w.st.t?1:0);c.hp=Math.min(c.max,c.hp+n);w.cd=(22-2.2*gS(w))*s.cdr;w.fl=.9;G.lasers.push({x1:w.sx,y1:w.sy,x2:CX,y2:CY,t:0,c:'#7CFF9E',w:1.5});ring(CX,CY,CORE*.6,CORE*2.3,.6,'#7CFF9E');for(let i=0;i<10;i++){const a=rnd(TAU);G.parts.push({x:CX+Math.cos(a)*CORE,y:CY+Math.sin(a)*CORE,vx:Math.cos(a)*30*S,vy:Math.sin(a)*30*S-20*S,t:0,l:.8,col:'#7CFF9E',s:2*S});}text(CX,CY-CORE-16*S,T('t_shield_repair')+n,'#7CFF9E',true);sfx.shield();c.inv=Math.max(c.inv,L?1.2:.6);}else w.cd=.6;}break; // 수리 위성: 등급과 무관하게 수리 직후 짧은 무적(0.6초, 전설은 기존 1.2초 유지)을 부여해 지원형 가치 보강
   case 'm_solar':w.a+=s.om*.5*dt;w.cd-=dt/wPermCDR(w.id);if(w.cd<=0){const on=onScreen();if(on.length){w.cd=2.4*s.cdr;for(let i=0;i<4;i++){const e=pick(on);G.meteors.push({x:e.x,y:e.y,t:0,delay:.45+i*.14,r:62*S*s.area,d:2*gm,L:true});}
      const b=G.bodies.find(b=>b.sun);if(b){G.blasts.push({x:b.x,y:b.y,r:88*S*s.area,d:1.6*gm,el:'fire'});G.booms.push({x:b.x,y:b.y,r:125*S,t:0,l:.5});ring(b.x,b.y,10,88*S*s.area,.4,'#FFF1A8');}sfx.boom();}else w.cd=.3;}break;
-  case 'm_storm':w.cd-=dt/wPermCDR(w.id);if(w.cd<=0){const t=nearest(1,310*S)[0];if(t){w.cd=.2*s.cdr;w.aim=Math.atan2(t.y-w.sy,t.x-w.sx);w.fl=.1;if(G.bolts.length<44)G.bolts.push({x1:w.sx,y1:w.sy,x2:t.x,y2:t.y,t:0,c:'#E0B0FF'});dmg(t,1.1*gm,'volt');let n=0;
-     for(const o of G.enemies){if(o===t||o.dead||o.cloak)continue;const ox=o.x-t.x,oy=o.y-t.y;if(ox*ox+oy*oy<(150*S)*(150*S)){if(G.bolts.length<44)G.bolts.push({x1:t.x,y1:t.y,x2:o.x,y2:o.y,t:0,c:'#E0B0FF'});dmg(o,.7*gm,'volt');if(++n>=3)break;}}if(Math.random()<.25)sfx.zap();}else w.cd=.15;}break;
+  case 'm_storm':w.cd-=dt/wPermCDR(w.id);if(w.cd<=0){const t=nearest(1,310*S)[0];if(t){w.cd=.2*s.cdr;w.aim=Math.atan2(t.y-w.sy,t.x-w.sx);w.fl=.12;if(G.bolts.length<56)G.bolts.push({x1:w.sx,y1:w.sy,x2:t.x,y2:t.y,t:0,c:'#E0B0FF',st:1,sl:.2});dmg(t,1.1*gm,'volt');let n=0;
+     w.sk=(w.sk||0)+1;if(w.sk%12===0){const R=72*S*s.area;G.blasts.push({x:t.x,y:t.y,r:R,d:2.2*gm,el:'volt'});G.bolts.push({x1:t.x+rnd(-40,40)*S,y1:t.y-300*S,x2:t.x,y2:t.y,t:0,c:'#F2E6FF',st:2,sl:.32});ring(t.x,t.y,8,R,.4,'#C890FF');ring(t.x,t.y,4,R*.6,.25,'#FFE14D');efxHit('volt',t.x,t.y,true);G.shake=Math.max(G.shake,.14);sfx.zap();try{noise(.25,.12,7000,1800,'highpass');}catch(e){}} /* v1.7.2 낙뢰: 12발(약 2.4초)마다 광역 번개 */
+     for(const o of G.enemies){if(o===t||o.dead||o.cloak)continue;const ox=o.x-t.x,oy=o.y-t.y;if(ox*ox+oy*oy<(150*S)*(150*S)){if(G.bolts.length<56)G.bolts.push({x1:t.x,y1:t.y,x2:o.x,y2:o.y,t:0,c:'#E0B0FF',st:1,sl:.18});dmg(o,.7*gm,'volt');if(++n>=4)break;}}if(Math.random()<.25)sfx.zap();}else w.cd=.15;}break;
   case 'm_glacier':w.a+=s.om*1.1*dt;w.cd-=dt/wPermCDR(w.id);if(w.cd<=0&&any){w.cd=3*s.cdr;const v=380*S;for(let i=0;i<14;i++){const a=i*TAU/14+G.th;G.shots.push({x:CX+Math.cos(a)*CORE,y:CY+Math.sin(a)*CORE,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:1.3,d:1.2*gm,el:'ice',pierce:true,hit:[],r:7*S*s.area,col:'#E8D8FF',a});}ring(CX,CY,CORE,Rmax,.4,'#E8D8FF');sfx.zap();}break;
   case 'm_quasar':w.cd-=dt/wPermCDR(w.id);if(w.cd<=0){const on=onScreen();if(on.length>=3||on.some(e=>e.type==='boss'||e.type==='ace')){const R=140*S*s.area,b=aimCluster(on,R);w.cd=11*s.cdr;G.wells.push({x:b.x,y:b.y,t:0,l:3.2,r:R,dps:2*gm,tick:0,L:true,pull:2.2,q:{d:13*gm,R:R*1.15}});text(CX,CY-CORE-16*S,T('t_quasar_spawn'),LCOL.m_quasar,true);sfx.warp();}else w.cd=.4;}break;
   case 'm_armada':w.cd-=dt/wPermCDR(w.id);if(w.cd<=0&&any&&!G.allies.some(a=>a.kind==='bs')){const dur=26,hp=60*Math.pow(hmul(G.wave),.55),a=rnd(TAU);w.cd=dur+6;G.allies.push({kind:'bs',oa:a,x:CX+Math.cos(a)*122*S,y:CY+Math.sin(a)*122*S,a:a+Math.PI/2,t:0,l:dur,hp,mhp:hp,cd:.6,cd2:2,d:gm,L:true,M:true,rad:29*S,out:0,fl:0});sfx.warp();text(CX,CY-CORE-16*S,T('t_armada_launch'),LCOL.m_armada,true);}
@@ -4158,11 +4159,29 @@ function fx(dt){
  for(const p of G.parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;}
  eRot+=dt*.42;if(G.warn>0)G.warn-=dt;for(const b of G.booms)b.t+=dt;G.booms=G.booms.filter(b=>b.t<b.l);for(const d of G.debris){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=.985;d.vy*=.985;d.rot+=d.vr*dt;}G.debris=G.debris.filter(d=>d.t<d.l);for(const f of G.flares)f.t+=dt;G.flares=G.flares.filter(f=>f.t<f.l);for(const l of G.lasers)l.t+=dt;G.lasers=G.lasers.filter(l=>l.t<(l.l||.2));if(!G.mflash)G.mflash=[];for(const f of G.mflash)f.t+=dt;G.mflash=G.mflash.filter(f=>f.t<f.l);if(G.mflash.length>60)G.mflash.splice(0,G.mflash.length-60);
  if(G.pw){G.pw.t+=dt;if(G.pw.t>.5)G.pw=null;}for(const r of G.rings)r.t+=dt;for(const b of G.bolts)b.t+=dt;for(const t of G.texts){t.t+=dt;t.y-=26*S*dt;}
- G.parts=G.parts.filter(p=>p.t<p.l);G.rings=G.rings.filter(r=>r.t<r.l);G.bolts=G.bolts.filter(b=>b.t<(b.gl||.14));G.texts=G.texts.filter(t=>t.t<1);
+ G.parts=G.parts.filter(p=>p.t<p.l);G.rings=G.rings.filter(r=>r.t<r.l);G.bolts=G.bolts.filter(b=>b.t<(b.gl||b.sl||.14));G.texts=G.texts.filter(t=>t.t<1);
 }
 function clean(){G.enemies=G.enemies.filter(e=>!e.dead);G.shards=G.shards.filter(h=>!h.dead);G.shots=G.shots.filter(b=>!b.dead);G.wells=G.wells.filter(w=>!w.dead);G.missiles=G.missiles.filter(m=>!m.dead);G.mines=G.mines.filter(m=>!m.dead);G.meteors=G.meteors.filter(m=>!m.dead);}
 
 /* ============ 렌더 ============ */
+/* v1.7.2 뇌전 폭풍포 번개: 지그재그 다절 + 갈래 + 3겹 발광 */
+function stormBolt(b,bp){const al=1-bp,big=b.st===2,dx=b.x2-b.x1,dy=b.y2-b.y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,J=Math.min((big?26:16)*S,L*.16),n=big?9:6,px=[],py=[];
+ for(let i=0;i<=n;i++){const t=i/n,o=(i===0||i===n)?0:rnd(-1,1)*J*(1-Math.abs(.5-t));px.push(b.x1+dx*t+nx*o);py.push(b.y1+dy*t+ny*o);}
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';ctx.lineCap='round';
+ const path=()=>{ctx.beginPath();ctx.moveTo(px[0],py[0]);for(let i=1;i<=n;i++)ctx.lineTo(px[i],py[i]);};
+ path();ctx.strokeStyle='#8A2DFF';ctx.globalAlpha=.32*al;ctx.lineWidth=(big?16:8)*S;ctx.stroke();
+ ctx.strokeStyle='#C890FF';ctx.globalAlpha=.9*al;ctx.lineWidth=(big?5:2.8)*S;ctx.stroke();
+ ctx.strokeStyle='#FFFFFF';ctx.globalAlpha=al;ctx.lineWidth=(big?2:1.1)*S;ctx.stroke();
+ if(PQ.lv<2){const k=1+Math.floor(n/2),ba=Math.atan2(dy,dx)+(Math.random()<.5?.7:-.7),bl=L*(big?.22:.28);let x=px[k],y=py[k];ctx.beginPath();ctx.moveTo(x,y);for(let q=0;q<3;q++){x+=Math.cos(ba)*bl/3+rnd(-1,1)*J*.4;y+=Math.sin(ba)*bl/3+rnd(-1,1)*J*.4;ctx.lineTo(x,y);}ctx.strokeStyle='#D8B8FF';ctx.globalAlpha=.75*al;ctx.lineWidth=1.3*S;ctx.stroke();}
+ let z=(big?30:11)*S*(1-.5*bp);ctx.globalAlpha=.9*al;ctx.drawImage(glow('#FFE14D'),b.x2-z,b.y2-z,z*2,z*2);z*=.55;ctx.drawImage(glow('#FFFFFF'),b.x2-z,b.y2-z,z*2,z*2);
+ if(big){z=90*S*(1-bp);ctx.globalAlpha=.55*al;ctx.drawImage(glow('#9A3DFF'),b.x2-z,b.y2-z,z*2,z*2);}
+ ctx.restore();ctx.lineWidth=2*S;ctx.globalAlpha=1;}
+/* 뇌전 폭풍포 위성: 보라 뇌운 구체 + 방전 + 회전 고리 + 다음 낙뢰 충전 표시 */
+function stormSatDraw(now){if(!G||G.state==='menu')return;for(const w of G.weapons){if(w.id!=='m_storm'||w.sx===undefined)continue;
+ ctx.save();ctx.globalCompositeOperation='lighter';const x=w.sx,y=w.sy,f=w.fl>0?1:0;let z=(15+7*f+2*Math.sin(now*12))*S;ctx.globalAlpha=.75;ctx.drawImage(glow('#9A3DFF'),x-z,y-z,z*2,z*2);z*=.45;ctx.globalAlpha=.9;ctx.drawImage(glow('#FFE14D'),x-z,y-z,z*2,z*2);
+ ctx.strokeStyle='#E8D4FF';ctx.lineWidth=1.2*S;ctx.globalAlpha=.85;ctx.beginPath();for(let q=0;q<3;q++){const a=rnd(TAU);let px=x+Math.cos(a)*5*S,py=y+Math.sin(a)*5*S;ctx.moveTo(px,py);for(let r=0;r<3;r++){px+=Math.cos(a)*4*S+rnd(-3,3)*S;py+=Math.sin(a)*4*S+rnd(-3,3)*S;ctx.lineTo(px,py);}}ctx.stroke();
+ ctx.globalAlpha=.65;ctx.strokeStyle='#C890FF';ctx.lineWidth=1.6*S;for(const o of[0,Math.PI]){ctx.beginPath();ctx.arc(x,y,11*S,now*4+o,now*4+o+2);ctx.stroke();}
+ const k=((w.sk||0)%12)/12;ctx.globalAlpha=.85;ctx.strokeStyle='#FFE14D';ctx.lineWidth=2*S;ctx.beginPath();ctx.arc(x,y,15*S,-Math.PI/2,-Math.PI/2+TAU*k);ctx.stroke();ctx.restore();}}
 function poly(n,r){ctx.beginPath();for(let i=0;i<n;i++){const a=i*TAU/n;ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();}
 /* 행성(지구)을 감싸는 육각 에너지 실드 돔: 체력 비율(f)에 따라 밝기·색이 변함(가득참=청록, 중간=호박, 위급=적색), 옅어지며 소실되어 감. 피격 순간엔 그 지점이 번쩍임 */
 // v0.40.4 성능: 육각 방어막 격자(약 150개 육각형 선)를 매 프레임 그리던 것을 색·크기별 캐시 그림 1장으로 교체(지구 + 아군 함선·드론마다 돔이 있어 큰 부하였음)
@@ -5397,7 +5416,8 @@ function render(){
   for(const[k,L]of PB){ctx.globalAlpha=(+k.slice(-1)+.6)/4;ctx.fillStyle=k.slice(0,-1);ctx.beginPath();for(let i=0;i<L.length;i+=3)ctx.rect(L[i],L[i+1],L[i+2],L[i+2]);ctx.fill();}} // v1.3.2 파편을 색·밝기별로 묶어 한 번에 그림
  for(const r of G.rings){const k=r.t/r.l,rad=r.r+(r.R-r.r)*(1-(1-k)*(1-k));ctx.globalAlpha=1-k;ctx.strokeStyle=r.col;ctx.lineWidth=3*S*(1-k)+1;ctx.beginPath();ctx.arc(r.x,r.y,rad,0,TAU);ctx.stroke();
   if(!G.crowd){ctx.globalAlpha=(1-k)*.5;ctx.strokeStyle='#fff';ctx.lineWidth=1*S;ctx.beginPath();ctx.arc(r.x,r.y,rad*.93,0,TAU);ctx.stroke();}} // 안쪽에 얇은 백색 에코 링을 더해 모든 무기의 충격파가 더 또렷한 SF 연출로
- ctx.strokeStyle='#FFF6B0';ctx.lineWidth=2*S;for(const b of G.bolts){const bl=b.gl||.14,bp=b.t/bl;ctx.strokeStyle=b.c||'#FFF6B0';
+ ctx.strokeStyle='#FFF6B0';ctx.lineWidth=2*S;for(const b of G.bolts){const bl=b.gl||b.sl||.14,bp=b.t/bl;ctx.strokeStyle=b.c||'#FFF6B0';
+  if(b.st){stormBolt(b,bp);continue;}
   if(b.gl){ // 중력 사슬 전용: 두꺼운 체인 라인 + 맥동하는 연결 노드(마디) — 기존 번개 잔상(0.14초)보다 오래 유지되고 눈에 띄게
    ctx.globalAlpha=Math.min(1,(1-bp)*1.6);ctx.lineWidth=(3.4-1.6*bp)*S;ctx.globalCompositeOperation='lighter';
    const mx=(b.x1+b.x2)/2,my=(b.y1+b.y2)/2;ctx.beginPath();ctx.moveTo(b.x1,b.y1);ctx.lineTo(mx,my);ctx.lineTo(b.x2,b.y2);ctx.stroke();
@@ -6269,7 +6289,7 @@ function nbDraw(now){if(!G||G.state==='menu'||!G.enemies.length)return;const lo=
    if(b==='valkyr'&&e.vul2>0){ctx.globalAlpha=.5+.4*Math.sin(now*14);ctx.strokeStyle='#FFD25C';ctx.lineWidth=3*S;ctx.beginPath();ctx.arc(e.x,e.y,e.rad*1.5,0,TAU);ctx.stroke();}}}
  ctx.restore();}
 function metaDraw(now){
- sevDraw(now);crysModDraw(now);nbDraw(now);formDraw(now);wingDraw(now);bossEmpDraw();
+ sevDraw(now);crysModDraw(now);nbDraw(now);stormSatDraw(now);formDraw(now);wingDraw(now);bossEmpDraw();
  // 중력 감속장: 지구 둘레에 천천히 도는 옅은 중력 고리 · 근접 방어포: 지구 표면 포대에서 뻗는 요격 광선
  if(save.perm.laststand&&G.state==='play'&&G.core.hp<=G.core.max*.3){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,140,60,'+(.45+.3*Math.sin(now*6))+')';ctx.lineWidth=2.2*S;ctx.setLineDash([6*S,5*S]);ctx.lineDashOffset=now*30*S;ctx.beginPath();ctx.arc(CX,CY,CORE*1.62,0,TAU);ctx.stroke();ctx.restore();} /* '최후의 저항' 발동 표시 */
  if(G.sfK&&G.state!=='menu'){const sr=Rmin+30*S;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(140,170,255,'+(.08+G.sfK*.5+.04*Math.sin(now*2))+')';ctx.lineWidth=1.2*S;ctx.setLineDash([2*S,7*S]);ctx.lineDashOffset=-now*14*S;ctx.beginPath();ctx.arc(CX,CY,sr,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.5;ctx.lineWidth=6*S;ctx.strokeStyle='rgba(110,140,255,'+(.03+G.sfK*.25)+')';ctx.beginPath();ctx.arc(CX,CY,sr-3*S,0,TAU);ctx.stroke();ctx.restore();}
