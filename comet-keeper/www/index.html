@@ -1990,16 +1990,17 @@ function adHold(on){AD_ON=on;try{if(on){if(AC&&AC.state==='running')AC.suspend()
 const AdMobX={init:null,loaded:false,loading:null,code:'',
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AdMob)||null;},
  start(){const A=this.plug();if(!A)return Promise.resolve(false);
-  if(!this.init)this.init=Promise.race([Promise.resolve(A.initialize({initializeForTesting:ADS_TEST_MODE})),new Promise((_,rj)=>setTimeout(()=>rj('init-timeout'),8000))]).then(()=>{
+  if(!this.init)this.init=Promise.resolve(A.initialize({initializeForTesting:ADS_TEST_MODE})).then(()=>{this.ready=true;
     try{A.addListener('onRewardedVideoAdFailedToLoad',e=>{this.code=String(e&&e.code!=null?e.code:'load');});}catch(e){}return true;})
-   .catch(()=>{this.init=null;return false;});
-  return this.init;},
+   .catch(()=>{this.init=null;this.code='init';return false;});
+  /* v1.8.3: 느린 모바일망 대비 — 초기화는 끝까지 기다리되, 광고 요청 쪽은 15초까지만 기다림(초기화를 중복 호출하지 않음) */
+  return this.ready?Promise.resolve(true):Promise.race([this.init,new Promise(r=>setTimeout(()=>{if(!this.ready)this.code='init-slow';r(false);},15000))]);},
  load(){const A=this.plug();if(!A)return Promise.resolve(false);if(this.loaded)return Promise.resolve(true);if(this.loading)return this.loading;
-  this.loading=this.start().then(()=>new Promise(res=>{let fin=false;
-   const to=setTimeout(()=>{if(!fin){fin=true;this.code='timeout';res(false);}},12000);
+  this.loading=this.start().then(ok=>ok?new Promise(res=>{let fin=false;
+   const to=setTimeout(()=>{if(!fin){fin=true;this.code='timeout';res(false);}},20000); /* v1.8.3: 12초 → 20초 */
    Promise.resolve(A.prepareRewardVideoAd(ADS_TEST_MODE?{adId:ADMOB_TEST_REWARDED_ID,isTesting:true}:{adId:ADMOB_REWARDED_ID})).then(()=>{if(fin){this.loaded=true;return;}fin=true;clearTimeout(to);this.loaded=true;this.code='';res(true);})
     .catch(()=>{if(fin)return;fin=true;clearTimeout(to);if(!this.code)this.code='load';res(false);});
-  })).then(v=>{this.loading=null;return v;});
+  }):false).then(v=>{this.loading=null;return v;});
   return this.loading;},
  /* → 'reward'(끝까지 봄) | 'closed'(중간에 닫음) | 'fail'(재생 실패) */
  play(){const A=this.plug();this.loaded=false;adHold(true);
@@ -2037,12 +2038,14 @@ const Ads={busy:false,
   btn.onclick=()=>close(true);skip.onclick=()=>close(false);tick();
  }};
 setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},2500); /* 앱 시작 2.5초 뒤 첫 광고를 미리 받아 둠 */
+const adRetry=()=>{try{if(AdMobX.plug()&&!save.noAds&&!AdMobX.loaded&&!AdMobX.loading&&!Ads.busy&&!AD_ON&&!document.hidden)AdMobX.load();}catch(e){}};
+setInterval(adRetry,60000);try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(adRetry,1500);});}catch(e){} /* v1.8.3 */
 
 /* ============ 버전 표시 · 업데이트 알림 ============
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.8.2'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.8.3'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -2077,9 +2080,13 @@ setTimeout(()=>{try{Upd.info().then(()=>Upd.check('launch'));
 const Rate={
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.InAppReview)||null;},
  st(){if(!save.rate||typeof save.rate!=='object')save.rate={n:0,last:0,done:false};return save.rate;},
- maybe(R){try{const r=this.st();if(r.done||r.n>=3||!R||!R.win||R.mode!=='stage')return;if((save.cmp.max||0)<4)return;
-  if(r.last&&Date.now()-r.last<3*864e5)return;r.n++;r.last=Date.now();persist();
-  setTimeout(()=>{if($('#result').classList.contains('on')&&![...document.querySelectorAll('.scr.dim.on')].some(e=>e.id!=='result'))$('#rateP').classList.add('on');},1600);}catch(e){}},
+ /* v1.8.3: ① 실제로 창을 띄웠을 때만 횟수·날짜를 씀(예전에는 결과 화면을 1.6초 안에 닫으면 기회 1번과 3일을 날림)
+    ② 골드 러시 승리도 대상 ③ 못 띄운 요청은 메인 화면으로 돌아왔을 때 다시 시도 */
+ ok(){const r=this.st();return !r.done&&r.n<3&&(save.cmp.max||0)>=4&&!(r.last&&Date.now()-r.last<3*864e5);},
+ open(){const r=this.st();r.n++;r.last=Date.now();r.pend=0;persist();$('#rateP').classList.add('on');try{dcr('rate');}catch(e){}},
+ maybe(R){try{if(!R||!R.win||(R.mode!=='stage'&&R.mode!=='dun')||!this.ok())return;const r=this.st();r.pend=1;persist();
+  setTimeout(()=>{if(this.ok()&&$('#result').classList.contains('on')&&![...document.querySelectorAll('.scr.dim.on')].some(e=>e.id!=='result'))this.open();},1600);}catch(e){}},
+ menu(){try{const r=this.st();if(!r.pend||!this.ok()||this.mt)return;let k=0;const tryIt=()=>{this.mt=0;if(!this.ok()||!r.pend||++k>30)return;if($('#menu').classList.contains('on')&&!document.querySelector('.scr.dim.on'))this.open();else this.mt=setTimeout(tryIt,2000);};this.mt=setTimeout(tryIt,1800);}catch(e){}}, /* 출석 보상 등 다른 창이 닫힐 때까지 기다렸다가 띄움 */
  go(){$('#rateP').classList.remove('on');const r=this.st();r.done=true;persist();const P=this.plug();
   const store=()=>{try{const U=Upd.plug();if(U&&U.openAppStore)return U.openAppStore();}catch(e){}toast(T('rt_go'));};
   if(P&&P.requestReview)Promise.resolve(P.requestReview()).catch(store);else store();}
@@ -5836,7 +5843,7 @@ function hud(){
 
 /* ============ 메뉴 · 상점 ============ */
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
-function goMenu(){newRun('menu');['basic','fast','tank','basic','gunner','brute','basic','dart','split','fast'].forEach((t,i)=>{const e=spawn(t,0,0);e.ph=i*TAU/10;e.md=(214+(i%3)*24)*S;});$('#hud').classList.add('hide');
+function goMenu(){try{Rate.menu();}catch(e){}newRun('menu');['basic','fast','tank','basic','gunner','brute','basic','dart','split','fast'].forEach((t,i)=>{const e=spawn(t,0,0);e.ph=i*TAU/10;e.md=(214+(i%3)*24)*S;});$('#hud').classList.add('hide');
  const seasonEnded=lgUnlocked()&&lgTick(); // refreshMenu()이 내부에서 리그 카드 갱신 중 lgTick()을 다시 호출하므로, 시즌 종료 판정은 refreshMenu() 호출 전에 먼저 캡처해야 팝업이 묻히지 않음
  refreshMenu();
  if(seasonEnded)lgSeasonPopup();else if(save.day!==today()&&save.runs>0)show('daily');else show('menu');}
