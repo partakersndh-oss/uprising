@@ -1990,7 +1990,7 @@ function adHold(on){AD_ON=on;try{if(on){if(AC&&AC.state==='running')AC.suspend()
 const AdMobX={init:null,loaded:false,loading:null,code:'',
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AdMob)||null;},
  start(){const A=this.plug();if(!A)return Promise.resolve(false);
-  if(!this.init)this.init=Promise.resolve(A.initialize({initializeForTesting:ADS_TEST_MODE})).then(()=>{
+  if(!this.init)this.init=Promise.race([Promise.resolve(A.initialize({initializeForTesting:ADS_TEST_MODE})),new Promise((_,rj)=>setTimeout(()=>rj('init-timeout'),8000))]).then(()=>{
     try{A.addListener('onRewardedVideoAdFailedToLoad',e=>{this.code=String(e&&e.code!=null?e.code:'load');});}catch(e){}return true;})
    .catch(()=>{this.init=null;return false;});
   return this.init;},
@@ -2015,9 +2015,10 @@ const AdMobX={init:null,loaded:false,loading:null,code:'',
 };
 const Ads={busy:false,
  show(place,onReward,onEnd){
-  if(this.busy)return;
+  if(this.busy&&this.bt&&Date.now()-this.bt>40000&&!AD_ON){this.busy=false;dcr('adBusyReset');} /* v1.8.2 */
+  if(this.busy){dcr('adBusy:'+place);try{toast(T('mt_ad_fail'));}catch(e){}if(onEnd)try{onEnd(false);}catch(e){}return;}
   if(save.noAds){onReward();if(onEnd)onEnd(true);return;} // T('b2_130') 구매자
-  this.busy=true;
+  this.busy=true;this.bt=Date.now();dcr('ad:'+place);
   const done=ok=>{this.busy=false;if(window.__cacheRecheck)window.__cacheRecheck();if(ok){save.ads++;if(save.ads%5===0){save.coins+=250;setTimeout(()=>toast(T('mt_ad_bonus')),600);}persist();onReward();}if(onEnd)onEnd(ok);};
   if(AdMobX.plug()){
    const fail=()=>{const d=today();if(!save.adFb||save.adFb.d!==d)save.adFb={d,n:0};
@@ -2041,7 +2042,7 @@ setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},250
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.8.1'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.8.2'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -6238,7 +6239,7 @@ on('resume',()=>{G.state='play';show(null);});
 on('quit',()=>{G.revived=true;if(G.mode==='stage'||G.mode==='dun')finishRun(false);else gameOver();});
 on('nova',()=>fireNova());
 ['nova','repair','pauseBtn'].forEach(id=>$('#'+id).addEventListener('pointerdown',e=>e.stopPropagation()));
-on('repair',()=>{if(G.state!=='play'||G.repaired)return;G.state='adwait';G.hold=false;Ads.show('repair',()=>{G.repaired=true;G.core.hp=Math.min(G.core.max,G.core.hp+2);G.core.inv=1.5;text(CX,CY-CORE-16*S,T('t_repair2'),'#5CFFB0',true);},()=>{if(G.state==='adwait')G.state='play';});});
+on('repair',()=>{if(G.state!=='play'||G.repaired)return;dcr('repair');G.state='adwait';G.hold=false;Ads.show('repair',()=>{G.repaired=true;G.core.hp=Math.min(G.core.max,G.core.hp+2);G.core.inv=1.5;text(CX,CY-CORE-16*S,T('t_repair2'),'#5CFFB0',true);},()=>{if(G.state==='adwait')G.state='play';});});
 on('reroll',()=>{if(G.rerolled||G.state!=='levelup')return;Ads.show('reroll',()=>{G.rerolled=true;$('#reroll').disabled=true;rollCards();});});
 on('slotAd',()=>{if(G.slots>=SLOT_MAX||G.state!=='levelup')return;Ads.show('slot',()=>{G.slots++;rollCards();toast(T('mt_slots_this_run')+G.slots+T('b2_104'));});});
 on('chAd',()=>{if(G.state==='chest')Ads.show('bosschest',()=>claimChest(true));});
@@ -6290,6 +6291,20 @@ let pfN=0,pfT=0,pfW=0;function perfTick(ts,d){if(!save.fps)return;pfN++;if(d>pfW
 function perfSet(){try{$('#perf').classList.toggle('on',!!save.fps);document.querySelectorAll('#sFps button').forEach(b=>b.classList.toggle('on',(save.fps?'1':'0')===b.dataset.v));}catch(e){}}
 addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('#sFps button').forEach(b=>b.onclick=()=>{save.fps=b.dataset.v==='1';persist();perfSet();});setTimeout(perfSet,300);});
 /* v1.7.8 진단: 게임 루프 오류를 기록하고 단계적으로 복구. 멈춘 채 강제 종료되면 다음 실행 때 직전 상황을 보여 줌 */
+/* v1.8.2 감시자: 상태별로 '멈춘 채 기다리는' 경우를 찾아 자동 복구하고 ERROR LOG에 남김 */
+const WD8={last:0,st:'',since:0,gt:0,gtT:0,fix(why){try{Diag.last={m:'STALL: '+why+' (auto-fixed)',s:'',c:Diag.info(),cr:Diag.cr.slice(-8),d:new Date().toISOString().slice(0,16)};Diag.beat(true);Diag.badge();}catch(e){}},
+ tick(ts){if(ts-this.last<1000)return;this.last=ts;if(!G)return;const st=G.state;if(st!==this.st){this.st=st;this.since=ts;}const dur=(ts-this.since)/1000,on=id=>{const e=document.getElementById(id);return !!(e&&e.classList.contains('on'));};
+  try{
+   if(AD_ON&&!Ads.busy){adHold(false);this.fix('ad pause without ad');}
+   if(Ads.busy&&Ads.bt&&Date.now()-Ads.bt>200000){Ads.busy=false;if(AD_ON)adHold(false);this.fix('ad never finished');}
+   if(st==='adwait'&&!Ads.busy&&dur>1.5){G.state='play';this.fix('adwait without ad');}
+   else if(st==='cut'&&G.cut&&dur>(G.cut.dur||4)+3){cutEnd();this.fix('cutscene stuck');}
+   else if(st==='cut'&&!G.cut){G.state='play';this.fix('cut without scene');}
+   else if(st==='levelup'&&dur>1.5&&!on('levelup')){try{show('levelup');}catch(e){}if(!on('levelup')){G.state='play';}this.fix('levelup screen missing');}
+   else if(st==='chest'&&dur>1.5&&!on('chest')){G.state='play';this.fix('chest screen missing');}
+   else if(st==='pause'&&dur>1.5&&!on('pause')){try{show('pause');}catch(e){}if(!on('pause'))G.state='play';this.fix('pause screen missing');}
+   if(st==='play'&&!AD_ON&&!document.hidden){if(G.t!==this.gt){this.gt=G.t;this.gtT=ts;}else if(ts-this.gtT>3000){this.gtT=ts;if(!isFinite(G.t))G.t=0;if(!(G.slowT<5))G.slowT=0;if(G.cutQ&&G.cutQ.length>3)G.cutQ.length=0;this.fix('game time not moving');}}else this.gtT=ts;
+  }catch(e){}}};
 const Diag={n:0,okN:0,stage:0,last:null,cr:[],hb:0,shown:false,
  load(){try{return JSON.parse(localStorage.getItem('ck_diag')||'null');}catch(e){return null;}},
  put(o){try{if(o)localStorage.setItem('ck_diag',JSON.stringify(o));else localStorage.removeItem('ck_diag');}catch(e){}},
@@ -6320,8 +6335,8 @@ const Diag={n:0,okN:0,stage:0,last:null,cr:[],hb:0,shown:false,
 function dcr(x){try{Diag.crumb(x);}catch(e){}}
 try{document.addEventListener('visibilitychange',()=>{try{const o=Diag.load();if(o&&o.run){if(document.hidden){o.bg=1;Diag.put(o);}else Diag.beat(true);}}catch(e){}});}catch(e){}
 try{Diag.boot();}catch(e){}
-let fNext=0;function frame(ts){if(AD_ON){last=ts;requestAnimationFrame(frame);return;}if(ts<fNext-2){requestAnimationFrame(frame);return;}fNext=ts>fNext+50?ts+16.667:fNext+16.667; // v1.1.9: 90·120Hz 화면에서도 초당 60번만 그림(두 배로 그리며 발열·성능저하되던 문제)
- perfTick(ts,ts-last);pqTick(ts-last);const dt=Math.min(.1,Math.max(0,(ts-last)/1000));last=ts;try{const n=dt>.034?Math.min(3,Math.ceil(dt/.034)):1;for(let i=0;i<n;i++)update(dt/n);render();Diag.ok();Diag.beat();}catch(err){console.error(err);try{Diag.err(err);}catch(_){}}requestAnimationFrame(frame);} // 프레임이 30fps 아래로 떨어져도 게임이 느려지지 않도록 최대 3번 나눠 갱신(전체 0.1초 상한)
+let fNext=0;function frame(ts){if(AD_ON){last=ts;try{WD8.tick(ts);}catch(e){}requestAnimationFrame(frame);return;}if(ts<fNext-2){requestAnimationFrame(frame);return;}fNext=ts>fNext+50?ts+16.667:fNext+16.667; // v1.1.9: 90·120Hz 화면에서도 초당 60번만 그림(두 배로 그리며 발열·성능저하되던 문제)
+ perfTick(ts,ts-last);pqTick(ts-last);const dt=Math.min(.1,Math.max(0,(ts-last)/1000));last=ts;try{const n=dt>.034?Math.min(3,Math.ceil(dt/.034)):1;for(let i=0;i<n;i++)update(dt/n);render();Diag.ok();Diag.beat();WD8.tick(ts);}catch(err){console.error(err);try{Diag.err(err);}catch(_){}}requestAnimationFrame(frame);} // 프레임이 30fps 아래로 떨어져도 게임이 느려지지 않도록 최대 3번 나눠 갱신(전체 0.1초 상한)
 addEventListener('resize',resize);
 /* META_BEGIN */
 /* ============ 메타 진행: 스테이지 캠페인 · 골드 러시 · 크리스탈 · 미션/이벤트/업적 ============
