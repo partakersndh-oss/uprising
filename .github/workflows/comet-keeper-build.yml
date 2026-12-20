@@ -65,6 +65,18 @@ jobs:
           fi
           npm install @capacitor-firebase/analytics@^6.3.1   # saved to package.json in the CI workspace only (cap sync reads plugins from package.json)
           grep -o '"package_name":"[^"]*"' android/app/google-services.json
+          # AdMob(gma) and Firebase(measurement) both declare AD_SERVICES_CONFIG -> keep the AdMob one
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">#' $M
+          python3 - "$M" << 'PY'
+          import sys,re
+          p=sys.argv[1];s=open(p).read()
+          tag='<property android:name="android.adservices.AD_SERVICES_CONFIG" android:resource="@xml/gma_ad_services_config" tools:replace="android:resource" />'
+          if tag not in s:
+              s=re.sub(r'(<application[^>]*>)', lambda m: m.group(1)+'\n        '+tag, s, count=1)
+          open(p,'w').write(s)
+          PY
+          grep -n "AD_SERVICES_CONFIG\|xmlns:tools" $M
 
       - name: Sync Capacitor Android project
         run: npx cap sync android
