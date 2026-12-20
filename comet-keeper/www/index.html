@@ -2047,7 +2047,7 @@ setInterval(adRetry,60000);try{document.addEventListener('visibilitychange',()=>
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.8.4'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.8.5'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -5377,19 +5377,28 @@ function cacheCheckExtra(){ // 아군 함선·보급선·위성 그림과 단일
  if(allyFCv&&!cvOk(allyFCv))allyFCv=null;if(allyBCv&&!cvOk(allyBCv))allyBCv=null;if(bhCv&&!cvOk(bhCv))bhCv=null;if(mineCv&&!cvOk(mineCv))mineCv=null;
  if(galCv&&!cvOk(galCv))galCv=null;for(const q in hexCache){if(!cvOk(hexCache[q])){for(const z in hexCache)delete hexCache[z];hexN=0;break;}}if(dsCv&&!cvOk(dsCv))dsCv=null;if(ringCv&&!cvOk(ringCv))ringCv=null;if(plCv&&!cvOk(plCv))plCv=null;if(moonCv&&!cvOk(moonCv))moonCv=null;if(gemCv&&!cvOk(gemCv))gemCv=null;if(scCmCv&&!cvOk(scCmCv)){scCmCv=null;galCv=null;}if(smokeCv&&!cvOk(smokeCv))smokeCv=null;for(const k in rockCache){if(!cvOk(rockCache[k].c)){rockCache={};rockN=0;break;}}}
 let cacheExtraT=0,chkRR=0,chkTk=0;
+/* v1.8.5 멈춤 원인 수정: 광고가 끝나거나 앱으로 돌아올 때 모든 그림(약 1,400번)을 그래픽 칩에서 하나씩 읽어 확인하느라 폰에서 수 초~십수 초 멈춤
+   → ① 몇 개만 표본으로 확인 ② 하나라도 비었으면 읽지 않고 통째로 비움(그릴 때 다시 만들어짐) ③ 여러 신호를 한 번으로 묶음 */
+function cacheWipe(){try{for(const k in spriteCache)delete spriteCache[k];}catch(e){}try{for(const k in glowCache)delete glowCache[k];}catch(e){}
+ try{for(const C of [allyCache,supplyCache,satCache])for(const k in C)delete C[k];}catch(e){}
+ try{allyFCv=allyBCv=bhCv=mineCv=galCv=dsCv=ringCv=plCv=moonCv=gemCv=scCmCv=smokeCv=null;}catch(e){}
+ try{for(const z in hexCache)delete hexCache[z];hexN=0;}catch(e){}try{rockCache={};rockN=0;}catch(e){}try{dcr('cacheWipe');}catch(e){}}
+function cacheSample(){let bad=false;try{if(bg&&!cvOk(bg)){resize();bad=true;}}catch(e){}
+ if(!bad){const L=cacheList();for(let i=0;i<Math.min(8,L.length);i++){const c=L[(Math.random()*L.length)|0];if(c&&c.width&&!cvOk(c)){bad=true;break;}}}
+ if(bad)cacheWipe();return bad;}
 function cacheList(){const L=[];chkTk++;
  if(chkTk%2&&G&&G.enemies){const seen={};for(const e of G.enemies){if(e.dead||e.met||e.type==='orb')continue;const k=ART[artKey(e)]?artKey(e):e.type,s=spriteCache[k];if(s&&!s.bad&&!seen[k]){seen[k]=1;L.push(s.c);}}if(L.length)return L;} // 화면에 나온 적 그림을 절반 비율로 우선 확인
  if(bg)L.push(bg);for(const k in spriteCache){const s=spriteCache[k];if(!s.bad)L.push(s.c);}for(const k in glowCache)L.push(glowCache[k]);
  [allyFCv,allyBCv,bhCv,mineCv,galCv,ringCv,plCv,moonCv,smokeCv,dsCv,gemCv,scCmCv].forEach(c=>{if(c)L.push(c);});
  for(const C of [allyCache,supplyCache,satCache])for(const k in C)L.push(C[k]);for(const k in hexCache)L.push(hexCache[k]);for(const k in rockCache)L.push(rockCache[k].c);
  return L;}
-function cacheTick(){const L=cacheList();if(!L.length)return;chkRR=(chkRR+1)%L.length;const c=L[chkRR];if(c&&c.width&&!cvOk(c)){try{cacheCheck(true);}catch(e){}}} // 빈 그림을 하나라도 찾으면 그때만 전체 검사·복구
+function cacheTick(){const L=cacheList();if(!L.length)return;chkRR=(chkRR+1)%L.length;const c=L[chkRR];if(c&&c.width&&!cvOk(c)){try{cacheWipe();}catch(e){}}} // 빈 그림을 하나라도 찾으면 그때만 전체 검사·복구
 function cacheCheck(all){if(all){try{if(bg&&!cvOk(bg))resize();}catch(e){}try{cacheCheckExtra();}catch(e){}}else{const t=performance.now();if(t-cacheExtraT>1500){cacheExtraT=t;try{cacheCheckExtra();}catch(e){}}}const ks=Object.keys(spriteCache),gs=Object.keys(glowCache),n=ks.length+gs.length;if(!n)return;
  const one=i=>{if(i<ks.length){const k=ks[i],s=spriteCache[k];if(s.bad){if(performance.now()>s.retry)delete spriteCache[k];return;}if(!cvOk(s.c))delete spriteCache[k];}
   else{const k=gs[i-ks.length];if(!cvOk(glowCache[k]))delete glowCache[k];}};
  if(all){for(let i=0;i<n;i++)one(i);return;}cacheChkI=(cacheChkI+1)%n;one(cacheChkI);
- if(G&&G.enemies){const seen={};for(const e of G.enemies){if(e.dead||e.met||e.type==='orb')continue;const k=ART[artKey(e)]?artKey(e):e.type,s=spriteCache[k];if(!s||seen[k]||s.bad)continue;seen[k]=1;if(!cvOk(s.c)){delete spriteCache[k];cacheCheck(true);return;}if(Object.keys(seen).length>=5)break;}}}// 화면에 있는 기체는 매번 우선 확인
-const cacheRecheck=()=>{setTimeout(()=>{try{cacheCheck(true);}catch(e){}},150);setTimeout(()=>{try{cacheCheck(true);}catch(e){}},900);};
+ if(G&&G.enemies){const seen={};for(const e of G.enemies){if(e.dead||e.met||e.type==='orb')continue;const k=ART[artKey(e)]?artKey(e):e.type,s=spriteCache[k];if(!s||seen[k]||s.bad)continue;seen[k]=1;if(!cvOk(s.c)){cacheWipe();return;}if(Object.keys(seen).length>=5)break;}}}// 화면에 있는 기체는 매번 우선 확인
+let crT=0,crLast=0;const cacheRecheck=()=>{clearTimeout(crT);crT=setTimeout(()=>{const t=performance.now();if(t-crLast<2500)return;crLast=t;try{cacheSample();}catch(e){}setTimeout(()=>{try{cacheSample();}catch(e){}},1200);},350);};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)cacheRecheck();});addEventListener('focus',cacheRecheck);addEventListener('pageshow',cacheRecheck);document.addEventListener('resume',cacheRecheck);window.__cacheRecheck=cacheRecheck;try{cv.addEventListener('contextrestored',()=>{try{resize();}catch(e){}cacheRecheck();});}catch(e){}
 window.__ck_pq={PQ,pqSet,get DPR(){return DPR}};window.__ck_cut={cutQ,cutStart,cutSkip,get cut(){return G&&G.cut;},bump:(w,k)=>bump(w,k),doFuse:(m,a,b)=>doFuse(m,a,b),MYTH,WD,LEG};window.__ck_cache={spriteCache,glowCache:()=>glowCache,cacheCheck,cvOk};
 
