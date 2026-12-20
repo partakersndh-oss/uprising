@@ -63,7 +63,7 @@ jobs:
             echo "FIREBASE=off (no CK_GOOGLE_SERVICES_JSON secret)"
             exit 0
           fi
-          npm install --no-save @capacitor-firebase/analytics@^6.3.1
+          npm install @capacitor-firebase/analytics@^6.3.1   # saved to package.json in the CI workspace only (cap sync reads plugins from package.json)
           grep -o '"package_name":"[^"]*"' android/app/google-services.json
 
       - name: Sync Capacitor Android project
