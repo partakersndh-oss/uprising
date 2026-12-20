@@ -1,7 +1,12 @@
 name: Comet Keeper - Build Signed AAB
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      fb_dummy:
+        description: 'Firebase build test with a dummy google-services.json (AAB is not committed)'
+        type: boolean
+        default: false
   push:
     branches: [ main ]
     paths:
@@ -36,8 +41,38 @@ jobs:
       - name: Install npm dependencies
         run: npm install
 
+      # Firebase Analytics (optional): only when the CK_GOOGLE_SERVICES_JSON secret is set.
+      # Without it the build is exactly as before (no Firebase plugin, game sends no events).
+      - name: Firebase Analytics (optional)
+        env:
+          GSJ: ${{ secrets.CK_GOOGLE_SERVICES_JSON }}
+          FB_DUMMY: ${{ inputs.fb_dummy }}
+        run: |
+          if [ "$FB_DUMMY" = "true" ]; then
+            cat > android/app/google-services.json << 'JSON'
+          {"project_info":{"project_number":"123456789012","project_id":"ck-dummy","storage_bucket":"ck-dummy.appspot.com"},
+           "client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0123456789abcdef","android_client_info":{"package_name":"com.uprising.cometkeeper"}},
+           "oauth_client":[],"api_key":[{"current_key":"AIzaSyDUMMYDUMMYDUMMYDUMMYDUMMYDUMMYDU"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],
+           "configuration_version":"1"}
+          JSON
+            echo "FIREBASE=dummy"
+          elif [ -n "$GSJ" ]; then
+            printf '%s' "$GSJ" > android/app/google-services.json
+            echo "FIREBASE=real"
+          else
+            echo "FIREBASE=off (no CK_GOOGLE_SERVICES_JSON secret)"
+            exit 0
+          fi
+          npm install --no-save @capacitor-firebase/analytics@^6.3.1
+          grep -o '"package_name":"[^"]*"' android/app/google-services.json
+
       - name: Sync Capacitor Android project
         run: npx cap sync android
+
+      - name: Check AdMob app ID in the manifest
+        run: |
+          grep -o 'ca-app-pub-[0-9]*~[0-9]*' android/app/src/main/AndroidManifest.xml
+          grep -q 'ca-app-pub-3371973556973091~8258297680' android/app/src/main/AndroidManifest.xml || (echo "AdMob app ID is not the real one" && exit 1)
 
       - name: Decode release keystore
         run: |
@@ -67,6 +102,7 @@ jobs:
           retention-days: 30
 
       - name: Commit built AAB back to repo
+        if: ${{ inputs.fb_dummy != true }}
         run: |
           mkdir -p ../releases
           cp android/app/build/outputs/bundle/release/app-release.aab ../releases/comet-keeper-latest.aab
