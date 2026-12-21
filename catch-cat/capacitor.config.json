@@ -1,0 +1,8 @@
+{
+  "appId": "com.uprising.catchcat",
+  "appName": "Catch Cat!",
+  "webDir": "www",
+  "backgroundColor": "#2f8fd0",
+  "android": { "backgroundColor": "#2f8fd0" },
+  "plugins": { "App": { "disableBackButtonHandler": true } }
+}
