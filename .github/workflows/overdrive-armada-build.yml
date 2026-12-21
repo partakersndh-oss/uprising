@@ -1,0 +1,151 @@
+# 오버드라이브 아마다 (Overdrive Armada) — 서명된 AAB 빌드
+# overdrive-armada/ 폴더를 바꿔 main에 올리면 자동으로 빌드 → releases/overdrive-armada-latest.aab 로 저장소에 다시 올림
+# 수동 실행: Actions → "Overdrive Armada - Build Signed AAB" → Run workflow
+#   release 켜기 = 출시 빌드(실제 광고·실제 결제·Firebase가 하나라도 준비 안 되면 멈춤). 비공개 테스트는 끈 채로.
+# 서명 키: 코멧 키퍼와 같은 업로드 키(Secrets CK_KEYSTORE_BASE64 / CK_KEYSTORE_PASSWORD, 별칭 comet-keeper)
+# Firebase(선택): Secret OA_GOOGLE_SERVICES_JSON 이 있을 때만 분석 플러그인을 넣음(없으면 빼고 빌드 — 설정 파일 없이 넣으면 앱이 꺼질 수 있음)
+# AdMob(선택): Variables OA_ADMOB_APP_ID · OA_AD_INTER · OA_AD_REWARD — 셋 다 비면 구글 테스트 광고(출시 빌드는 멈춤), 일부만 있으면 멈춤
+name: Overdrive Armada - Build Signed AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: '출시 빌드 (실제 광고·실제 결제 — 검사에서 하나라도 틀리면 멈춤). 비공개 테스트는 끄기'
+        type: boolean
+        default: false
+  push:
+    branches: [ main ]
+    paths:
+      - 'overdrive-armada/**'
+      - '.github/workflows/overdrive-armada-build.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: overdrive-armada-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: overdrive-armada
+    env:
+      RELEASE: ${{ inputs.release == true }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Firebase 설정 파일 (선택)
+        env:
+          GSJ: ${{ secrets.OA_GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GSJ" ]; then printf '%s' "$GSJ" > android-config/google-services.json; echo "FIREBASE=real"; else echo "FIREBASE=off (OA_GOOGLE_SERVICES_JSON 없음)"; fi
+
+      - name: 출시 전 자동 검사 (광고 앱 ID · 광고 단위 · 분석 · 결제 테스트 모드)
+        env:
+          ADMOB_APP_ID: ${{ vars.OA_ADMOB_APP_ID }}
+          OA_AD_INTER: ${{ vars.OA_AD_INTER }}
+          OA_AD_REWARD: ${{ vars.OA_AD_REWARD }}
+        run: node scripts/check-release.mjs
+
+      - name: 게임에 광고 설정 넣기 (변수가 비면 테스트 광고)
+        env:
+          ADMOB_APP_ID: ${{ vars.OA_ADMOB_APP_ID }}
+          OA_AD_INTER: ${{ vars.OA_AD_INTER }}
+          OA_AD_REWARD: ${{ vars.OA_AD_REWARD }}
+        run: node scripts/patch-web.mjs
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: overdrive-armada/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: 안드로이드 SDK 준비
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36" "platform-tools" > /dev/null || true
+
+      - name: 패키지 설치
+        run: |
+          npm ci
+          if [ ! -f android-config/google-services.json ]; then
+            npm uninstall @capacitor-firebase/analytics   # CI 작업 공간의 package.json에서만 빠짐(cap sync가 package.json으로 플러그인을 찾음)
+            echo "Firebase 분석 플러그인 뺌(설정 파일 없음)"
+          fi
+
+      - name: 안드로이드 프로젝트 만들기 + 아이콘·시작 화면
+        run: |
+          rm -rf android
+          npx cap add android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#020108' --iconBackgroundColorDark '#020108' --splashBackgroundColor '#020108' --splashBackgroundColorDark '#020108'
+
+      - name: 서명 키 풀기
+        run: |
+          echo "${{ secrets.CK_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          test -s "$RUNNER_TEMP/upload.keystore" || { echo "::error::CK_KEYSTORE_BASE64 가 비어 있어요"; exit 1; }
+
+      - name: 버전 정하기 (versionCode = 실행번호×10+시도 + 1000, versionName = 게임 버전)
+        run: |
+          echo "VERSION_CODE=$(( 1000 + GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT ))" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$(node -e "const h=require('fs').readFileSync('www/js/version.js','utf8');console.log(/v:'v([0-9.]+)'/.exec(h)[1])")" >> "$GITHUB_ENV"
+
+      - name: 광고 ID · 권한 · 버전 · 서명 설정
+        env:
+          ADMOB_APP_ID: ${{ vars.OA_ADMOB_APP_ID }}
+          KEYSTORE_FILE: ${{ runner.temp }}/upload.keystore
+        run: node scripts/patch-android.mjs
+
+      - name: 웹 파일 복사
+        run: npx cap sync android
+
+      - name: 빌드 (.aab + .apk)
+        working-directory: overdrive-armada/android
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/upload.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.CK_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: comet-keeper
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+
+      - name: 결과 확인
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          ls -la $AAB android/app/build/outputs/apk/release/
+          jarsigner -verify $AAB | tail -1
+          unzip -p $AAB base/manifest/AndroidManifest.xml > /dev/null && echo "manifest ok"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: overdrive-armada-${{ env.VERSION_NAME }}-vc${{ env.VERSION_CODE }}
+          path: |
+            overdrive-armada/android/app/build/outputs/bundle/release/app-release.aab
+            overdrive-armada/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+
+      - name: 저장소에 AAB 올리기
+        run: |
+          mkdir -p ../releases
+          cp android/app/build/outputs/bundle/release/app-release.aab ../releases/overdrive-armada-latest.aab
+          printf 'versionName %s\nversionCode %s\nrelease %s\ncommit %s\n' "$VERSION_NAME" "$VERSION_CODE" "$RELEASE" "$GITHUB_SHA" > ../releases/overdrive-armada-latest.txt
+          cd ..
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add releases/overdrive-armada-latest.aab releases/overdrive-armada-latest.txt
+          git diff --cached --quiet && echo "No changes" || git commit -m "ci: update built overdrive-armada-latest.aab [skip ci]"
+          # 작업 공간의 package.json은 Firebase 플러그인을 뺄 때 바뀌므로 --autostash. 세 번 모두 실패하면 이 단계를 실패로
+          ok=0; for i in 1 2 3; do if git push || { git pull --rebase --autostash origin main && git push; }; then ok=1; break; fi; sleep 5; done
+          [ "$ok" = 1 ] || { echo "::error::AAB를 저장소에 올리지 못했어요(아티팩트에는 있음)"; exit 1; }

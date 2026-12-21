@@ -1,0 +1,18 @@
+{
+  "appId": "com.uprising.overdrivearmada",
+  "appName": "Overdrive Armada",
+  "webDir": "www",
+  "backgroundColor": "#020108",
+  "android": {
+    "backgroundColor": "#020108"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    },
+    "App": {
+      "disableBackButtonHandler": true
+    }
+  }
+}
