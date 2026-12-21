@@ -31,6 +31,12 @@ if (!m.includes('com.google.android.gms.permission.AD_ID')) {
     '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />');
   must(m.includes('permission.AD_ID'), 'AD_ID 권한 추가 실패');
 }
+// 진동: 웹뷰의 navigator.vibrate는 앱에 VIBRATE 권한이 없으면 아무 일도 하지 않음(오류도 안 남)
+if (!m.includes('android.permission.VIBRATE')) {
+  m = m.replace('<uses-permission android:name="android.permission.INTERNET" />',
+    '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.VIBRATE" />');
+  must(m.includes('permission.VIBRATE'), 'VIBRATE 권한 추가 실패');
+}
 if (!m.includes('android:screenOrientation')) {
   m = m.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="portrait"');
   must(m.includes('screenOrientation'), '세로 화면 설정 실패');
