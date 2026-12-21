@@ -137,4 +137,6 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add releases/catch-cat-latest.aab releases/catch-cat-latest.txt
           git diff --cached --quiet && echo "No changes" || git commit -m "ci: update built catch-cat-latest.aab [skip ci]"
-          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
+          # 작업 공간의 package.json은 Firebase 플러그인을 뺄 때 바뀌므로 --autostash. 세 번 모두 실패하면 이 단계를 실패로
+          ok=0; for i in 1 2 3; do if git push || { git pull --rebase --autostash origin main && git push; }; then ok=1; break; fi; sleep 5; done
+          [ "$ok" = 1 ] || { echo "::error::AAB를 저장소에 올리지 못했어요(아티팩트에는 있음)"; exit 1; }
