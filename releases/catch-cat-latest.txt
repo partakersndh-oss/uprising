@@ -1,4 +1,4 @@
-versionName 10.94
-versionCode 31
+versionName 10.95
+versionCode 41
 release false
-commit c0073b0d85bdeb0cc34374035e87526df2be896e
+commit 2334ec6311911268daf5d35e07d2a0653d921014
