@@ -1,0 +1,4 @@
+versionName 10.94
+versionCode 21
+release false
+commit 90a4b5c39ece075ffde319a8e728bb548e577ae6
