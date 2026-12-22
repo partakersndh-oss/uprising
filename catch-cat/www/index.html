@@ -1724,7 +1724,7 @@ const langOf = nav => { const n = String(nav || 'en').toLowerCase(); if (n.start
 const langApply = () => { try { document.documentElement.lang = S.set.lang; } catch (e) { } };
 
 /* ============ v3: 새 낚시터 2곳 · 날씨 · 이벤트 · 냥이 캐릭터 · 새 강화 ============ */
-CFG.ver = '10.96'; CFG.coinK = 1 / 3;   /* v9.3: 골드 획득량 배율(모든 골드 수입에 적용) */
+CFG.ver = '10.97'; CFG.coinK = 1 / 3;   /* v9.3: 골드 획득량 배율(모든 골드 수입에 적용) */
 const coinK = v => Math.max(1, Math.round(v * CFG.coinK));
 CFG.idle = { delay: 0.9, ramp: 1.4, base: 0.4, hp: 0.036, back: 0.03, esc: 0.02, escMax: 0.2, grow: 2 };   /* v10.4: 쉬는 동안 물고기 회복·후퇴·도망 기준 */ CFG.upSteep = 3;   /* v9.3: 업그레이드 비용 — 단계가 오를수록 벌어져 마지막 단계에서 예전의 이 배수 */ CFG.tap = { short: 0.25, gap: 0.5, k: 0.5, jerk: 0.03, regen: 0.018 };   /* 톡톡 치기: 짧은 누름 기준(초), 연타로 보는 간격(초), 감기는 양 배율, 다시 누를 때 줄 긴장 */
 CFG.bossRunT = 0.14;   // 주인이 도망칠 때 줄 긴장 상승 +14%(낚시터 0번은 0%, 4번부터 전부 적용)
@@ -3216,6 +3216,7 @@ function frSil(S) {
   if (S.sil) return S.sil; const mk = (col, a, soft) => { const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H; const c = cv.getContext('2d'); if (soft) { c.globalAlpha = 0.3; c.drawImage(S.cv, -S.W * 0.03, -S.H * 0.03, S.W * 1.06, S.H * 1.06); c.globalAlpha = 1; } c.drawImage(S.cv, 0, 0); c.globalCompositeOperation = 'source-atop'; const g = c.createLinearGradient(0, S.H * 0.25, 0, S.H * 0.75); g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, 0, S.W, S.H); return cv; };
   S.sil = { cv: mk(['#0a1c34', '#16345a'], 0.9, 1), lite: mk(['#9fd8ff', '#5aa0d8'], 0.82, 0), W: S.W, H: S.H, L: S.L }; return S.sil;
 }
+const SHC = { map: new Map(), max: 160 };   // 그림자 물고기 그림 보관(오래 안 쓴 것부터 캔버스를 다시 씀)
 function drawShadowFish(c, f, L, t, o) {
   o = o || {}; const M = frMorph(f); if (!M) return drawShadowFishOld(c, f, L, t, o);
   const a = o.alpha === undefined ? 0.5 : o.alpha, hid = f.fl.includes('hidden'), wav = (o.wav === undefined ? 1 : o.wav) * 1.15;
@@ -3223,9 +3224,17 @@ function drawShadowFish(c, f, L, t, o) {
   if (hid) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(0, 0, 2, 0, 0, L * 0.8); g.addColorStop(0, 'rgba(255,140,220,' + (0.22 + 0.1 * Math.sin(t * 3)) + ')'); g.addColorStop(1, 'rgba(255,140,220,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, L * 0.8, 0, TAU); c.fill(); c.restore(); }
   c.globalAlpha *= Math.min(1, a * 1.25); c.translate(0, Math.sin(t * 1.7) * L * 0.012); const br = 1 + Math.sin(t * 2.6) * 0.02; c.scale(br, 1 / br);   // 숨 쉬듯 살짝 부풀었다 줄어듦
   /* 조각을 겹쳐 붙이므로 반투명으로 바로 그리면 이음매가 줄무늬로 보임 → 따로 불투명하게 그린 뒤 한 번에 반투명으로 붙임 */
-  { const m = c.getTransform(), sc = Math.max(0.2, Math.min(4, Math.hypot(m.a, m.b))), side = Math.ceil(L * sc * 1.5) + 6; if (!FR.tmp) FR.tmp = document.createElement('canvas'); const tv = FR.tmp; if (tv.width < side || tv.height < side) { tv.width = Math.max(tv.width, side); tv.height = Math.max(tv.height, side); }
-    const tc = tv.getContext('2d'); tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalAlpha = 1; tc.clearRect(0, 0, side, side); tc.setTransform(sc, 0, 0, sc, side / 2, side / 2); const ft = typeof FISH_TURN !== 'undefined' ? FISH_TURN : 0; drawFishR(tc, f, L, t, { wav, sil: 1 }, M); void ft;
-    c.drawImage(tv, 0, 0, side, side, -side / 2 / sc, -side / 2 / sc, side / sc, side / sc); }
+  /* v10.97: 그림자 물고기를 매 프레임 새로 그리던 것(한 마리 4ms, 폰에서는 그 몇 배)을 꼬리 동작 8장을 한 번 그려 두고 계속 다시 씀(해상도 1.5배까지) — 물속 버벅임의 가장 큰 원인 */
+  { const m = c.getTransform(), want = L * Math.max(0.2, Math.min(1.5, Math.hypot(m.a, m.b))), px = Math.min(280, Math.max(24, Math.pow(1.4, Math.ceil(Math.log(want) / Math.log(1.4))))), sc = px / L, wq = Math.max(0.5, Math.round(wav)), side = Math.ceil(px * 1.5) + 6, ft0 = typeof FISH_TURN !== 'undefined' ? FISH_TURN : 0, ft = Math.round(ft0 * 2) / 2;   // 크기는 1.4배 간격, 몸 돌림은 5단계로 묶어 확대·축소 중에도 다시 씀
+    const PER = TAU / 7, fr = Math.floor(((t % PER) + PER) % PER / PER * 8) % 8, tk = (fr + 0.5) / 8 * PER;   // 꼬리 한 번 흔드는 주기를 8장으로 — 시간이 아니라 동작 단계로 보관해 계속 다시 씀
+    const key = f.id + '|' + Math.round(px) + '|' + wq + '|' + ft + '|' + fr;   // 아주 큰 그림자(걸린 물고기)는 280px까지만 그려 늘려 붙임, 흔들기 세기는 1 단위
+    let e = SHC.map.get(key);
+    if (!e) { e = SHC.map.size >= SHC.max ? SHC.map.get(SHC.map.keys().next().value) : null; if (e) SHC.map.delete(e.key); else e = { cv: document.createElement('canvas') };
+      const tv = e.cv; if (tv.width < side || tv.height < side) { tv.width = Math.max(tv.width, side); tv.height = Math.max(tv.height, side); }
+      const tc = tv.getContext('2d'); tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalAlpha = 1; tc.clearRect(0, 0, tv.width, tv.height); tc.setTransform(sc, 0, 0, sc, side / 2, side / 2); if (typeof FISH_TURN !== 'undefined') FISH_TURN = ft; try { drawFishR(tc, f, L, tk, { wav: wq, sil: 1 }, M); } finally { if (typeof FISH_TURN !== 'undefined') FISH_TURN = ft0; }
+      e.key = key; e.side = side; e.sc = sc; }
+    else SHC.map.delete(key);
+    SHC.map.set(key, e); c.drawImage(e.cv, 0, 0, e.side, e.side, -e.side / 2 / e.sc, -e.side / 2 / e.sc, e.side / e.sc, e.side / e.sc); }
   if (hid) { c.globalAlpha = 1; c.fillStyle = 'rgba(255,220,250,.9)'; for (let i = 0; i < 3; i++) { const k = (t * 0.7 + i / 3) % 1, s = 2.6 * Math.sin(k * Math.PI), x = Math.cos(i * 2.2 + t) * L * 0.4, y = Math.sin(i * 2.2 + t) * L * 0.2 - k * 6; c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s * 0.3, y - s * 0.3); c.lineTo(x + s, y); c.lineTo(x + s * 0.3, y + s * 0.3); c.lineTo(x, y + s); c.lineTo(x - s * 0.3, y + s * 0.3); c.lineTo(x - s, y); c.lineTo(x - s * 0.3, y - s * 0.3); c.closePath(); c.fill(); } }
   c.restore();
 }
@@ -5175,7 +5184,7 @@ function drawInset(pose) {
   const R = G.cast.reel;
   if (R) { const w = r * 1.7, bx2 = x0 - w / 2, by2 = y0 + r + 8; cx.fillStyle = 'rgba(10,30,50,.65)'; rrect(bx2 - 2, by2 - 2, w + 4, 12, 6); cx.fill(); cx.fillStyle = R.exh > 0 ? '#ff8a8a' : R.C < 0.3 ? '#ffb02e' : '#7be07b'; rrect(bx2, by2, w * R.C, 8, 4); cx.fill(); cx.font = "11px 'Jua',sans-serif"; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.strokeStyle = INK; cx.lineWidth = 3; cx.strokeText(t('catHP'), x0, by2 + 22); cx.fillText(t('catHP'), x0, by2 + 22); }
 }
-function line(x1, y1, x2, y2, sag, tense) { cx.strokeStyle = lineCol(); if (GEAR.line >= 4) { cx.shadowColor = lineCol(); cx.shadowBlur = 5; } cx.globalAlpha = tense ? 1 : 0.85; cx.lineWidth = tense ? 2 : 1.5; cx.beginPath(); cx.moveTo(x1, y1); cx.quadraticCurveTo((x1 + x2) / 2 + (x2 - x1) * sag, (y1 + y2) / 2, x2, y2); cx.stroke(); cx.globalAlpha = 1; cx.shadowBlur = 0; }
+function line(x1, y1, x2, y2, sag, tense) { cx.strokeStyle = lineCol(); cx.beginPath(); cx.moveTo(x1, y1); cx.quadraticCurveTo((x1 + x2) / 2 + (x2 - x1) * sag, (y1 + y2) / 2, x2, y2); if (GEAR.line >= 4) { cx.globalAlpha = 0.22; cx.lineWidth = tense ? 7 : 6; cx.stroke(); }   /* v10.97: 빛나는 줄을 그림자 흐림(폰에서 무거움) 대신 넓고 옅은 줄 한 번 더로 */ cx.globalAlpha = tense ? 1 : 0.85; cx.lineWidth = tense ? 2 : 1.5; cx.stroke(); cx.globalAlpha = 1; }
 function handHint(x, y) { const k = Math.sin(T * 3); cx.save(); cx.translate(x + k * 50, y); cx.font = '40px Jua,sans-serif'; cx.textAlign = 'center'; cx.fillText('👆', 0, 0); cx.restore(); cx.save(); cx.font = "17px 'Jua',sans-serif"; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.strokeStyle = INK; cx.lineWidth = 5; cx.strokeText(t('steer'), VW / 2, y + 44); cx.fillText(t('steer'), VW / 2, y + 44); cx.restore(); }
 function readyHint(sy) { }
 function depthRuler(c) {
@@ -11560,15 +11569,21 @@ function drawSetPieces(c, W, si, yAtF, depth, t) {
   if (!custom) drawSetPiecesBase(c, W, si, d => isM(d) ? -99999 : yAtF(d), depth, t);   // 나머지 장식은 그대로
   if (!vis) return; if ((typeof QL !== 'undefined' && QL.q <= 0) || !c.getTransform) { main(c); if (id === 'hadal') ventSmoke(c, W * 0.5, yM, t); return; }
   const m = c.getTransform(), cw = c.canvas.width, ch = c.canvas.height; if (!SEAST.cv) SEAST.cv = document.createElement('canvas'); const cv = SEAST.cv; if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  /* v10.97: 구조물 그림(무늬 입히기 + 큰 그림자)을 매 프레임 다시 만들던 것 → 0.15초에 한 번만 만들고, 사이에는 카메라가 움직인 만큼 옮겨 붙임 */
+  const y1 = yM, fant = ['crystal', 'neon', 'clockwork', 'sakura'].includes(id), K = SEAST.k || (SEAST.k = {}), key = si + '|' + depth + '|' + (typeof QL !== 'undefined' ? QL.q : 1) + '|' + cw + 'x' + ch + '|' + [m.a, m.b, m.c, m.d].map(v => v.toFixed(3)).join(',');
+  if (K.key !== key || !K.cv2 || Math.abs(t - K.t) > 0.15 || Math.abs(yM - K.yM) * m.d > ch * 0.03) {   // 많이 움직이면(화면 3%) 바로 다시 만들어 가장자리가 비지 않게
   const oc = cv.getContext('2d'); oc.setTransform(1, 0, 0, 1, 0, 0); oc.globalAlpha = 1; oc.globalCompositeOperation = 'source-over'; oc.clearRect(0, 0, cw, ch); oc.setTransform(m); main(oc);
-  const y1 = yM, top = y1 - 460, bot = y1 + 200, T = seaTiles(), hab = seaHab(si), fant = ['crystal', 'neon', 'clockwork', 'sakura'].includes(id);
+  const top = y1 - 460, bot = y1 + 200, T = seaTiles(), hab = seaHab(si);
   oc.globalCompositeOperation = 'source-atop'; oc.save(); oc.translate(0, y1);
   oc.fillStyle = oc.createPattern(T.grain, 'repeat'); oc.globalAlpha = fant ? 0.5 : 0.9; oc.fillRect(-20, top - y1, W + 40, bot - top);
   if (!fant) { oc.fillStyle = oc.createPattern(T[hab] || T.sea, 'repeat'); oc.globalAlpha = 0.75; oc.fillRect(-20, top - y1, W + 40, bot - top); if (hab === 'sea' || hab === 'deep') { oc.save(); oc.translate(53, 31); oc.fillStyle = oc.createPattern(T.rust, 'repeat'); oc.globalAlpha = 0.4; oc.fillRect(-80, top - y1 - 40, W + 120, bot - top + 80); oc.restore(); } }
   oc.restore(); oc.globalAlpha = 1; const lg2 = oc.createLinearGradient(0, y1 - 200, 0, y1 + 20); lg2.addColorStop(0, 'rgba(255,255,255,.16)'); lg2.addColorStop(0.35, 'rgba(255,255,255,0)'); lg2.addColorStop(0.7, 'rgba(0,10,24,.1)'); lg2.addColorStop(1, 'rgba(0,10,24,.45)'); oc.fillStyle = lg2; oc.fillRect(-20, top, W + 40, bot - top);
   const wc = (SPOTS[si].w && (SPOTS[si].w[2] || SPOTS[si].w[1])) || '#0a2848'; oc.globalAlpha = 0.16; oc.fillStyle = wc; oc.fillRect(-20, top, W + 40, bot - top); oc.globalAlpha = 1;
   if (depth <= 150) { oc.strokeStyle = 'rgba(255,255,230,.13)'; oc.lineWidth = 2; for (let r = 0; r < 7; r++) { oc.beginPath(); for (let x = -10; x <= W + 10; x += 14) oc.lineTo(x, y1 - 170 + r * 28 + Math.sin(x * 0.045 + t * 1.2 + r * 1.9) * 7 + Math.sin(x * 0.1 - t * 0.8 + r) * 4); oc.stroke(); } }
-  const sc = Math.hypot(m.a, m.b); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.shadowColor = 'rgba(0,10,24,.55)'; c.shadowBlur = 14 * sc; c.shadowOffsetY = 4 * sc; c.drawImage(cv, 0, 0); c.restore(); if (id === 'hadal') ventSmoke(c, W * 0.5, yM, t);
+  if (!K.cv2) K.cv2 = document.createElement('canvas'); const k2 = K.cv2; if (k2.width !== cw || k2.height !== ch) { k2.width = cw; k2.height = ch; } const kc = k2.getContext('2d'), sc = Math.hypot(m.a, m.b);
+  kc.setTransform(1, 0, 0, 1, 0, 0); kc.clearRect(0, 0, cw, ch); kc.save(); kc.shadowColor = 'rgba(0,10,24,.55)'; kc.shadowBlur = 14 * sc; kc.shadowOffsetY = 4 * sc; kc.drawImage(cv, 0, 0); kc.restore();
+  K.key = key; K.t = t; K.yM = yM; K.e = m.e; K.f = m.f; }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(K.cv2, m.e - K.e, m.f - K.f + (yM - K.yM) * m.d); c.restore(); if (id === 'hadal') ventSmoke(c, W * 0.5, yM, t);
   /* 위에서 비껴 드는 빛줄기(얕은 곳)와 틈에서 새어 나오는 공기 방울 */
   if (depth <= 700 && !fant) { c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const lx = bb.x0 + (bb.x1 - bb.x0) * (0.2 + i * 0.3) + Math.sin(t * 0.3 + i * 2) * 14, a = (0.05 + 0.03 * Math.sin(t * 0.7 + i * 1.7)) * (depth <= 150 ? 1.6 : 1), g = c.createLinearGradient(0, y1 - 330, 0, y1); g.addColorStop(0, 'rgba(200,235,255,0)'); g.addColorStop(0.5, 'rgba(200,235,255,' + a + ')'); g.addColorStop(1, 'rgba(200,235,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(lx - 50, y1 - 330); c.lineTo(lx - 22, y1 - 330); c.lineTo(lx + 30, y1); c.lineTo(lx - 22, y1); c.closePath(); c.fill(); } c.restore(); }
   for (let j = 0; j < 5; j++) { const p = (t * 0.33 + j * 0.2) % 1, bx = bb.x0 + (bb.x1 - bb.x0) * (0.25 + ((si * 7 + j * 3) % 5) * 0.12) + Math.sin(p * 10 + j) * 6 + seaSurge(t) * 8 * p, by = y1 - 30 - p * 200; c.globalAlpha = Math.min(1, (1 - p) * 1.5) * 0.9; seaBubble(c, bx, by, 1.4 + (j % 3) + p * 1.6, t * 7 + j); } c.globalAlpha = 1;
@@ -12105,10 +12120,10 @@ function rodAura(c, x, y, t) {
 const GFXG = { s: null, p: null, n: 0 };
 function gfxReset() {
   GFXG.n++; GFXG.s = null;
-  try { FR.cache.clear(); FR.tmp = null; } catch (e) { }
+  try { FR.cache.clear(); SHC.map.clear(); } catch (e) { }
   try { for (const k in FSPR) delete FSPR[k]; } catch (e) { }
   try { SKY.cc.clear(); } catch (e) { }
-  try { SEAST.tile = null; SEAST.cv = null; } catch (e) { }
+  try { SEAST.tile = null; SEAST.cv = null; SEAST.k = null; } catch (e) { }
   try { BOFF.cv = null; BOFF.tv = null; } catch (e) { }
   try { CAUS = null; CLC = null; FXC = null; BAC = null; BAC2 = null; } catch (e) { }
 }
