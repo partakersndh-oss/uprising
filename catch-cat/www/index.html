@@ -1514,11 +1514,12 @@ html:lang(vi) body,html:lang(vi) button,html:lang(vi) .num{font-family:system-ui
 .atResIc{display:block;width:84px;height:84px;margin:0 auto 2px;animation:atWob 1.8s ease-in-out infinite}.atResIc svg{width:100%;height:100%}
 .atRes h3{font-size:26px;margin:0 0 6px}.atChips.c{justify-content:center}
 /* v11.0 낚시왕 멤버십 */
-.mbB{position:absolute;left:12px;top:164px;width:54px;height:58px;padding:0;border:2.5px solid #1d2b3a;border-radius:14px;background:linear-gradient(160deg,#5b3cc4,#2d1f6e 70%);box-shadow:0 3px 0 #1d2b3a,0 6px 14px rgba(40,20,110,.35);z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font:inherit;cursor:pointer}
-.mbB .mbBS{position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,230,140,.55) 50%,transparent 65%);background-size:250% 100%;animation:mbSh 3.2s ease-in-out infinite}
+.mbB{position:absolute;left:12px;top:164px;width:54px;height:58px;padding:0;border:2.5px solid #1d2b3a;border-radius:14px;background:linear-gradient(160deg,#5b3cc4,#2d1f6e 70%);box-shadow:0 3px 0 #1d2b3a,0 6px 14px rgba(40,20,110,.35);z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:visible;font:inherit;cursor:pointer}
+.mbB .mbBS{position:absolute;inset:0;border-radius:11px;background:linear-gradient(100deg,transparent 35%,rgba(255,230,140,.55) 50%,transparent 65%);background-size:250% 100%;animation:mbSh 3.2s ease-in-out infinite}
 .mbB .mbBc{width:30px;height:30px;margin-top:-2px;filter:drop-shadow(0 0 5px rgba(255,210,63,.75));animation:mbCrB 2.6s ease-in-out infinite;position:relative}
 .mbB .mbBl{font-size:10.5px;line-height:13px;color:#ffe27a;white-space:nowrap;max-width:50px;overflow:hidden;position:relative;-webkit-text-stroke:2px #1d1150;paint-order:stroke}
-.mbB .mbBo{position:absolute;right:-1px;top:-1px;font-style:normal;font-size:9.5px;line-height:13px;color:#1d2b3a;background:#ffd23f;border:1.5px solid #1d2b3a;border-radius:0 11px 0 8px;padding:0 4px}
+.mbB .mbBo{position:absolute;right:-13px;top:-9px;font-style:normal;font-size:12px;line-height:17px;color:#fff;background:linear-gradient(180deg,#ff6a8e,#e0325a);border:2px solid #1d2b3a;border-radius:999px;padding:0 6px;box-shadow:0 2px 0 #1d2b3a;-webkit-text-stroke:2.5px #7a0f2c;paint-order:stroke;transform:rotate(8deg);animation:mbTag 2.4s ease-in-out infinite;white-space:nowrap}
+@keyframes mbTag{0%,100%{transform:rotate(8deg) scale(1)}50%{transform:rotate(8deg) scale(1.1)}}
 .mbB.on{background:linear-gradient(160deg,#ffe58a,#f5b21e 70%);box-shadow:0 3px 0 #1d2b3a,0 0 14px rgba(255,200,60,.55)}.mbB.on .mbBl{color:#fff;-webkit-text-stroke:2px #8a4a00}
 .mbB.can::after{content:'';position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#ff3b52;border:1.5px solid #fff;animation:atPop 1.2s ease-in-out infinite}
 .mbB.can{animation:atBob 2.4s ease-in-out infinite}
@@ -1827,7 +1828,7 @@ const langOf = nav => { const n = String(nav || 'en').toLowerCase(); if (n.start
 const langApply = () => { try { document.documentElement.lang = S.set.lang; } catch (e) { } };
 
 /* ============ v3: 새 낚시터 2곳 · 날씨 · 이벤트 · 냥이 캐릭터 · 새 강화 ============ */
-CFG.ver = '11.00'; CFG.coinK = 1 / 3;   /* v9.3: 골드 획득량 배율(모든 골드 수입에 적용) */
+CFG.ver = '11.01'; CFG.coinK = 1 / 3;   /* v9.3: 골드 획득량 배율(모든 골드 수입에 적용) */
 const coinK = v => Math.max(1, Math.round(v * CFG.coinK));
 CFG.idle = { delay: 0.9, ramp: 1.4, base: 0.4, hp: 0.036, back: 0.03, esc: 0.02, escMax: 0.2, grow: 2 };   /* v10.4: 쉬는 동안 물고기 회복·후퇴·도망 기준 */ CFG.upSteep = 3;   /* v9.3: 업그레이드 비용 — 단계가 오를수록 벌어져 마지막 단계에서 예전의 이 배수 */ CFG.tap = { short: 0.25, gap: 0.5, k: 0.5, jerk: 0.03, regen: 0.018 };   /* 톡톡 치기: 짧은 누름 기준(초), 연타로 보는 간격(초), 감기는 양 배율, 다시 누를 때 줄 긴장 */
 CFG.bossRunT = 0.14;   // 주인이 도망칠 때 줄 긴장 상승 +14%(낚시터 0번은 0%, 4번부터 전부 적용)
@@ -10561,7 +10562,10 @@ function openRivals() { const R = rvS(), seen = { k: R.ch >= 1, e: R.ch >= 2, m:
 try { setInterval(rvTick, 200); } catch (e) { }
 function showCatch() { showCatchV104(); try { const c = G && G.cast; if (c && c.reel && !c.rvC && POP.lastElementChild) { c.rvC = 1; rvOnCatch(c.reel.f, c.reel.sz.cm); if (c.reel.f.fl.includes('boss')) rvSideAfter({ kind: 'boss', si: c.reel.f.spot }); } } catch (e) { } }
 function rvSideAfter(ctx) { let n = 0; const iv = setInterval(() => { try { if (++n > 240) { clearInterval(iv); return; } if (modalOpen > 0 || document.querySelector('.rvCut,.cupPod')) return; clearInterval(iv); rvStoryCheck(ctx); } catch (e) { clearInterval(iv); } }, 250); }
-function renderHome() { renderHomeV104(); try { if (!CFG.rival.on || document.getElementById('rvHome')) return; const R = rvS(); if (!R.ch) return; const b = document.createElement('button'); b.id = 'rvHome'; b.innerHTML = '<canvas width="88" height="88"></canvas><span>' + R.w + ':' + R.l + '</span>'; UI.appendChild(b); rvFace(b.querySelector('canvas').getContext('2d'), 88, 88, 'k', 'happy', 1, { s: 1.5, head: 1 }); b.onclick = () => { try { SFX.click(); } catch (e) { } openRivals(); }; } catch (e) { } }
+/* v11.01: 홈 라이벌 동그라미 — 그림 냥이를 다 불러온 뒤에 얼굴을 크게 그림(전에는 덜 불러온 채 그려서 스카프만 보였음) */
+function rvHomeFace(cv, n) { if (!cv.isConnected) return; const id = RIV.k.cat.id; if (!csprReady(id) && n < 40) { if (typeof csprLoad === 'function' && !n) csprLoad([id]); setTimeout(() => rvHomeFace(cv, n + 1), 250); return; }
+  const c = cv.getContext('2d'); c.clearRect(0, 0, 88, 88); c.save(); c.translate(0, 88 * 0.5); rvFace(c, 88, 88, 'k', 'happy', 1, { s: 2.2, head: 1 }); c.restore(); }
+function renderHome() { renderHomeV104(); try { if (!CFG.rival.on || document.getElementById('rvHome')) return; const R = rvS(); if (!R.ch) return; const b = document.createElement('button'); b.id = 'rvHome'; b.innerHTML = '<canvas width="88" height="88"></canvas><span>' + R.w + ':' + R.l + '</span>'; UI.appendChild(b); rvHomeFace(b.querySelector('canvas'), 0); b.onclick = () => { try { SFX.click(); } catch (e) { } openRivals(); }; } catch (e) { } }
 function rvGear(c, W, H, who, tt, o) { if (csprReady('rv_' + who)) return;   // v10.69: 그림 라이벌은 스카프·안경·가면이 그림에 있고 낚싯대를 쥠(달그림자 삿갓·중계 냥 마이크는 안 그림)
   if (who === 'a') { rvGearA(c, W, H, o); return; } const g = (o.s || 1) * W / 360, X = gx => W * 0.4 + (gx * 36 - 144) * g, Y = gy => H * 0.97 + (gy * 36 - 349) * g, lw = Math.max(1.5, 5 * g); c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = lw;
   if (who === 'k') { const w = Math.sin(tt * 5) * 0.12;   /* 붉은 스카프: 목에 두르고 끝자락이 뒤로 휘날림 */
