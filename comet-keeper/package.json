@@ -12,7 +12,8 @@
     "@capacitor/android": "^6.1.2",
     "@capacitor/app": "^6.0.1",
     "@capacitor/core": "^6.1.2",
-    "@capawesome/capacitor-app-update": "^6.1.0"
+    "@capawesome/capacitor-app-update": "^6.1.0",
+    "cordova-plugin-purchase": "^13.20.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2"
