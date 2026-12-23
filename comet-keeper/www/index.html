@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <script>/* v1.9.1 HTML 맨 앞: 시작 시각 + 첫 실행 신호(앱에서만, Firebase 플러그인이 있을 때만 전송) */
-window.__ck_t0=Date.now();try{if(!localStorage.getItem('ck_fpb')){localStorage.setItem('ck_fpb','1');var C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.FirebaseAnalytics;if(P)Promise.resolve(P.logEvent({name:'fp_boot_first',params:{}})).catch(function(){});}}catch(e){}</script>
+window.__ck_t0=Date.now();try{if(!localStorage.getItem('ck_fpb')){localStorage.setItem('ck_fpb','1');var C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.FirebaseAnalytics;var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}if(P&&z&&!/^(Europe|Atlantic|Arctic|Etc)\/|^(UTC|GMT)|^Asia\/(Nicosia|Famagusta)/.test(z))Promise.resolve(P.setEnabled({enabled:true})).then(function(){return P.logEvent({name:'fp_boot_first',params:{}});}).catch(function(){});}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#070B1A">
@@ -2123,7 +2123,9 @@ const An={
  log:[],
  ev(name,p){try{const params={};for(const k in(p||{})){const v=p[k];if(v==null)continue;params[k]=typeof v==='number'?v:String(v).slice(0,100);}
    this.log.push([name,params]);if(this.log.length>60)this.log.shift(); /* 시험용 기록 */
-   const P=this.plug();if(!P)return;Promise.resolve(P.logEvent({name,params})).catch(()=>{});}catch(e){}},
+   const P=this.plug();if(!P)return;this.start(P).then(ok=>ok?P.logEvent({name,params}):0).catch(()=>{});}catch(e){}},
+ /* v1.9.10: 앱 기본값은 수집 끔(AndroidManifest). 유럽(EEA·영국·스위스)은 계속 끄고, 그 밖의 지역만 켠 뒤 전송 */
+ on:null,start(P){if(!this.on){const ok=!ckEEA();this.on=Promise.resolve(P.setEnabled({enabled:ok})).then(()=>ok).catch(()=>false);}return this.on;},
  /* 기기당 1번(프로필 초기화와 무관하게 localStorage에 기록) */
  once(name,p){try{const k='ck_an_'+name;if(localStorage.getItem(k))return;localStorage.setItem(k,'1');this.ev(name,p);}catch(e){}},
  ms(){return Math.max(0,Date.now()-(window.__ck_t0||Date.now()));}
@@ -2245,7 +2247,7 @@ setInterval(adRetry,60000);try{document.addEventListener('visibilitychange',()=>
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.9.9'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.9.10'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
