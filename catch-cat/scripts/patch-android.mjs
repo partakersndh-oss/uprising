@@ -89,6 +89,11 @@ if (!st.includes('fp_window_bg')) {
   fs.writeFileSync(stylesPath, st);
 }
 
+// 5) v11.13: 게임 화면(웹뷰)이 굳거나 죽어도 앱이 멈춘 채 남지 않게 — 까닭을 적고 화면을 다시 만들어 게임을 다시 불러옴
+const javaPath = path.join(root, 'app/src/main/java/com/uprising/catchcat/MainActivity.java');
+must(fs.existsSync(javaPath), 'MainActivity.java 없음');
+fs.copyFileSync(path.resolve('android-config/MainActivity.java'), javaPath);
+
 // Firebase 분석: 설정 파일을 넣으면 Capacitor 템플릿이 google-services 플러그인을 자동 적용
 const gsSrc = path.resolve('android-config/google-services.json');
 if (fs.existsSync(gsSrc)) { fs.copyFileSync(gsSrc, path.join(root, 'app/google-services.json')); console.log('[patch-android] google-services.json 넣음 (Firebase 분석)'); }
