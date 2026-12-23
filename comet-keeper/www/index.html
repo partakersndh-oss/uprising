@@ -199,8 +199,8 @@ button:active{transform:scale(.97)}
 .chestIc{font-size:64px;text-align:center;line-height:1.1;filter:drop-shadow(0 0 22px rgba(255,201,77,.7));animation:bob 1s infinite}
 @keyframes bob{50%{transform:translateY(-6px)}}
 /* v1.9.8 광고 준비 중 */
-body.adsdown :is(#rsAd,#chAd,#dbl,#dayAd,#slotAd,#cgAd,.buy.adb){opacity:.42;filter:grayscale(.85)}
-body.adsdown :is(#rsAd,#chAd,#dbl,#dayAd,#slotAd,#cgAd,.buy.adb) .tag{background:#3A3F55;color:#B8C0D8}
+body.adsdown :is(#rsAd,#chAd,#dbl,#dayAd,#slotAd,#cgAd,.buy.adb,#chest,#repair,#reroll,#doRevive,#sgBoost,#boost:not(.free)){display:none!important}
+body.adsdown :is(.bgt.lk,.picbtn.lk):has(.tg.ad){display:none!important}
 /* v1.9.6 출석 */
 /* v1.9.7 크리스탈 패스 */
 .passc{position:relative;margin:4px 0 12px;padding:14px 13px 13px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,rgba(255,201,77,.28),transparent 55%),linear-gradient(160deg,#2A1E5C 0%,#171B44 55%,#0E1230 100%);border:1px solid rgba(255,210,120,.55);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 26px rgba(255,190,80,.18),inset 0 1px 0 rgba(255,255,255,.12)}
@@ -2166,7 +2166,8 @@ const Cns={can:null,st:'',err:'',fails:0,busy:null,last:0,applies:false,formN:0,
  async privacy(){const A=AdMobX.plug();if(!A)return;try{await A.resetConsentInfo();}catch(e){}this.can=null;this.last=0;this.formN=0;
   try{AdMobX.loaded=false;}catch(e){}await this.ensure(true);}
 };
-window.__ckAtt={get st(){return attSt;},get can(){return attCan;},get claim(){return attClaim;},get open(){return openDaily;},get menu(){return attMenu;},get rw(){return attRw;},get base(){return attBase;},get goPass(){return goPass;},get premDaily(){return premDaily;}};window.__ckDown={get A(){return AdDown;},get Ads(){return Ads;},get X(){return AdMobX;}};window.__ckAds={Cns,An,get AdMobX(){return AdMobX;},get Rate(){return Rate;},get Ads(){return Ads;}}; /* 시험용 */
+window.__ckAtt={get st(){return attSt;},get can(){return attCan;},get claim(){return attClaim;},get open(){return openDaily;},get menu(){return attMenu;},get rw(){return attRw;},get base(){return attBase;},get goPass(){return goPass;},get premDaily(){return premDaily;}};setInterval(()=>{try{if(save.noAds&&AdDown.on)AdDown.set(false);}catch(e){}},2000);
+window.__ckDown={get paused(){return adPaused();},get A(){return AdDown;},get Ads(){return Ads;},get X(){return AdMobX;}};window.__ckAds={Cns,An,get AdMobX(){return AdMobX;},get Rate(){return Rate;},get Ads(){return Ads;}}; /* 시험용 */
 /* 지난번에 동의 확인이 끝난 기기는 이번 실행에서도 바로 광고 요청(뒤에서 다시 확인) */
 try{if(save.cns&&Cns.okSt(save.cns.st)){Cns.can=true;Cns.st=save.cns.st;Cns.applies=save.cns.st==='OBTAINED';setTimeout(()=>{Cns.last=Date.now();Cns.busy=Cns.run(false).catch(()=>false).then(v=>{Cns.busy=null;return v;});},50);}}catch(e){}
 const AdMobX={init:null,loaded:false,loading:null,code:'',
@@ -2178,12 +2179,12 @@ const AdMobX={init:null,loaded:false,loading:null,code:'',
    .catch(()=>{this.init=null;this.code='init';return false;});
   /* v1.8.3: 느린 모바일망 대비 — 초기화는 끝까지 기다리되, 광고 요청 쪽은 15초까지만 기다림(초기화를 중복 호출하지 않음) */
   return this.ready?Promise.resolve(true):Promise.race([this.init,new Promise(r=>setTimeout(()=>{if(!this.ready)this.code='init-slow';r(false);},15000))]);},
- load(){const A=this.plug();if(!A)return Promise.resolve(false);if(this.loaded)return Promise.resolve(true);if(this.loading)return this.loading;
+ load(){const A=this.plug();if(!A)return Promise.resolve(false);if(adPaused()){this.code='paused';return Promise.resolve(false);}if(this.loaded)return Promise.resolve(true);if(this.loading)return this.loading;
   this.loading=this.start().then(ok=>ok?new Promise(res=>{let fin=false;
    const to=setTimeout(()=>{if(!fin){fin=true;this.code='timeout';res(false);}},20000); /* v1.8.3: 12초 → 20초 */
    Promise.resolve(A.prepareRewardVideoAd(ADS_TEST_MODE?{adId:ADMOB_TEST_REWARDED_ID,isTesting:true}:{adId:ADMOB_REWARDED_ID})).then(()=>{if(fin){this.loaded=true;return;}fin=true;clearTimeout(to);this.loaded=true;this.code='';res(true);})
     .catch(()=>{if(fin)return;fin=true;clearTimeout(to);if(!this.code)this.code='load';res(false);});
-  }):false).then(v=>{this.loading=null;try{if(v)AdDown.ok();}catch(e){}return v;});
+  }):false).then(v=>{this.loading=null;try{if(v)AdDown.ok();else AdDown.miss();}catch(e){}return v;});
   return this.loading;},
  /* → 'reward'(끝까지 봄) | 'closed'(중간에 닫음) | 'fail'(재생 실패) */
  play(){const A=this.plug();this.loaded=false;adHold(true);
@@ -2199,25 +2200,27 @@ const AdMobX={init:null,loaded:false,loading:null,code:'',
 };
 /* v1.9.8 광고 준비 중: 광고를 연속 2번 못 불러오면 그날은 광고 버튼을 흐리게(대체 보상 5곳 제외).
    앱 시작·1분마다 광고를 미리 받아 보고, 한 번이라도 받아지면 바로 원래대로. 날짜가 바뀌면 다시 시도. */
+const AD_PAUSE_END=new Date(2027,0,21); /* v1.9.9: AdMob 계정 정지(2026-12-23부터 29일) — 이 날짜 전에는 광고를 아예 요청하지 않음(테스트 광고 포함) */
+const adPaused=()=>Date.now()<AD_PAUSE_END.getTime();
 const AdDown={on:false,n:0,
- set(v){this.on=!!v;try{document.body.classList.toggle('adsdown',this.on);}catch(e){}},
- init(){const d=today();if(save.adDown===d)this.set(true);},
- miss(){this.n++;if(this.n>=2&&!this.on){save.adDown=today();persist();this.set(true);try{An.ev('ads_down',{err:AdMobX.code||'-',cc:ckCC()||'-'});}catch(e){}}},
- ok(){this.n=0;if(this.on||save.adDown){save.adDown='';persist();this.set(false);}}};
+ set(v){if(save.noAds)v=false;this.on=!!v;try{document.body.classList.toggle('adsdown',this.on);}catch(e){}},
+ init(){const d=today();if(adPaused()||save.adDown===d)this.set(true);},
+ miss(){if(save.noAds)return;this.n++;if(this.n>=2&&!this.on){save.adDown=today();persist();this.set(true);try{An.ev('ads_down',{err:AdMobX.code||'-',cc:ckCC()||'-'});}catch(e){}}},
+ ok(){this.n=0;if(adPaused())return;if(this.on||save.adDown){save.adDown='';persist();this.set(false);}}};
 const Ads={busy:false,
  show(place,onReward,onEnd){
   if(this.busy&&this.bt&&Date.now()-this.bt>40000&&!AD_ON){this.busy=false;dcr('adBusyReset');} /* v1.8.2 */
   if(this.busy){dcr('adBusy:'+place);try{toast(T('mt_ad_fail'));}catch(e){}if(onEnd)try{onEnd(false);}catch(e){}return;}
   try{An.ev('bonus_tap',{place});}catch(e){}
   if(save.noAds){onReward();if(onEnd)onEnd(true);try{An.ev('bonus_get',{place,noads:1});}catch(e){}return;} // T('b2_130') 구매자
-  if(AdMobX.plug()&&AdDown.on){const d=today();if(!save.adFb||save.adFb.d!==d)save.adFb={d,n:0};
+  if((AdMobX.plug()||adPaused())&&AdDown.on){const d=today();if(!save.adFb||save.adFb.d!==d)save.adFb={d,n:0};
    if(AD_FALLBACK[place]&&save.adFb.n<AD_FALLBACK_MAX){save.adFb.n++;persist();toast(T('mt_ad_free'));onReward();if(onEnd)onEnd(true);}
    else{toast(T('ad_wait'));if(onEnd)try{onEnd(false);}catch(e){}}
    try{AdMobX.load();}catch(e){}return;}
   this.busy=true;this.bt=Date.now();dcr('ad:'+place);
   const done=ok=>{this.busy=false;if(window.__cacheRecheck)window.__cacheRecheck();if(ok){try{An.ev('bonus_get',{place});}catch(e){}save.ads++;if(save.ads%5===0){save.coins+=250;setTimeout(()=>toast(T('mt_ad_bonus')),600);}persist();onReward();}if(onEnd)onEnd(ok);};
   if(AdMobX.plug()){
-   const fail=()=>{const d=today();if(!save.adFb||save.adFb.d!==d)save.adFb={d,n:0};AdDown.miss();
+   const fail=()=>{const d=today();if(!save.adFb||save.adFb.d!==d)save.adFb={d,n:0};
     if(AD_FALLBACK[place]&&save.adFb.n<AD_FALLBACK_MAX){save.adFb.n++;this.busy=false;persist();toast(T('mt_ad_free'));onReward();if(onEnd)onEnd(true);}
     else{toast(T('mt_ad_fail')+(AdMobX.code?' <small style="opacity:.55">('+AdMobX.code+')</small>':''));done(false);}
     setTimeout(()=>AdMobX.load(),8000);};
@@ -2232,8 +2235,8 @@ const Ads={busy:false,
   const close=ok=>{if(fin)return;fin=true;clearTimeout(tm);el.classList.remove('on');btn.onclick=skip.onclick=null;done(ok);};
   btn.onclick=()=>close(true);skip.onclick=()=>close(false);tick();
  }};
-setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds&&Cns.can!==true)Cns.ensure(false);}catch(e){}},300);
-setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdDown.init();}catch(e){}},200); /* v1.9.1 동의 확인은 바로 시작 */
+setTimeout(()=>{try{if(!adPaused()&&AdMobX.plug()&&!save.noAds&&Cns.can!==true)Cns.ensure(false);}catch(e){}},300);
+setTimeout(()=>{try{if(!save.noAds&&(adPaused()||AdMobX.plug()))AdDown.init();}catch(e){}},200); /* v1.9.1 동의 확인은 바로 시작 */
 setTimeout(()=>{try{if(AdMobX.plug()&&!save.noAds)AdMobX.load();}catch(e){}},2500); /* 앱 시작 2.5초 뒤 첫 광고를 미리 받아 둠 */
 const adRetry=()=>{try{if(AdMobX.plug()&&!save.noAds&&!AdMobX.loaded&&!AdMobX.loading&&!Ads.busy&&!AD_ON&&!document.hidden)AdMobX.load();}catch(e){}};
 setInterval(adRetry,60000);try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(adRetry,1500);});}catch(e){} /* v1.8.3 */
@@ -2242,7 +2245,7 @@ setInterval(adRetry,60000);try{document.addEventListener('visibilitychange',()=>
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.9.8'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.9.9'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -3344,7 +3347,7 @@ function rollCards(){
  // 칸이 가득 차 조합 재료를 얻을 수 없는 전설 무기 → 재료 모듈을 바로 융합하는 신화 카드 (★10이면 반드시 등장)
  if(G.weapons.length>=G.slots){const cs=G.weapons.filter(w=>{const po=partnerOf(w.id);return !w.myth&&w.g>=LEG&&po&&!has(po.p);});const mx=cs.find(w=>w.g>=MAXG),w=mx||(cs.length&&Math.random()<.3?pick(cs):null);if(w)cardSet[0]={k:'fuse',w,m:partnerOf(w.id).m,p:partnerOf(w.id).p};}
  const up=G.weapons.filter(canUp);
- if(up.length){const gn=Math.random()<GOLD_RARE?3:GOLD_N,room=w=>wStats(w).reduce((a,k)=>a+(5-w.st[k]),0),big=up.filter(w=>room(w)>=gn);cardSet.push({k:'gold',gn,w:pick(big.length?big:up)});}else if(G.weapons.length<G.slots){const gnPool=WEAPONS.filter(w=>!has(w.id)&&w.id!=='wavesat');if(gnPool.length)cardSet.push({k:'goldnew',wd:pick(gnPool)});} // 웨이브 회복 위성은 상점 전용 — 골드 카드 풀에서도 제외
+ if(AdDown.on&&!save.freeGold){}else if(up.length){const gn=Math.random()<GOLD_RARE?3:GOLD_N,room=w=>wStats(w).reduce((a,k)=>a+(5-w.st[k]),0),big=up.filter(w=>room(w)>=gn);cardSet.push({k:'gold',gn,w:pick(big.length?big:up)});}else if(G.weapons.length<G.slots){const gnPool=WEAPONS.filter(w=>!has(w.id)&&w.id!=='wavesat');if(gnPool.length)cardSet.push({k:'goldnew',wd:pick(gnPool)});} // 웨이브 회복 위성은 상점 전용 — 골드 카드 풀에서도 제외
  $('#luSub').innerHTML='<span class="lus"><svg viewBox="0 0 24 24"><path d="M4 20L16 8M14 4l6 6M3 21l3-1-2-2z"/></svg>'+G.weapons.length+'/'+G.slots+'</span><span class="lus m">✦ ★'+LEG+' + ★'+FUSE_SUB+' → '+T('b2_040').replace(/^✦\s*/,'')+'</span>';
  $('#slotAd').classList.toggle('hide',G.slots>=SLOT_MAX);
  const box=$('#cards');box.innerHTML='';box.style.zoom='';requestAnimationFrame(fitLv);
