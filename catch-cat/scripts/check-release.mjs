@@ -6,9 +6,9 @@ const html = fs.readFileSync('www/index.html', 'utf8'), cap = JSON.parse(fs.read
 const TEST_PUB = 'ca-app-pub-3940256099942544', out = [], bad = [];
 const ok = (cond, msg, hard = true) => { out.push((cond ? '  ✔ ' : (hard ? '  ✘ ' : '  ! ')) + msg); if (!cond && hard) bad.push(msg); };
 const pick = re => { const m = re.exec(html); return m ? m[1] : null; };
-const useRelease = pick(/const ADS_CFG = \{\s*useRelease:\s*(true|false)/), relR = pick(/release:\s*\{\s*reward:\s*'([^']*)'/), relI = pick(/release:\s*\{\s*reward:\s*'[^']*',\s*inter:\s*'([^']*)'/);
+const useRelease = pick(/ADS_CFG\s*=\s*\{\s*useRelease:\s*(true|false)/), relR = pick(/release:\s*\{\s*reward:\s*['"]([^'"]*)['"]/), relI = pick(/release:\s*\{\s*reward:\s*['"][^'"]*['"],\s*inter:\s*['"]([^'"]*)['"]/);
 const appId = (env.ADMOB_APP_ID || '').trim(), pub = s => (s || '').split(/[~/]/)[0];
-const iapTest = pick(/CFG\.iapTest = (true|false);/);
+const iapTest = pick(/CFG\.iapTest\s*=\s*(true|false)/);
 let gs = null; try { gs = JSON.parse(fs.readFileSync('android-config/google-services.json', 'utf8')); } catch (e) { }
 const gsPkgs = gs ? (gs.client || []).map(c => c.client_info && c.client_info.android_client_info && c.client_info.android_client_info.package_name) : [];
 console.log('[check-release] 출시 빌드: ' + (RELEASE ? '예' : '아니오(내부 테스트 — 테스트 광고)') + ' · 앱 ID(패키지): ' + cap.appId);

@@ -91,7 +91,8 @@ jobs:
       - name: 버전 정하기 (versionCode = 실행번호×10+시도, versionName = 게임 버전)
         run: |
           echo "VERSION_CODE=$(( GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT ))" >> "$GITHUB_ENV"
-          echo "VERSION_NAME=$(node -e "const h=require('fs').readFileSync('www/index.html','utf8');const m=[...h.matchAll(/CFG\.ver = '([0-9.]+)'/g)];console.log(m[m.length-1][1])")" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$(node -e "const h=require('fs').readFileSync('www/index.html','utf8');const m=[...h.matchAll(/CFG\.ver\s*=\s*[\x27\x22]([0-9.]+)[\x27\x22]/g)];console.log(m[m.length-1][1])")" >> "$GITHUB_ENV"
+          grep -qE "^VERSION_NAME=[0-9]" "$GITHUB_ENV" || { echo "::error::게임 버전(CFG.ver)을 읽지 못했어요"; exit 1; }
 
       - name: 광고 ID · 권한 · 버전 · 서명 설정
         env:
