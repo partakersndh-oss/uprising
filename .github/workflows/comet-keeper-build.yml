@@ -64,7 +64,7 @@ jobs:
             exit 0
           fi
           npm install @capacitor-firebase/analytics@^6.3.1   # saved to package.json in the CI workspace only (cap sync reads plugins from package.json)
-          python3 -c "import json;d=json.load(open('android/app/google-services.json'));n=[c['client_info']['android_client_info']['package_name'] for c in d['client']];print('packages',n);assert 'com.uprising.cometkeeper' in n"
+          python3 -c "import json;p='android/app/google-services.json';d=json.loads(open(p,encoding='utf-8-sig').read().strip());json.dump(d,open(p,'w'));n=[c['client_info']['android_client_info']['package_name'] for c in d['client']];print('packages',n);assert 'com.uprising.cometkeeper' in n"
           # AdMob(gma) and Firebase(measurement) both declare AD_SERVICES_CONFIG -> keep the AdMob one
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">#' $M
