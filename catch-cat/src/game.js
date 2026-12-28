@@ -59,7 +59,7 @@ const langApply = () => {
   } catch (e) {
   }
 };
-CFG.ver = "11.17";
+CFG.ver = "11.18";
 CFG.coinK = 1 / 3;
 const coinK = (v) => Math.max(1, Math.round(v * CFG.coinK));
 CFG.idle = { delay: 0.9, ramp: 1.4, base: 0.4, hp: 0.036, back: 0.03, esc: 0.02, escMax: 0.2, grow: 2 };
@@ -19850,21 +19850,28 @@ setTimeout(() => {
   }
 }, 600);
 let SURF_REF = 0;
+/* v11.18: 하늘·산·날씨는 천천히 움직이므로 한 장으로 보관하고 몇 장면에 한 번만 다시 그림(화질 높음 3 · 보통 4 · 낮음 6) */
+const SKYC = { cv: null, key: "", n: 0 };
 function drawSurface(c, W, wy, sp, si, time, t2) {
-  const idle = typeof G === "undefined" || !G || G.phase === "ready" || G.phase === "home";
+  const idle = !G || G.phase === "ready" || G.phase === "home";
   if (idle || wy > SURF_REF) SURF_REF = wy;
-  if (wy < SURF_REF - 0.5) {
-    const dy = wy - SURF_REF;
-    c.save();
-    c.beginPath();
-    c.rect(0, 0, W, Math.max(0, wy));
-    c.clip();
-    c.translate(0, dy);
-    drawSurfaceFixed(c, W, SURF_REF, sp, si, time, t2);
-    c.restore();
-    return;
+  const h = Math.ceil(SURF_REF) + 18, key = [W, h, SURF_REF, DPR, si, time, WX_SHOW, QL.q].join("|");
+  if (!SKYC.cv) SKYC.cv = document.createElement("canvas");
+  if (SKYC.key !== key || ++SKYC.n >= (QL.q >= 2 ? 3 : QL.q === 1 ? 4 : 6)) {
+    if (SKYC.cv.width !== Math.round(W * DPR) || SKYC.cv.height !== Math.round(h * DPR)) {
+      SKYC.cv.width = Math.round(W * DPR);
+      SKYC.cv.height = Math.round(h * DPR);
+    }
+    SKYC.key = key;
+    SKYC.n = 0;
+    const g = SKYC.cv.getContext("2d");
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    g.globalCompositeOperation = "source-over";
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, W, h);
+    drawSurfaceFixed(g, W, SURF_REF, sp, si, time, t2);
   }
-  drawSurfaceFixed(c, W, wy, sp, si, time, t2);
+  c.drawImage(SKYC.cv, 0, wy - SURF_REF, W, h);
 }
 function drawSurfaceFixed(c, W, wy, sp, si, time, t2) {
   drawSurfaceV10(c, W, wy, sp, si, time, t2);
@@ -28811,6 +28818,8 @@ function rvScene(lines, opt, then) {
   d.className = "rvCut" + (opt.cls ? " " + opt.cls : "");
   d.innerHTML = '<div class="rvBg"></div><div class="rvBar t"></div><div class="rvBar b"></div>' + (opt.stamp ? '<div class="rvStamp">' + opt.stamp + "</div>" : "") + (opt.sub ? '<div class="rvSub">' + opt.sub + "</div>" : "") + '<canvas class="rvP l" width="360" height="360"></canvas><canvas class="rvP r" width="360" height="360"></canvas><div class="rvBox"><div class="rvNm"></div><div class="rvTx"></div><div class="rvNx">▼</div></div>' + (opt.skip === false ? "" : '<button class="rvSkip">' + t("rvSkip") + "</button>") + '<div class="rvEnd"></div>';
   app.appendChild(d);
+  const st = d.querySelector(".rvStamp");
+  if (st && st.scrollWidth > st.clientWidth) st.style.fontSize = Math.floor(parseFloat(getComputedStyle(st).fontSize) * st.clientWidth * 0.88 / st.scrollWidth) + "px";
   const wasP = paused;
   paused = true;
   try {
