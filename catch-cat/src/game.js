@@ -59,7 +59,7 @@ const langApply = () => {
   } catch (e) {
   }
 };
-CFG.ver = "11.15";
+CFG.ver = "11.16";
 CFG.coinK = 1 / 3;
 const coinK = (v) => Math.max(1, Math.round(v * CFG.coinK));
 CFG.idle = { delay: 0.9, ramp: 1.4, base: 0.4, hp: 0.036, back: 0.03, esc: 0.02, escMax: 0.2, grow: 2 };
@@ -12047,7 +12047,7 @@ function loop(ts) {
     last = ts;
     return;
   }
-  if (modalOpen && scene === "home" && POP.querySelector(".full")) {
+  if (modalOpen && (scene === "home" || G && G.phase === "ready") && POP.querySelector(".full")) {
     last = ts;
     return;
   }
@@ -13855,7 +13855,7 @@ function drawFish(c, f, L2, t2, o) {
   c.save();
   c.lineJoin = "round";
   c.lineCap = "round";
-  if (!o.noAura) fxAura(c, g, P, L2, T2, hid, rage, still);
+  if (!o.noAura && !o.auraOff) fxAura(c, g, P, L2, T2, hid, rage, still);
   if (FB.on === 1) {   // 후광은 곧게 두고 몸과 왕관 같은 장식만 함께 휨
     FB.on = 2;
     try {
@@ -16599,7 +16599,12 @@ function openAquaV10(tab) {
   let W = 0, H = 0, D0 = 0, lt = performance.now(), sec = 0;
   const draw = (now) => {
     if (!c0.isConnected) return;
+    if (now - lt < 10.5 || AQP.half && (AQP.sk = !AQP.sk)) {   // 120Hz 화면은 60장, 많이 밀리는 기기는 30장
+      tankRAF = requestAnimationFrame(draw);
+      return;
+    }
     const dt = Math.min(0.05, (now - lt) / 1e3);
+    if (!AQP.half) aqpTick(now - lt);
     lt = now;
     const tt = now / 1e3;
     const r = c0.getBoundingClientRect();
@@ -16619,15 +16624,17 @@ function openAquaV10(tab) {
         re();
         return;
       }
-      const s2 = m.querySelector("#aqs");
-      if (s2) s2.textContent = fmt(aquaStore());
-      T0.fish.forEach((q) => {
+      const s2 = m.querySelector("#aqs"), put = (e, v) => {
+        if (e.textContent !== v) e.textContent = v;
+      };
+      if (s2) put(s2, fmt(aquaStore()));
+      if (!m.classList.contains("aqShut")) T0.fish.forEach((q) => {
         const g = fishG(q, nw), a = m.querySelector('[data-gp="' + q.uid + '"]'), v = m.querySelector('[data-gv="' + q.uid + '"]');
         if (a) {
-          a.textContent = Math.round(g * 100) + "%";
+          put(a, Math.round(g * 100) + "%");
           a.previousElementSibling.style.width = Math.round(g * 100) + "%";
         }
-        if (v) v.textContent = fmt(tankVal(q, nw));
+        if (v) put(v, fmt(tankVal(q, nw)));
       });
       T0.eggs.forEach((e) => {
         const el = m.querySelector('[data-eh="' + e.uid + '"]'), f = ALLF[e.id];
@@ -18361,15 +18368,151 @@ function drawDecoV23(c, id, x, y, s, tt) {
   }
   c.restore();
 }
+/* ===== v11.16 수족관 가볍게: 물고기는 헤엄 한 바퀴를 장면별 그림으로 보관해 한 장씩, 배경·유리는 한 장으로 보관, 장식은 돌아가며 다시 그림
+   eco 1: 저사양 모드이거나 화면이 밀릴 때 · half 1: 그래도 밀리면 두 번에 한 번(30장) ===== */
+const AQP = { eco: 0, half: 0, n: 0, acc: 0, sk: 0, bake: 0, fr: /* @__PURE__ */ new Map(), dc: /* @__PURE__ */ new Map(), di: 0, ly: {} };
+function aqpReset() {
+  AQP.fr.clear();
+  AQP.dc.clear();
+  AQP.ly = {};
+}
+function aqpTick(ms) {   // 실제 화면 간격으로 판단. 처음 그림을 만드는 동안은 재지 않음
+  if (!(ms > 0) || ms > 400 || document.hidden) return;
+  if (++AQP.n <= 30) return;
+  AQP.acc += ms;
+  if (AQP.n < 80) return;
+  const avg = AQP.acc / 50;
+  AQP.n = AQP.eco ? 30 : 0;
+  AQP.acc = 0;
+  if (!AQP.eco) AQP.eco = avg > 20.5 ? 1 : 0;
+  else if (!AQP.half && avg > 26) AQP.half = 1;
+}
+function aqpLayer(k, W, H, sc, key, fn) {   // 크기·내용이 같으면 다시 그리지 않는 한 장
+  let l = AQP.ly[k];
+  if (!l) l = AQP.ly[k] = { cv: document.createElement("canvas"), key: "" };
+  if (l.key !== key) {
+    l.key = key;
+    l.cv.width = Math.max(1, Math.round(W * sc));
+    l.cv.height = Math.max(1, Math.round(H * sc));
+    const g = l.cv.getContext("2d");
+    g.setTransform(sc, 0, 0, sc, 0, 0);
+    fn(g);
+  }
+  return l.cv;
+}
+function aqpFishBox(f, M) {   // 몸길이 1에 대한 그림 칸 크기
+  if (/boss|hidden/.test(f.fl)) return [f.id === "kraken" || f.id === "crystalhydra" ? 2.7 : 2.15, 1.6];
+  if (!M) return [1.6, 1.4];
+  const s = frSprite(f, M, 60);
+  return [s.W / s.L * 1.16 + 0.1, s.H / s.L * 1.24 + 0.14];
+}
+function aqpFish(c, f, L2, ph) {
+  const M = frMorph(f), Lb = Math.ceil(L2 / 10) * 10, key = f.id + "|" + Lb + "|" + DPR + "|" + QL.q;
+  let A = AQP.fr.get(key);
+  if (!A) {
+    const big = /boss|hidden/.test(f.fl);
+    A = { b: aqpFishBox(f, M), P: !M ? TAU / 3.4 : M.ray ? TAU / 4.2 : M.inv ? 2 * TAU / 5 : 2 * TAU / 7, mix: !M || M.inv ? 1 : 0, N: big ? 16 : 20, f: [], n: 0, big, au: null };
+  } else AQP.fr.delete(key);
+  AQP.fr.set(key, A);
+  if (AQP.fr.size > 14) AQP.fr.delete(AQP.fr.keys().next().value);
+  let i = Math.floor((ph / A.P % 1 + 1) % 1 * A.N) % A.N;
+  if (!A.f[i]) {
+    if (AQP.bake < 2 || !A.n) {
+      AQP.bake++;
+      A.f[i] = aqpBake(f, Lb, A, i);
+      A.n++;
+    } else for (let d = 1; d < A.N; d++) {   // 아직 없으면 가장 가까운 장면
+      const j = A.f[(i + d) % A.N] ? (i + d) % A.N : (i - d + A.N) % A.N;
+      if (A.f[j]) {
+        i = j;
+        break;
+      }
+    }
+  }
+  if (A.big) {   // 후광은 따로 한 장: 빛으로 더해 그리고 천천히 커졌다 작아짐
+    const k = 1 + 0.05 * Math.sin(ph * 1.3);
+    if (!A.au) A.au = aqpAura(f, Lb, A, f.fl.includes("hidden"));
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    c.drawImage(A.au, -A.b[0] * L2 * k / 2, -A.b[1] * L2 * k / 2, A.b[0] * L2 * k, A.b[1] * L2 * k);
+    c.restore();
+  }
+  c.drawImage(A.f[i], -A.b[0] * L2 / 2, -A.b[1] * L2 / 2, A.b[0] * L2, A.b[1] * L2);
+}
+function aqpAura(f, Lb, A, hid) {
+  const cv2 = document.createElement("canvas");
+  cv2.width = Math.ceil(A.b[0] * Lb);
+  cv2.height = Math.ceil(A.b[1] * Lb);
+  const g = cv2.getContext("2d");
+  g.translate(cv2.width / 2, cv2.height / 2);
+  fxAura(g, fxGeo(f, Lb, 0.6, 0.9), SPX[f.id] || { c: [RAR[f.r].c, f.col[0]] }, Lb, 1.3, hid, false, false);
+  return cv2;
+}
+function aqpBake(f, Lb, A, i) {
+  const cv2 = document.createElement("canvas");
+  cv2.width = Math.ceil(A.b[0] * Lb * DPR);
+  cv2.height = Math.ceil(A.b[1] * Lb * DPR);
+  const g = cv2.getContext("2d"), t0 = i / A.N * A.P, k = A.mix ? Math.max(0, Math.min(1, (i / A.N - 0.62) / (0.38 - 1 / A.N))) : 0, one = (t2, al) => {
+    g.setTransform(DPR, 0, 0, DPR, cv2.width / 2, cv2.height / 2);
+    g.globalAlpha = al;
+    drawFish(g, f, Lb, t2, { wav: 0.9, T2: 1.3, auraOff: 1 });
+    g.globalAlpha = 1;
+  };
+  one(t0 + A.P, Math.min(1, (1 - k) * 2));
+  if (k > 0) one(t0, k);   // 주기가 딱 맞지 않는 종은 끝에서 처음으로 부드럽게 이어 줌
+  return cv2;
+}
+const AQP_DB = [84, 140, 34];   // 장식 칸: 좌우, 위, 아래
+function aqpDeco(c, id, s, tt, slot) {
+  const key = id + "|" + s.toFixed(2) + "|" + DPR;
+  let e = AQP.dc.get(key);
+  const w = AQP_DB[0] * 2 * s, h = (AQP_DB[1] + AQP_DB[2]) * s;
+  if (!e) {
+    if (AQP.dc.size > 60) AQP.dc.clear();
+    e = document.createElement("canvas");
+    e.width = Math.ceil(w * DPR);
+    e.height = Math.ceil(h * DPR);
+    AQP.dc.set(key, e);
+    slot = 1;
+  }
+  if (slot) {
+    const g = e.getContext("2d");
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, e.width, e.height);
+    g.setTransform(DPR, 0, 0, DPR, w / 2 * DPR, AQP_DB[1] * s * DPR);
+    drawDeco(g, id, 0, 0, s, tt);
+  }
+  c.drawImage(e, -w / 2, -AQP_DB[1] * s, w, h);
+}
 function tankFront(c, W, H, tt, th) {
   for (const [bx, k] of [[10, 0], [W - 14, 1]]) for (let i = 0; i < 5; i++) leaf(c, bx + (i - 2) * 4, H, 22 + HH(i + k * 9) * 20, 4.5, Math.sin(tt * 1.5 + i + k) * 4, "#1f6a34", "#7ad08a", null, 0.9);
-  const vg = c.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.35, W / 2, H * 0.5, Math.max(W, H) * 0.75);
-  vg.addColorStop(0, "rgba(0,10,30,0)");
-  vg.addColorStop(1, "rgba(0,10,30,.32)");
-  c.fillStyle = vg;
-  c.fillRect(0, 0, W, H);
+  const sy = 16;
+  c.fillStyle = "rgba(220,245,255,.22)";
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.lineTo(W, 0);
+  c.lineTo(W, sy);
+  for (let x = W; x >= 0; x -= 8) c.lineTo(x, sy + Math.sin(x * 0.05 + tt * 2.2) * 1.6 + Math.sin(x * 0.13 - tt * 3) * 0.8);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = "rgba(255,255,255,.75)";
+  c.lineWidth = 1.6;
+  c.beginPath();
+  for (let x = 0; x <= W; x += 8) {
+    const y = sy + Math.sin(x * 0.05 + tt * 2.2) * 1.6 + Math.sin(x * 0.13 - tt * 3) * 0.8;
+    x ? c.lineTo(x, y) : c.moveTo(x, y);
+  }
+  c.stroke();
+  c.strokeStyle = "rgba(255,255,255,.25)";
+  c.lineWidth = 4;
+  c.stroke();
+  c.drawImage(aqpLayer("glass", W, H, DPR, W + "|" + H + "|" + DPR, (g) => tankGlass(g, W, H)), 0, 0, W, H);
   c.save();
   c.globalCompositeOperation = "lighter";
+  c.drawImage(aqpLayer("glow", W, H, 1, W + "|" + H, (g) => tankGlow(g, W, H)), 0, 0, W, H);
+  c.restore();
+}
+function tankGlow(c, W, H) {
   c.fillStyle = lg(c, 0, 0, W * 0.4, H, ["rgba(255,255,255,.14)", "rgba(255,255,255,0)"]);
   c.beginPath();
   c.moveTo(W * 0.05, 0);
@@ -18392,34 +18535,6 @@ function tankFront(c, W, H, tt, th) {
   c.lineTo(W * 0.98, H);
   c.lineTo(W * 0.94, H);
   c.fill();
-  c.restore();
-  const sy = 16;
-  c.fillStyle = "rgba(220,245,255,.22)";
-  c.beginPath();
-  c.moveTo(0, 0);
-  c.lineTo(W, 0);
-  c.lineTo(W, sy);
-  for (let x = W; x >= 0; x -= 8) c.lineTo(x, sy + Math.sin(x * 0.05 + tt * 2.2) * 1.6 + Math.sin(x * 0.13 - tt * 3) * 0.8);
-  c.closePath();
-  c.fill();
-  c.strokeStyle = "rgba(255,255,255,.75)";
-  c.lineWidth = 1.6;
-  c.beginPath();
-  for (let x = 0; x <= W; x += 8) {
-    const y = sy + Math.sin(x * 0.05 + tt * 2.2) * 1.6 + Math.sin(x * 0.13 - tt * 3) * 0.8;
-    x ? c.lineTo(x, y) : c.moveTo(x, y);
-  }
-  c.stroke();
-  c.strokeStyle = "rgba(255,255,255,.25)";
-  c.lineWidth = 4;
-  c.stroke();
-  const hg = lg(c, 0, 0, 0, 9, ["#3a4656", "#1d2633"]);
-  c.fillStyle = hg;
-  c.fillRect(0, 0, W, 9);
-  c.fillStyle = "rgba(255,255,255,.18)";
-  c.fillRect(0, 1, W, 1.5);
-  c.save();
-  c.globalCompositeOperation = "lighter";
   c.fillStyle = "rgba(210,240,255,.9)";
   c.fillRect(W * 0.08, 8, W * 0.84, 1.6);
   const lgx = c.createLinearGradient(0, 9, 0, 70);
@@ -18427,7 +18542,18 @@ function tankFront(c, W, H, tt, th) {
   lgx.addColorStop(1, "rgba(200,235,255,0)");
   c.fillStyle = lgx;
   c.fillRect(W * 0.04, 9, W * 0.92, 61);
-  c.restore();
+}
+function tankGlass(c, W, H) {
+  const vg = c.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.35, W / 2, H * 0.5, Math.max(W, H) * 0.75);
+  vg.addColorStop(0, "rgba(0,10,30,0)");
+  vg.addColorStop(1, "rgba(0,10,30,.32)");
+  c.fillStyle = vg;
+  c.fillRect(0, 0, W, H);
+  const hg = lg(c, 0, 0, 0, 9, ["#3a4656", "#1d2633"]);
+  c.fillStyle = hg;
+  c.fillRect(0, 0, W, 9);
+  c.fillStyle = "rgba(255,255,255,.18)";
+  c.fillRect(0, 1, W, 1.5);
   c.strokeStyle = "rgba(255,255,255,.45)";
   c.lineWidth = 1.5;
   c.strokeRect(5.5, 9.5, W - 11, H - 15);
@@ -20824,7 +20950,7 @@ function tankFish(c, W, H, tt, dt, now) {
     c.scale(fsx, 1);
     c.rotate(s.tilt);
     c.scale((1 + 0.13 * g) * (1 + 0.16 * pulse), (1 - 0.09 * g) * (1 + 0.16 * pulse));
-    drawFish(c, f, L2, s.ph, { wav: tg ? 1.5 : 0.9 });
+    aqpFish(c, f, L2, s.ph);
     c.restore();
     if (tankSel === q.uid) {
       c.strokeStyle = "rgba(255,255,255,.9)";
@@ -24642,7 +24768,7 @@ function aqRays(c, W, H, tt, n, a0) {
   c.lineTo(W, 0);
   c.fill();
 }
-function aqBG(c, W, H, tt, th, lv, lf) {
+function aqBG(c, W, H, tt, th) {
   c.fillStyle = lg(c, 0, 0, 0, H, [mix(th.c[0], "#ffffff", 0.12), mix(th.c[0], th.c[1], 0.3), mix(th.c[0], th.c[1], 0.72), mix(th.c[1], "#06163a", 0.22)]);
   c.fillRect(0, 0, W, H);
   const far = mix(th.c[1], th.c[0], 0.5), mid = mix(th.c[1], th.c[0], 0.22);
@@ -24666,12 +24792,6 @@ function aqBG(c, W, H, tt, th, lv, lf) {
   }
   for (let i = 0; i < 8; i++) leaf(c, HH(i + 5) * W, H - 58, 50 + HH(i) * 64, 7, Math.sin(tt * 0.8 + i) * 6, far, far);
   c.globalAlpha = 1;
-  if (!lf) for (let g = 0; g < 2 + (lv >= 6 ? 1 : 0); g++) {
-    const dir = g % 2 ? -1 : 1, bx = (tt * (9 + g * 4) + g * 137) % (W + 180), x0 = dir > 0 ? bx - 90 : W + 90 - bx, y0 = H * (0.2 + g * 0.16);
-    c.globalAlpha = 0.3;
-    for (let i = 0; i < 8; i++) aqMini(c, x0 - dir * (i % 4) * 15 + Math.sin(tt + i) * 3, y0 + (i * 7 % 5 - 2) * 7 + Math.sin(tt * 1.3 + i * 1.7) * 3, 12, dir, mid, tt * 8 + i);
-    c.globalAlpha = 1;
-  }
   c.globalAlpha = 0.62;
   c.fillStyle = mid;
   c.beginPath();
@@ -24680,8 +24800,17 @@ function aqBG(c, W, H, tt, th, lv, lf) {
   c.lineTo(W, H);
   c.fill();
   c.globalAlpha = 1;
-  aqRays(c, W, H, tt, lf ? 3 : 6, 0.06);
-  if (lv >= 7 && !lf) {
+}
+function aqBGLive(c, W, H, tt, th, lv) {
+  const mid = mix(th.c[1], th.c[0], 0.22), top = H - 52;
+  for (let g = 0; g < 2 + (lv >= 6 ? 1 : 0); g++) {
+    const dir = g % 2 ? -1 : 1, bx = (tt * (9 + g * 4) + g * 137) % (W + 180), x0 = dir > 0 ? bx - 90 : W + 90 - bx, y0 = H * (0.2 + g * 0.16);
+    c.globalAlpha = 0.3;
+    for (let i = 0; i < 8; i++) aqMini(c, x0 - dir * (i % 4) * 15 + Math.sin(tt + i) * 3, y0 + (i * 7 % 5 - 2) * 7 + Math.sin(tt * 1.3 + i * 1.7) * 3, 12, dir, mid, tt * 8 + i);
+    c.globalAlpha = 1;
+  }
+  aqRays(c, W, H, tt, 6, 0.06);
+  if (lv >= 7) {
     c.save();
     c.globalCompositeOperation = "lighter";
     for (let i = 0; i < 14; i++) {
@@ -24692,8 +24821,18 @@ function aqBG(c, W, H, tt, th, lv, lf) {
     }
     c.restore();
   }
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 6; i++) {
+    const x = (i * 71 + tt * 14) % (W + 80) - 40, y = top + 18 + i % 3 * 11;
+    c.fillStyle = "rgba(255,255,255," + (0.1 + 0.06 * Math.sin(tt * 1.4 + i)) + ")";
+    c.beginPath();
+    c.ellipse(x, y, 26, 5, 0.1, 0, TAU);
+    c.fill();
+  }
+  c.restore();
 }
-function aqSand(c, W, H, tt, th, lv, lf) {
+function aqSand(c, W, H, tt, th, lv) {
   AQ_SAND = th.sand || AQ_SAND;
   const top = H - 52, sd = th.sand;
   c.fillStyle = lg(c, 0, top, 0, H, [mix(sd, "#ffffff", 0.4), sd, mix(sd, "#8a5a2a", 0.2)]);
@@ -24711,18 +24850,6 @@ function aqSand(c, W, H, tt, th, lv, lf) {
     c.moveTo(x, y);
     c.quadraticCurveTo(x + 12, y - 3, x + 26, y);
     c.stroke();
-  }
-  if (!lf) {
-    c.save();
-    c.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 6; i++) {
-      const x = (i * 71 + tt * 14) % (W + 80) - 40, y = top + 18 + i % 3 * 11;
-      c.fillStyle = "rgba(255,255,255," + (0.1 + 0.06 * Math.sin(tt * 1.4 + i)) + ")";
-      c.beginPath();
-      c.ellipse(x, y, 26, 5, 0.1, 0, TAU);
-      c.fill();
-    }
-    c.restore();
   }
   for (let i = 0; i < 28; i++) {
     const x = HH(i * 2 + 1) * W, y = top + 14 + HH(i * 3 + 7) * (H - top - 16), r = 1.2 + HH(i + 11) * 2.4;
@@ -24931,7 +25058,7 @@ function aqDeco(c, o, tt) {
   c.save();
   c.translate(o.x, o.y - (drag ? 7 : 0));
   c.scale(1 + bk, 1 - bk);
-  drawDeco(c, o.d.id, 0, 0, o.s, tt);
+  aqpDeco(c, o.d.id, o.s, tt, o.rd);
   c.restore();
 }
 function aqLiveV93(c, W, H, tt, dt, front) {
@@ -25607,31 +25734,24 @@ function drawTank(c, W, H0, tt, dt) {
   c.beginPath();
   c.rect(0, 0, W, H);
   c.clip();
-  const bgDraw = (g) => {
-    aqBG(g, W, H, tt, th, lv, lf);
-    aqSand(g, W, H, tt, th, lv, lf);
+  const eco = lf || AQP.eco, bkey = [W, H, th.id, lv, DPR].join("|"), live = !eco && AQP.di % 5 === 0;
+  AQP.di++;
+  AQP.bake = 0;
+  if (live && AQP.ly.bg) AQP.ly.bg.key = "";   // 여유 있을 때만 수초가 흔들리게 배경을 가끔 다시 그림
+  c.drawImage(aqpLayer("bg", W, H, DPR, bkey, (g) => {
+    aqBG(g, W, H, tt, th);
+    aqSand(g, W, H, tt, th, lv);
     if (lv >= 2) aqMound(g, W * 0.2, base, k * 0.9, th, tt, lv >= 4);
     if (lv >= 3) aqArch(g, W * 0.77, base, k * 0.88, th, tt);
-  };
-  if (lf) {
-    const key = [W, H, th.id, lv, DPR].join("|");
-    AQ.bgN = (AQ.bgN || 0) + 1;
-    if (!AQ.bgC || AQ.bgKey !== key || AQ.bgN % 8 === 0) {
-      if (!AQ.bgC) AQ.bgC = document.createElement("canvas");
-      if (AQ.bgKey !== key) {
-        AQ.bgC.width = Math.round(W * DPR);
-        AQ.bgC.height = Math.round(H * DPR);
-        AQ.bgKey = key;
-      }
-      const g = AQ.bgC.getContext("2d");
-      g.setTransform(DPR, 0, 0, DPR, 0, 0);
-      g.lineCap = "butt";
-      bgDraw(g);
-    }
-    c.drawImage(AQ.bgC, 0, 0, W, H);
-  } else bgDraw(c);
-  aqAmb(c, W, H, tt, th, lv, lf);
-  const lay = aqLayout(W, H);
+  }), 0, 0, W, H);
+  if (eco) {
+    c.globalAlpha = 0.8 + 0.2 * Math.sin(tt * 0.7);
+    c.drawImage(aqpLayer("ray", W, H, 0.6, W + "|" + H, (g) => aqRays(g, W, H, 3, 5, 0.08)), Math.sin(tt * 0.22) * 16 - 16, 0, W + 32, H);
+    c.globalAlpha = 1;
+  } else aqBGLive(c, W, H, tt, th, lv);
+  aqAmb(c, W, H, tt, th, lv, eco);
+  const lay = aqLayout(W, H), nr = lay.length ? Math.max(1, eco ? 1 : Math.ceil(lay.length / 3)) : 0;
+  lay.forEach((o, i) => o.rd = ((i - AQP.di * nr) % lay.length + lay.length) % lay.length < nr);
   lay.forEach((o) => {
     if (!o.row) aqDeco(c, o, tt);
   });
@@ -25653,8 +25773,8 @@ function drawTank(c, W, H0, tt, dt) {
     if (o.row) aqDeco(c, o, tt);
   });
   aqLive(c, W, H, tt, dt, 1);
-  aqFx(c, W, H, tt, dt, lf);
-  aqAirStone(c, W, H, tt, dt, lf);
+  aqFx(c, W, H, tt, dt, eco);
+  aqAirStone(c, W, H, tt, dt, eco);
   tankFxDraw(c, W, H, dt);
   tankFeedTin(c, W, tt, dt);
   if (lv >= 5) aqFrontCoral(c, W, H, tt);
@@ -26800,6 +26920,9 @@ function openAqua(tab) {
     }, { passive: true });
     if (typeof c0 === "function") m.close = function() {
       AQ.closeT = performance.now();
+      setTimeout(() => {
+        if (performance.now() - (AQ.drawT || 0) > 2e3) aqpReset();
+      }, 3e3);
       return c0.apply(this, arguments);
     };
     const take = (mult) => {
