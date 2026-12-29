@@ -1,4 +1,4 @@
-versionName 11.18
-versionCode 221
+versionName 11.19
+versionCode 231
 release false
-commit c00fd6962ca446bb79c28b02b06ab5b1dd1376a6
+commit ddef51a41ed23aa044e0e635e41bac71ea2c232a
