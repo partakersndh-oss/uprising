@@ -59,7 +59,7 @@ const langApply = () => {
   } catch (e) {
   }
 };
-CFG.ver = "11.18";
+CFG.ver = "11.19";
 CFG.coinK = 1 / 3;
 const coinK = (v) => Math.max(1, Math.round(v * CFG.coinK));
 CFG.idle = { delay: 0.9, ramp: 1.4, base: 0.4, hp: 0.036, back: 0.03, esc: 0.02, escMax: 0.2, grow: 2 };
@@ -3813,7 +3813,6 @@ function rodFeel(P, R) {
     P.bend.y += Math.cos(T * 46) * 9 * k;
   }
   P.rodA -= far * 0.22;
-  if (R.hold && R.st !== "run") P.rodA += Math.sin(T * 2.4) * 0.05 * (0.4 + tn);
 }
 function fightFeel(R, FM, dtv, mode, spd, mass, on) {
   if (!on) {
@@ -7091,7 +7090,7 @@ function drawCat2(c, x, y, s, t2, hat, P) {
 }
 function drawCatBoatBase(c, x, wy, s, t2, boat, hat, P) {
   if (typeof S !== "undefined" && S.cat && CAT_NOW.id !== S.cat) CAT_NOW = catOf(S.cat);
-  const ang = Math.atan2(waveH(x + 40 / s, t2) - waveH(x - 40 / s, t2), 80) * 0.8, by = wy + waveH(x, t2) + 4 * s;
+  const ang = P.wAng = Math.atan2(waveH(x + 40 / s, t2) - waveH(x - 40 / s, t2), 80) * 0.8, by = wy + waveH(x, t2) + 4 * s;
   if (QL.q >= 2) {
     c.save();
     c.beginPath();
@@ -8141,7 +8140,13 @@ function drawRodGear(c, g) {
     c.lineTo(ge[0] + perp[0] * 3, ge[1] + perp[1] * 3);
     c.stroke();
   }
-  drawReelGear(c, reelC, knob, ph, t2, perp);
+  c.save();
+  c.translate(reelC[0], reelC[1]);
+  c.scale(1.25, 1.25);
+  c.translate(-reelC[0], -reelC[1]);
+  drawReelGear(c, reelC, knob, ph, t2, perp, g.v || 0);
+  reelSpin(c, reelC, ph, g.v || 0, g.drag || 0, g.sa || 0);
+  c.restore();
   if (GEAR.charm > 0) drawCharm(c, H[0] + dir[0] * 22 + perp[0] * 3, H[1] + dir[1] * 22 + perp[1] * 3, t2);
   c.restore();
 }
@@ -9975,6 +9980,97 @@ function howPic(c0, k) {
     c.fillText("○", W * 0.8 - 8, 104);
   }
 }
+/* v11.19 움직임: 대를 천천히 들어 올렸다가(허리·무릎) 내리면서 빠르게 감는 실제 낚시 동작.
+   물고기가 달아날 때는 손잡이가 멈추고 스풀이 거꾸로 풀림. 보이는 움직임만 바꾸고 힘·체력 계산은 그대로 */
+const MO = { pu: 0, L: 0, wv: 0, cam: 0, cv: 0, off: 0, hd: 0, hv: 0, zm: 1, zv: 0, ph: "", run: 0 };
+function pumpStep(R, dt) {
+  const on = R.hold && R.fx.freeze <= 0 && R.st !== "puff", run = R.st === "run", base = 8 + 10 * (1 - R.HP);
+  if (on && !run) MO.pu = (MO.pu + dt / (1.15 + 0.6 * R.HP)) % 1;
+  const u = MO.pu, sm = (k) => k * k * (3 - 2 * k), up = u < 0.55, L = up ? sm(u / 0.55) : 1 - sm((u - 0.55) / 0.45);
+  MO.L += ((on && !run ? L : 0) - MO.L) * Math.min(1, dt * 14);
+  const v = on && !run ? base * (up ? 0.5 : 1.65) : 0, V = G.reelV || 0;
+  G.reelV = V + (v - V) * Math.min(1, dt * (v > V ? 11 : 5));
+  const dr = run && !R.counter ? 1 : 0;
+  G.drag = (G.drag || 0) + (dr - (G.drag || 0)) * Math.min(1, dt * (dr ? 12 : 5));
+  G.spoolA = (G.spoolA || 0) - dt * 34 * G.drag;
+}
+/* 낚싯대 끝은 용수철처럼 늦게 따라오고 멈추면 떨림. 머리·팔은 몸보다 한 박자 늦게 따라옴 */
+function catMotion(P, ph, R, dt, lv, home) {
+  if (dt <= 0) return;
+  if (ph !== MO.ph) {
+    if (ph === "reel") {
+      caKick("rodS", 6);
+      caKick("leanS", 2.6);
+    } else if (ph === "fail") {
+      caKick("leanS", 3);
+      caKick("sq", -1.2);
+    }
+    MO.ph = ph;
+  }
+  const w0 = MO.ra === void 0 ? P.rodA : MO.ra, w = Math.max(-14, Math.min(14, (P.rodA - w0) / dt)), wy = waveH(VW * 0.3, T), wv = Math.max(-40, Math.min(40, (wy - MO.wv) / dt));
+  MO.ra = P.rodA;
+  MO.wv = wy;
+  const cast = ph === "cast", load = ph === "reel", k = cast ? 0.9 : 3.4, B = P.bend || { x: 0, y: 0 }, a = P.rodA, st = cast ? 520 : 300, dp = cast ? 17 : load ? 13 : 6.5;
+  const x = caSpr("tipX", B.x + Math.sin(a) * k * w, dt, st, dp), y = caSpr("tipY", B.y + Math.cos(a) * k * w - wv * 0.22, dt, st, dp);
+  P.bend = { x, y };
+  P.whip = Math.max(-9, Math.min(9, (Math.sin(a) * CA.v.tipX + Math.cos(a) * CA.v.tipY) * -0.016));
+  P.headX = caSpr("headX", Math.max(-5, Math.min(5, lv * 2.4)), dt, 95, 9);
+  P.tilt += P.headX * 0.012;
+  if (home) {
+    P.reelV = 0;
+    P.drag = 0;
+    return;
+  }
+  const V = G.reelV || 0, g = Math.min(1, V / 12), q = G.reelPh, run = R && R.st === "run" ? 1 : 0;
+  P.reelV = V;
+  P.drag = ph === "reel" ? G.drag || 0 : 0;
+  P.spoolA = G.spoolA || 0;
+  if (ph !== "reel") return;
+  const beat = Math.sin((G.fBeat || 0) * 7) * P.drag;
+  P.gripX = -3.2 * MO.L + Math.cos(q) * 1.3 * g + 5 * P.drag + beat * 1.2;
+  P.gripY = -4.5 * MO.L + Math.sin(q) * 1.3 * g + 2.4 * P.drag;
+  P.sq = (P.sq || 0) - 0.045 * MO.L - 0.03 * run;
+  P.headY = (P.headY || 0) + 1.1 * MO.L + Math.sin(q) * 0.35 * g;
+}
+/* 화면 속도감: 카메라가 실제로 움직인 속도만큼 물줄기가 반대로 흐름 + 던질 때·챔질·돌진 때 살짝 확대 */
+function speedStep(dt) {
+  if (dt <= 0) return;
+  const c = G.cast, R = c && c.reel, ph = G.phase, jump = Math.abs(G.camY - MO.cam) > VH, v = jump ? 0 : (G.camY - MO.cam) / dt, hd = c ? c.hook.d : 0;
+  MO.cam = G.camY;
+  MO.cv += (v - MO.cv) * Math.min(1, dt * 9);
+  MO.off -= MO.cv * dt;
+  MO.hv += (Math.max(0, Math.min(30, (hd - MO.hd) / dt)) - MO.hv) * Math.min(1, dt * 9);
+  MO.hd = hd;
+  const run = ph === "reel" && R && (R.st === "run" || R.st === "duel");
+  if (run && !MO.run) MO.zv += 0.32;
+  if (ph === "reel" && MO.zph !== "reel") MO.zv += 0.45;
+  if (ph === "sink" && MO.zph === "cast") MO.zv += 0.3;
+  MO.run = run;
+  MO.zph = ph;
+  const tg = ph === "cast" ? G.pt < 0.58 ? 1 + 0.045 * (G.pt / 0.58) : 1 : run ? 1.03 : 1;
+  MO.zv += (-90 * (MO.zm - tg) - 15 * MO.zv) * dt;
+  MO.zm = Math.max(1, Math.min(1.08, MO.zm + MO.zv * dt));
+}
+function speedLines(sy) {
+  const sp = Math.abs(MO.cv);
+  if (sp < 45) return;
+  const n = QL.q >= 2 ? 16 : QL.q === 1 ? 11 : 6, H = VH + 240, a = Math.min(0.5, 0.1 + (sp - 45) / 380);
+  cx.save();
+  cx.lineCap = "round";
+  for (let b = 0; b < 2; b++) {
+    cx.strokeStyle = "rgba(255,255,255," + a * (b ? 1 : 0.55) + ")";
+    cx.lineWidth = b ? 2.4 : 1.4;
+    cx.beginPath();
+    for (let i = b; i < n; i += 2) {
+      const h = HH(i + 11), side = i % 4 < 2 ? h * 0.3 : 1 - h * 0.3, x = side * VW, len = Math.min(150, 14 + sp * (0.13 + 0.08 * HH(i + 47))), y = ((HH(i + 83) * H + MO.off * (b ? 1.35 : 0.9)) % H + H) % H - 120;
+      if (y < sy + 6) continue;
+      cx.moveTo(x, y);
+      cx.lineTo(x, Math.max(sy + 4, y - len));
+    }
+    cx.stroke();
+  }
+  cx.restore();
+}
 function updateFish(dt) {
   modeTick();
   try {
@@ -10105,8 +10201,9 @@ function updateFish(dt) {
         if (o.k === "fish") o.dir = o.vx > 0 ? 1 : -1;
       }
     }
-    if (R.hold && R.fx.freeze <= 0 && R.st !== "puff") {
-      G.reelPh += dt * (8 + 10 * (1 - R.HP));
+    pumpStep(R, dt);
+    if (G.reelV > 0.5) {
+      G.reelPh += dt * G.reelV;
       if (Math.floor(G.reelPh / 1.6) !== G.tickPh) {
         G.tickPh = Math.floor(G.reelPh / 1.6);
         SFX.tick();
@@ -10118,7 +10215,6 @@ function updateFish(dt) {
     VIGN.style.opacity = R.T > 0.82 ? Math.min(1, (R.T - 0.82) * 5) : 0;
     const dd = Math.max(0, R.startD * (1 - R.P)), target = surfY() + dd * CFG.pxPerM * K - VH * 0.5;
     G.camY += (Math.max(0, target) - G.camY) * Math.min(1, dt * 6);
-    if (Math.random() < dt * 10) part(Math.random() * VW, VH + 10, { vy: -260 - Math.random() * 200, max: 2.4, s: 1.5 + Math.random() * 2, k: "streak" });
     const hf = $("#hpfill");
     if (hf) {
       hf.style.width = R.HP * 100 + "%";
@@ -10857,11 +10953,12 @@ function catPose() {
     P.reeling = R.hold;
     P.reel = G.reelPh;
     P.lean = 0.08 + R.T * 0.36 + (R.counter ? 0.08 : 0);
-    P.rodA = 0.95 + R.T * 0.25;
+    P.rodA = 0.8 + R.T * 0.25 + MO.L * 0.46;
+    P.lean += (MO.L - 0.3) * 0.24 - 0.1 * (G.drag || 0);
     P.mood = R.exh > 0 ? "tired" : R.T > 0.75 || R.counter ? "strain" : "focus";
     P.sweat = R.C < 0.35 || R.exh > 0;
     P.shake = R.T > 0.8 ? (R.T - 0.8) * 5 : 0;
-    P.bend = { x: 18 + R.T * 30 + (R.dir || 0) * 14, y: 18 + R.T * 60 };
+    P.bend = { x: 14 + R.T * 26 + (R.dir || 0) * 14, y: (22 + R.T * 62) * (0.8 + 0.5 * MO.L) };
     P.look = 0.8;
     P.lookY = 0.8;
     P.tail = 1.6;
@@ -10875,7 +10972,8 @@ function catPose() {
     P.lift = G.pt > 0.75;
     P.rodHide = P.lift;
     P.jump = P.lift;
-    P.rodA = 1.2;
+    P.rodA = 1.02;
+    P.bend = { x: 12, y: 34 };
   } else if (ph === "fail") {
     P.mood = "sad";
     P.rodA = 0.5;
@@ -10888,7 +10986,13 @@ function drawFishScene(dt) {
   const c = G.cast, sp = SPOTS[S.si], tm = timeNow(), sy = yAt(0);
   const shx = G.shake ? (Math.random() - 0.5) * G.shake * 8 : 0, shy = G.shake ? (Math.random() - 0.5) * G.shake * 8 : 0;
   cx.save();
+  speedStep(dt);
   cx.translate(shx + (G.kx || 0), shy);
+  if (QL.q >= 1 && MO.zm > 1.0005) {
+    cx.translate(VW / 2, VH * 0.42);
+    cx.scale(MO.zm, MO.zm);
+    cx.translate(-VW / 2, -VH * 0.42);
+  }
   if (sy > -10) drawSurface(cx, VW, Math.max(1, sy), sp, S.si, tm, T);
   drawUnderwater(cx, VW, VH, sy, yAt(sp.depth), sp, S.si, tm, T);
   if (G.phase === "ready" && sy > 0) ambientFish(sy, dt);
@@ -11048,8 +11152,8 @@ function drawFishScene(dt) {
         cx.quadraticCurveTo((tipX + hx) / 2, Math.min(tipY, hy) - 30 * (1 - k), hx, hy);
         cx.stroke();
         drawHook(cx, hx, hy, T, c.gold);
-        if (G.castCh && G.castTier >= 1 && k > 0.02 && k < 1) {
-          const gp = G.castTier === 2, at = (k2) => [r0[0] + (VW / 2 - r0[0]) * k2, r0[1] + (sy - r0[1]) * k2 - Math.sin(k2 * Math.PI) * (G.castArc || 150)], k0 = Math.max(0, k - (gp ? 0.55 : 0.3));
+        if (k > 0.02 && k < 1) {
+          const gp = !!G.castCh && G.castTier === 2, at = (k2) => [r0[0] + (VW / 2 - r0[0]) * k2, r0[1] + (sy - r0[1]) * k2 - Math.sin(k2 * Math.PI) * (G.castArc || 150)], k0 = Math.max(0, k - (gp ? 0.55 : 0.3));
           cx.save();
           cx.lineCap = "round";
           cx.lineJoin = "round";
@@ -11104,14 +11208,14 @@ function drawFishScene(dt) {
       const jit = G.phase === "bite" ? Math.max(0, 1 - (T - G.nibT) * 6) * 3 + Math.max(0, 1 - (T - G.strikeT) * 3) * 6 : 0;
       line(sy > 0 ? tipX : hx, sy > 0 ? tipY : -10, hx + (Math.random() - 0.5) * jit, hy, G.phase === "bite" ? 0.05 : 0.2, G.phase === "bite");
       drawHook(cx, hx, hy, T, c.gold);
-      if (G.phase === "sink" && G.castGr >= 1 && c.hook.d < c.maxD) {
+      if (G.phase === "sink" && MO.hv > 2 && c.hook.d < c.maxD) {
         const gp = G.castGr === 2;
         cx.save();
         cx.lineCap = "round";
-        for (let i = 0; i < (gp ? 5 : 3); i++) {
-          const ox = (i - (gp ? 2 : 1)) * 7, len = (gp ? 46 : 24) * (0.6 + 0.4 * Math.sin(T * 30 + i * 2));
-          cx.strokeStyle = gp ? "rgba(255,232,140," + (0.55 - Math.abs(ox) * 0.02) + ")" : "rgba(255,255,255,.4)";
-          cx.lineWidth = gp ? 2.6 : 1.8;
+        for (let i = 0; i < 5; i++) {
+          const ox = (i - 2) * 7, len = Math.min(1.7, MO.hv / 5) * (gp ? 50 : 42) * (1 - Math.abs(i - 2) * 0.18) * (0.7 + 0.3 * Math.sin(T * 30 + i * 2));
+          cx.strokeStyle = gp ? "rgba(255,232,140," + (0.55 - Math.abs(ox) * 0.02) + ")" : "rgba(255,255,255,.5)";
+          cx.lineWidth = gp ? 2.6 : 2;
           cx.beginPath();
           cx.moveTo(hx + ox, hy - 16);
           cx.lineTo(hx + ox, hy - 16 - len);
@@ -11129,6 +11233,7 @@ function drawFishScene(dt) {
       if (G.phase === "bite") biteUI(c, hx, hy);
     } else if (G.phase === "reel" || G.phase === "land" || G.phase === "fail") drawReelFish(c, sy, tipX, tipY);
   }
+  speedLines(sy);
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i];
     p.life += dt;
@@ -11146,14 +11251,7 @@ function drawFishScene(dt) {
     const a = 1 - p.life / p.max, py = p.world ? p.y - (G.camY - (p.cam0 === void 0 ? p.cam0 = G.camY : p.cam0)) : p.y;
     cx.globalAlpha = a;
     if (p.k === "bub") seaBubble(cx, p.x + Math.sin(p.life * 6 + p.s) * (1.5 + p.s * 0.3), py, p.s * (1 + p.life * 0.25), p.life * 9 + p.s);
-    else if (p.k === "streak") {
-      cx.strokeStyle = "rgba(255,255,255,.35)";
-      cx.lineWidth = p.s;
-      cx.beginPath();
-      cx.moveTo(p.x, py);
-      cx.lineTo(p.x, py + 26);
-      cx.stroke();
-    } else {
+    else {
       cx.fillStyle = p.col;
       cx.beginPath();
       cx.arc(p.x, py, p.s * (p.k === "spark" ? a : 1), 0, TAU);
@@ -11214,19 +11312,19 @@ function biteUI(c, hx, hy) {
   }
 }
 function drawInset(pose) {
-  const r = Math.min(52, VW * 0.135), x0 = VW - r - 10, y0 = 166 + r;
+  const r = Math.min(62, VW * 0.162), x0 = VW - r - 10, y0 = 166 + r;
   cx.save();
   cx.beginPath();
   cx.arc(x0, y0, r, 0, TAU);
   cx.clip();
-  const sp = SPOTS[S.si], tm = timeNow(), wy = y0 + r * 0.25;
+  const sp = SPOTS[S.si], tm = timeNow(), wy = y0 + r * 0.46;
   skyGrad(cx, VW, wy, sp, tm);
   cx.fillStyle = sp.w[0];
   cx.fillRect(x0 - r, wy, r * 2, r * 2);
   cx.save();
   cx.translate(x0 - r * 0.15, 0);
   const sc = r / 110;
-  const res = drawCatBoat(cx, 0, wy, sc * 1.25, T, S.boat, S.hat, pose);
+  const res = drawCatBoat(cx, 0, wy, sc * 1.08, T, S.boat, S.hat, pose);
   cx.restore();
   if (res.tip) {
     cx.strokeStyle = "rgba(255,255,255,.95)";
@@ -15841,7 +15939,7 @@ function drawCatSprite(c, id, x, y, s, t2, hat, P) {
   const faceId = P.face !== void 0 ? P.face : ME && !HID.face ? S.face || "" : "", neckId = P.neck !== void 0 ? P.neck : ME && !HID.neck ? S.neck || "" : "", hidHat = !!HID.hat;
   const hk = "head", H = M[hk];
   const hs = R.hs || 1, ha = R.ha || 0.97, ks = 150 / (M.o_none[1] * (1 - R.ny + R.drop) + M.head[1] * ha * hs);
-  const jy = P.jy !== void 0 ? P.jy : P.jump ? -Math.abs(Math.sin(t2 * 9)) * 7 : 0, br = P.br !== void 0 ? P.br : Math.sin(t2 * 2.3) * 0.014, SQ = P.sq || 0, lean = P.lean || 0;
+  const jy = P.jy !== void 0 ? P.jy : P.jump ? -Math.abs(Math.sin(t2 * 9)) * 7 : 0, br = P.br !== void 0 ? P.br : Math.sin(t2 * 2.3) * 0.014, SQ = P.sq || 0, wA = P.wAng || 0, lean = (P.lean || 0) + wA * 0.5;
   const sh = P.shake ? (Math.random() - 0.5) * P.shake * 2.4 : 0, cl = Math.cos(-lean), sl = Math.sin(-lean);
   const tf = (px, py) => [px * cl - (py + 8) * sl + sh, px * sl + (py + 8) * cl - 8];
   c.save();
@@ -15885,7 +15983,7 @@ function drawCatSprite(c, id, x, y, s, t2, hat, P) {
     c.drawImage(I.cheer, -CH2[0] * CH2[2], -CH2[1], CH2[0], CH2[1]);
     c.restore();
   } else inBody(0.5, 1, () => csprPart(c, id, bk, 0.5, 1));
-  const S0 = BP(R.sh[0][0], R.sh[0][1]), S1 = BP(R.sh[1][0], R.sh[1][1]), lift = !!P.lift, dH = P.hand ? [(P.hand[0] - 10) * 0.6, (P.hand[1] - 2) * 0.6] : [0, 0];
+  const S0 = BP(R.sh[0][0], R.sh[0][1]), S1 = BP(R.sh[1][0], R.sh[1][1]), lift = !!P.lift, dH = P.hand ? [(P.hand[0] - 10) * 0.6, (P.hand[1] - 2) * 0.6] : [P.gripX || 0, P.gripY || 0];
   let pawL, pawR, k1 = 0;
   if (R.paws) pawL = pawR = BP(0.5, 0.6);
   else if (R.grip1) {
@@ -15904,8 +16002,9 @@ function drawCatSprite(c, id, x, y, s, t2, hat, P) {
   const drawRod = () => {
     if (P.rodHide || lift) return;
     const Lr = 118 + (GEAR.rod || 0) * 3, base = [Hh[0] - dir[0] * 18, Hh[1] - dir[1] * 18], st = [Hh[0] + dir[0] * Lr, Hh[1] + dir[1] * Lr], bd = P.bend || { x: 0, y: 0 };
-    tip2 = [st[0] + bd.x, st[1] + bd.y];
-    const mid = [Hh[0] + dir[0] * Lr * 0.5 + bd.x * 0.3, Hh[1] + dir[1] * Lr * 0.5 + bd.y * 0.3];
+    const ld = Math.min(1, Math.abs(bd.x * perp[0] + bd.y * perp[1]) / 95), cxx = st[0] + bd.x - Hh[0], cyy = st[1] + bd.y - Hh[1], cl2 = Math.min(1, Lr * (1 - 0.2 * ld * ld) / (Math.hypot(cxx, cyy) || 1)), wh = P.whip || 0;
+    tip2 = [Hh[0] + cxx * cl2, Hh[1] + cyy * cl2];
+    const mid = [Hh[0] + dir[0] * Lr * 0.52 + bd.x * 0.14 + perp[0] * wh, Hh[1] + dir[1] * Lr * 0.52 + bd.y * 0.14 + perp[1] * wh];
     if (P.swoosh) {
       const a0 = -P.swoosh[0], a1 = -rodA, RR = Lr * 0.92;
       c.save();
@@ -15919,7 +16018,7 @@ function drawCatSprite(c, id, x, y, s, t2, hat, P) {
       }
       c.restore();
     }
-    drawRodGear(c, { base, mid, tip: tip2, H: Hh, dir, perp, reelC, knob, ph, t: t2 });
+    drawRodGear(c, { base, mid, tip: tip2, H: Hh, dir, perp, reelC, knob, ph, t: t2, v: P.reelV || 0, drag: P.drag || 0, sa: P.spoolA || 0 });
   };
   let liftPt = null, span = 0;
   if (CH2) {
@@ -15975,8 +16074,8 @@ function drawCatSprite(c, id, x, y, s, t2, hat, P) {
   }
   const N = BP(R.neck[0], R.neck[1] + R.drop), turn = lift || mood === "happy" && P.jump || P.front ? 0 : 0.4;
   c.save();
-  c.translate(N[0] + turn * 4, N[1] + (P.headY || 0) * 2);
-  c.rotate(-lean * 0.4 + (P.tilt || 0) * 0.9 + turn * 0.05);
+  c.translate(N[0] + turn * 4 + (P.headX || 0), N[1] + (P.headY || 0) * 2);
+  c.rotate(-lean * 0.4 - wA * 0.35 + (P.tilt || 0) * 0.9 + turn * 0.05);
   c.scale(ks * hs, ks * hs);
   c.drawImage(I[hk], -H[0] * 0.5, -H[1] * ha, H[0], H[1]);
   const HX = -H[0] * 0.5, HY = -H[1] * ha, E = R.eye, Mo = R.mouth, es = R.es || 1;
@@ -18909,6 +19008,9 @@ function catAnim(P, home) {
     const lc = G && G.landCls || 0;
     if (lc) {
       P.lift = false;
+      P.rodHide = false;
+      P.rodA = 0.88;
+      P.bend = { x: 12, y: 46 };
       if (lc === 1) {
         P.lean = (P.lean || 0) - 0.16;
         if (CA.stT < 1.5) {
@@ -19142,6 +19244,7 @@ function catAnim(P, home) {
     P.lean = caSpr("leanS", typeof P.lean === "number" ? P.lean : 0, dt, fast ? 700 : 130, fast ? 45 : 17);
     P.rodA = caSpr("rodS", P.rodA !== void 0 ? P.rodA : 0.72, dt, fast ? 700 : 130, fast ? 45 : 17);
   }
+  catMotion(P, ph, R, dt, lv, home);
   for (const k in CA.x) if (!isFinite(CA.x[k])) {
     CA.x[k] = 0;
     CA.v[k] = 0;
@@ -19151,7 +19254,7 @@ function catAnim(P, home) {
 }
 function drawCatBoat(c, x, wy, s, t2, boat, hat, P) {
   P = P || {};
-  const fr = Math.round(performance.now() / 4);
+  const fr = T;
   let main = false;
   try {
     OUTFIT_NOW = outfitOf(S.outfit);
@@ -22977,7 +23080,54 @@ const PDECO = { starfish(c, tt) {
 function padH() {
   return 154;
 }
-const REEL_SVG = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="var(--rk1,#fff)" stroke="#1d2b3a" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="var(--rk2,#8fe0ff)" stroke="#1d2b3a" stroke-width="3"/><g class="sp"><path d="M32 14v36M14 32h36M19 19l26 26M45 19L19 45" stroke="#1d2b3a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="11" r="5.5" fill="#ff5d73" stroke="#1d2b3a" stroke-width="2.5"/></g><circle cx="32" cy="32" r="6.5" fill="#ffd23f" stroke="#1d2b3a" stroke-width="3"/></svg>';
+/* 감기 버튼 안의 릴: 지금 장착한 릴이 실제 감는 속도로 돌고, 줄이 풀릴 때는 스풀 빛줄기가 거꾸로 돎 */
+function padReel(el) {
+  const v = el.querySelector("canvas"), V = G.reelV || 0, dr = G.drag || 0, k = Math.round(G.reelPh * 12) + "|" + Math.round((G.spoolA || 0) * 6) + "|" + Math.round(V) + "|" + Math.round(dr * 9);
+  if (!v || v.dataset.k === k) return;
+  v.dataset.k = k;
+  const c = v.getContext("2d"), a = G.reelPh;
+  c.setTransform(v.width / 120, 0, 0, v.width / 120, 0, 0);
+  c.clearRect(0, 0, 120, 120);
+  c.beginPath();
+  c.arc(60, 60, 55, 0, TAU);
+  c.fillStyle = "#1c3654";
+  c.fill();
+  c.lineWidth = 5;
+  c.strokeStyle = "#1d2b3a";
+  c.stroke();
+  c.lineWidth = 2.5;
+  c.strokeStyle = dr > 0.3 ? "#ff7a8a" : V > 3 ? "#8dffb0" : "#ffffff";
+  c.beginPath();
+  c.arc(60, 60, 51.5, 0, TAU);
+  c.stroke();
+  c.lineCap = "round";
+  if (V > 4) {
+    c.strokeStyle = "rgba(255,255,255," + Math.min(0.75, V * 0.04) + ")";
+    c.lineWidth = 3;
+    for (let i = 0; i < 3; i++) {
+      const b = a + i * TAU / 3;
+      c.beginPath();
+      c.arc(60, 60, 47, b - Math.min(1.5, V * 0.075), b);
+      c.stroke();
+    }
+  }
+  if (dr > 0.1) {
+    c.strokeStyle = "rgba(255,214,120," + dr + ")";
+    c.lineWidth = 3.4;
+    for (let i = 0; i < 4; i++) {
+      const b = (G.spoolA || 0) + i * TAU / 4;
+      c.beginPath();
+      c.arc(60, 60, 47, b, b + 0.9);
+      c.stroke();
+    }
+  }
+  const sh = dr > 0.1 ? Math.sin((G.spoolA || 0) * 3) * 1.6 * dr : 0;
+  c.translate(60 + sh, 60);
+  c.scale(0.92, 0.92);
+  c.rotate(-0.12 * MO.L);
+  c.translate(-60, -61);
+  drawReelBig(c, reelOf(), a / 2.4);
+}
 function padMount() {
   if (document.getElementById("rpad")) return;
   const d = document.createElement("div");
@@ -22988,16 +23138,9 @@ function padMount() {
     S.tut.v8pad = (S.tut.v8pad || 0) + 1;
     save();
   }
-  d.innerHTML = '<span class="ar l">' + SVG.left + SVG.left + '</span><span class="ar r">' + SVG.left + SVG.left + '</span><div class="rk">' + REEL_SVG + "</div>" + (hint ? "<small>" + t("padHint") + "</small>" : "");
+  d.innerHTML = '<span class="ar l">' + SVG.left + SVG.left + '</span><span class="ar r">' + SVG.left + SVG.left + '</span><div class="rk">' + '<canvas width="168" height="168"></canvas></div>' + (hint ? "<small>" + t("padHint") + "</small>" : "");
   UI.appendChild(d);
-  const rk = d.querySelector(".rk");
   let pid = null;
-  try {
-    const V = reelOf().v;
-    rk.style.setProperty("--rk1", V.c1);
-    rk.style.setProperty("--rk2", V.ln ? lineCol() : V.ac);
-  } catch (e) {
-  }
   const set = (e) => padDrive(e, null);
   const end = (e) => {
     if (pid === null || e && e.pointerId !== pid) return;
@@ -23090,6 +23233,7 @@ function padTick(R, reel) {
   }
   const run = reel && R.st === "run" && R.dir, s = !run ? "" : (R.dir > 0 ? "nl" : "nr") + (R.counter ? " ok" : R.wrong ? " bad" : "");
   if (el.dataset.s !== s) el.dataset.s = s;
+  if (reel) padReel(el);
 }
 function renderFishHUDV82() {
   renderFishHUDV10();
@@ -23302,7 +23446,34 @@ setTimeout(() => {
   }
 }, 0);
 const rHue = (V, t2, off) => V.hue ? "hsl(" + (t2 * 50 + (off || 0)) % 360 + ",85%,72%)" : null;
-function drawReelGear(c, rc, knob, ph, t2, perp) {
+/* 손잡이가 빠르게 돌면 잔상, 줄이 풀릴 때는 스풀 둘레가 거꾸로 도는 빛줄기 */
+function reelSpin(c, rc, ph, v, drag, sa) {
+  if (v < 5 && drag < 0.1) return;
+  c.save();
+  c.lineCap = "round";
+  if (v >= 5) {
+    const len = Math.min(2.6, v * 0.13);
+    for (let j = 0; j < 3; j++) {
+      c.strokeStyle = "rgba(255,255,255," + Math.min(0.6, v * 0.034) * (1 - j * 0.3) + ")";
+      c.lineWidth = 3.4 - j * 0.8;
+      c.beginPath();
+      c.arc(rc[0], rc[1], 6.5, ph - 0.35 - len * (j + 1) / 3, ph - 0.35 - len * j / 3);
+      c.stroke();
+    }
+  }
+  if (drag >= 0.1) {
+    c.strokeStyle = "rgba(255,246,200," + 0.9 * drag + ")";
+    c.lineWidth = 1.8;
+    for (let j = 0; j < 3; j++) {
+      const a = sa + j * TAU / 3;
+      c.beginPath();
+      c.arc(rc[0], rc[1], 11, a, a + 1.1);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
+function drawReelGear(c, rc, knob, ph, t2, perp, v) {
   let Rl;
   try {
     Rl = reelOf();
@@ -23368,9 +23539,12 @@ function drawReelGear(c, rc, knob, ph, t2, perp) {
     }
   } else if (ty === "spin") {
     const fx = x + perp[1] * (r + 2.5), fy = y - perp[0] * (r + 2.5), a = Math.atan2(fy - y, fx - x);
+    const ro = ph * 5.2, by = Math.cos(ro);
     c.save();
     c.translate(fx, fy);
     c.rotate(a);
+    c.save();
+    c.translate(Math.sin(ph * 0.6) * 1.1, 0);
     c.beginPath();
     if (c.roundRect) c.roundRect(-4.5, -r * 0.72, 8, r * 1.44, 2);
     else c.rect(-4.5, -r * 0.72, 8, r * 1.44);
@@ -23394,11 +23568,26 @@ function drawReelGear(c, rc, knob, ph, t2, perp) {
     c.lineWidth = 1.3;
     c.strokeStyle = INK;
     c.stroke();
-    c.beginPath();
-    c.arc(-1, 0, r * 0.98, -1.25, 1.25);
-    c.lineWidth = 1.3;
-    c.strokeStyle = V.mt;
-    c.stroke();
+    c.restore();
+    for (let i = v > 6 ? 2 : 0; i >= 0; i--) {
+      const q = Math.cos(ro - i * 0.8), k = Math.abs(q) < 0.12 ? 0.12 : q;
+      c.globalAlpha = i ? 0.3 : 1;
+      c.beginPath();
+      c.ellipse(-1, 0, r * 0.98, r * 0.98 * Math.abs(k), 0, k > 0 ? -1.25 : 0, k > 0 ? 0 : 1.25);
+      c.lineWidth = 1.5;
+      c.strokeStyle = V.mt;
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+    if (Math.sin(ro) > -0.3) {
+      c.beginPath();
+      c.arc(-3, -by * r * 0.86, 1.5, 0, TAU);
+      c.fillStyle = V.ac;
+      c.fill();
+      c.lineWidth = 0.9;
+      c.strokeStyle = INK;
+      c.stroke();
+    }
     c.restore();
     c.beginPath();
     c.arc(x, y, r * 0.82, 0, TAU);
@@ -23673,9 +23862,10 @@ function drawReelBig(c, Rl, t2) {
       c.arc(13, 64, 4, i * 2.1 + t2, i * 2.1 + t2 + 0.7);
       c.stroke();
     }
+    const bw = Math.cos(a * 5.2), bk = Math.abs(bw) < 0.1 ? 0.1 : bw;
     c.beginPath();
-    c.moveTo(46, 44);
-    c.quadraticCurveTo(8, 22, 14, 80);
+    c.moveTo(46, 64 - 20 * bk);
+    c.quadraticCurveTo(8, 64 - 42 * bk, 14, 64 + 16 * bk);
     c.lineWidth = 4.4;
     c.strokeStyle = INK;
     c.stroke();
