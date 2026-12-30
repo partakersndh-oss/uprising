@@ -2336,7 +2336,7 @@ setInterval(adRetry,60000);try{document.addEventListener('visibilitychange',()=>
    앱에서는 @capacitor/app 로 설치된 버전을, @capawesome/capacitor-app-update 로 Google Play 최신 버전을 확인.
    Play에 새 버전이 올라오면 앱 시작·복귀 때 안내 창(같은 새 버전은 하루 한 번만 자동 안내), 설정에서 직접 확인도 가능.
    '지금 업데이트' → Play 앱 안 즉시 업데이트(지원 시) / 아니면 Play 스토어 페이지 열기. */
-const APP_VER_WEB='1.11.1'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
+const APP_VER_WEB='1.11.2'; // 웹 미리보기에서만 쓰는 표시용 버전(앱에서는 실제 설치 버전을 읽음)
 const Upd={ver:APP_VER_WEB,code:'',avail:null,pending:null,
  plug(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.AppUpdate)||null;},
  app(){const C=window.Capacitor;return(C&&C.Plugins&&C.Plugins.App)||null;},
@@ -3819,9 +3819,9 @@ const angW=x=>{if(!isFinite(x))return 0;x=(x+Math.PI)%TAU;if(x<0)x+=TAU;return x
 /* ===== v1.11.0 요격·반사(이지스) =====
    적이 레이저를 조준하면 조준선 위에 표적이 뜬다. 표적이 바깥 궤도면 누르고, 안쪽 궤도면 떼서 혜성으로 맞히면 레이저를 적에게 되돌려 보낸다.
    조준 시간은 혜성이 표적에 닿는 시간보다 항상 길게 잡아, 맞는 궤도에만 있으면 반드시 막을 수 있다(운이 아니라 조작). */
-const icR=q=>Rmin+(Rmax-Rmin)*q.f,IC_HIT=13; // IC_HIT: 표적 판정 반지름(혜성 반지름에 더함)
-/* 표적 위치 f: 0=안쪽 궤도, 1=바깥 궤도. 1-3까지는 바깥 궤도 위(연습), 그 뒤로는 두 궤도 사이 → 혜성이 지나가는 순간 누르거나 떼야 닿는다 */
-function icF(e){const d=Math.hypot(e.x-CX,e.y-CY)-e.rad*.85;if(e.type==='dart')return 1;let f=G.mode==='stage'&&!G.rift&&G.stg<=3?1:e.type==='ufo'?.5:rnd(.4,.62);if(d<Rmin+(Rmax-Rmin)*f+14*S)f=.36;return f;}
+const icR=q=>Rmin+(Rmax-Rmin)*q.f,IC_HIT=9; // IC_HIT: 표적 판정 반지름(혜성 반지름에 더함)
+/* 표적 위치 f: 0=안쪽 궤도, 1=바깥 궤도. 1-2까지는 바깥 궤도 위(연습), 그 뒤로는 두 궤도 사이 → 혜성이 지나가는 순간 누르거나 떼야 닿는다 */
+function icF(e){const d=Math.hypot(e.x-CX,e.y-CY)-e.rad*.85;const ez=G.mode==='stage'&&!G.rift&&G.stg<=2;if(e.type==='dart'){if(ez)return 1;if(!(G.t-(G.dlT||-9)<1.5))G.dl=G.r>(Rmin+Rmax)/2?0:1;G.dlT=G.t;return G.dl;}let f=ez?1:e.type==='ufo'?.5:rnd(.4,.62);if(d<Rmin+(Rmax-Rmin)*f+14*S)f=.36;return f;}
 const icLead=q=>q.f>.9||q.f<.1?0:-Math.log(1-(G.r>(Rmin+Rmax)/2?1-q.f:q.f))/7; // 누른 뒤 혜성이 표적 높이까지 가는 시간
 function icAim(e,k){k=k||'tm';let q=e.ic;const om=Math.max(1,G.S.om*(G.chill>0?.4:1)),a=Math.atan2(e.y-CY,e.x-CX),need0=((a-G.th)%TAU+TAU)%TAU/om;
  if(!q||G.t-q.t>.3||q.ok===2){let need=need0;if(need<.6)need+=TAU/om;
@@ -3829,7 +3829,7 @@ function icAim(e,k){k=k||'tm';let q=e.ic;const om=Math.max(1,G.S.om*(G.chill>0?.
   q=e.ic={t:G.t,s:G.t,f:icF(e),ok:0,T:Math.max(.1,e[k])};e.blk=null;G.icS=(G.icS||0)+1;if((save.icN||0)<2&&G.icS<=2)G.slowT=Math.max(G.slowT,.75);}
  q.t=G.t;q.left=e[k];q.hit=need0-icLead(q);if(q.ok||G.t-q.s<.16)return;
  const LR=icR(q),tx=CX+Math.cos(a)*LR,ty=CY+Math.sin(a)*LR,rr=IC_HIT*S;
- for(const b of G.bodies){const br=Math.min(b.rad,10*S)+rr,dx=b.x-tx,dy=b.y-ty;
+ {const b=G.bodies[0];if(!b)return;const br=Math.min(b.rad,10*S)+rr,dx=b.x-tx,dy=b.y-ty; // 혜성 본체만 반사(불꽃·전기 무기가 스친 것은 제외)
   if(dx*dx+dy*dy<br*br){q.ok=1;e.blk={x:b.x,y:b.y,rad:b.rad};e[k]=Math.min(e[k],.06);(G.icP=G.icP||[]).push({e,x:tx,y:ty,t:.1});return;}}}
 function icMiss(){G.icC=0;}
 function icUpd(dt){const L=G.icP;if(!L||!L.length)return;for(const p of L){p.t-=dt;if(p.t>0)continue;p.x0=1;const e=p.e;if(e.ic)e.ic.ok=2;
@@ -3867,7 +3867,7 @@ function icDraw(now){if(!G||G.state!=='play')return;let m=0,tip=null;ctx.save();
 function icTipDraw(){const tip=G.icTip;if(!tip||G.t-tip.t>.1||tip.ok)return;const mid=(Rmin+Rmax)/2;ctx.save();{const on1=tip.f>.9||tip.f<.1,hold=(tip.f>.5)!==(G.inv>0),ok=on1?(G.r>mid)===(tip.f>.5):tip.hit<.12,tx=T(on1?(hold?'ic_hold':'ic_rel'):'ic_time');let fz=15*S;ctx.font='800 '+fz+'px system-ui,sans-serif';const mw=W-64*S,w0=ctx.measureText(tx).width;if(w0>mw){fz*=mw/w0;ctx.font='800 '+fz+'px system-ui,sans-serif';}
   const tw=ctx.measureText(tx).width,pw=tw+36*S,ph=36*S,py=tip.dn?CY-Rmin-(Rmax-Rmin)*.58:Math.min(H-250*S,CY+Rmax+34*S);ctx.globalAlpha=1;ctx.fillStyle='rgba(6,12,32,.88)';ctx.strokeStyle=ok?'#5CFFE0':'#FFE14D';ctx.lineWidth=2*S;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(CX-pw/2,py-ph/2,pw,ph,ph/2);else ctx.rect(CX-pw/2,py-ph/2,pw,ph);ctx.fill();ctx.stroke();ctx.fillStyle=ok?'#C8FFF4':'#FFE2B8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx,CX,py+1*S);}
  ctx.restore();ctx.globalAlpha=1;}
-const icEarly=n=>G.mode==='stage'&&!G.rift&&G.stg<=5?1:n; // 첫 섹터에서는 레이저 한 방에 방어막 1칸만
+const icEarly=n=>G.mode==='stage'&&!G.rift&&G.stg<=4?1:n; // 첫 섹터에서는 레이저 한 방에 방어막 1칸만
 function lineBlock(e,pad){const ux=CX-e.x,uy=CY-e.y,l2=ux*ux+uy*uy||1;for(const b of G.bodies){const px=b.x-e.x,py=b.y-e.y,q=clamp((px*ux+py*uy)/l2,0,1),qx=px-ux*q,qy=py-uy*q;if(qx*qx+qy*qy<(b.rad+pad)*(b.rad+pad))return {x:b.x,y:b.y,rad:b.rad};}return null;}
 function bossBeam(e,dx,dy,n,ok){ // 조준선을 혜성(무기 본체)이 가로막으면 차단, 아니면 지구에 n 피해. 차단 여부를 돌려줌
  const hit=e.blk||lineBlock(e,12*S);e.blk=null;{const x1=e.x+dx*e.rad*1.6,y1=e.y+dy*e.rad*1.6,x2=hit?hit.x:CX,y2=hit?hit.y:CY;G.lasers.push({x1,y1,x2,y2,t:0,c:e.col,w:13,l:.5});G.lasers.push({x1,y1,x2,y2,t:0,c:'#FFE2C0',w:7,l:.38});G.lasers.push({x1,y1,x2,y2,t:0,c:'#FFFFFF',w:3,l:.3});
@@ -7485,7 +7485,7 @@ function setBgMode(){let c=null,k='';thReroll();const th=thCur();
  if(G.mode==='stage'&&th===0){c=SECTORS[stgSec(G.stg)].c;k='s'+stgSec(G.stg);}else if(G.mode==='dun'){c=DUN_BG;k='dun';}else if(G.mode==='hunt'){huntBk=huntI();c=huntH().bg;k='h'+huntBk;} // 배경을 고른 경우 캠페인에서도 그 배경 사용(기본 배경일 때만 섹터 색)
  k+='|'+th;if(k!==bgOvKey){bgOvKey=k;bgOverride=c;resize();}}
 function applyMode(){
- G.aid=0;G.icP=[];G.icC=0;G.icT=0;G.icS=0;G.lvM=1;G.crys=0;G.dgold=0;G.chronoT=0;G.wbolts=[];G.wd=null;G.cfx=[];G.finalBoss=false;G.escaped=false;
+ G.dlT=-9;G.aid=0;G.icP=[];G.icC=0;G.icT=0;G.icS=0;G.lvM=1;G.crys=0;G.dgold=0;G.chronoT=0;G.wbolts=[];G.wd=null;G.cfx=[];G.finalBoss=false;G.escaped=false;
  G.evT=undefined;G.shw=null;G.grav=null;G.flareT=0;G.evBan=null;G.sevN=0;G.mut=null;G.sevP=[];G.lbox=0;G.alarm=0;G.redT=0;G.neut=0;
  G.forms=[];G.fmT=4;G.bossEmp=null;G.sty='mixed';G.barrier=save.perm.barrier||0;{const ids=CMOD.filter(m=>m.id!=='slot'&&cmL(m.id)).map(m=>m.id);G.cfx=[];if(ids.length)setTimeout(()=>{if(G.state==='play'||G.state==='levelup')cfx({k:'boot',ids,y:H*.3,l:2.8});},2600);}G.aegisN=aegisN(cmL('aegis'));G.sfK=(l=>.03*Math.min(l,20)+.015*Math.max(0,l-20))(save.perm.slowf||0);G.pdcT=1;G.pdcFx=[];G.crRev=false;
  if(G.mode==='stage'){const n=G.stg=G.rift?(RIFT_T[G.rift-1].abs||riftBase()):runCfg.stg;G.dm=stgDm(n)*(G.rift?RIFT_T[G.rift-1].m:1);if(G.rift)G.mut=curMut().k;G.cwo=Math.min(22,Math.floor((n-1)*.9));G.stgWaves=stgWaves(n);G.wl=16;{const sx=!G.rift&&STGX[n];G.mix=sx?sx.mix:null;G.srule=sx?sx.rule:null;G.srT=12;}G.xpm=1.3/(1+(n-1)*.07); // 뒤 스테이지일수록 적 물량이 많아 경험치가 넘치므로(카드 선택이 너무 잦아짐) 경험치 배율을 점차 낮춤
