@@ -1,0 +1,120 @@
+<ko-KR>
+직접 막고 되돌려 보내는 새 전투!
+• 신규 정지 반사: 혜성이 일식 표적에 겹친 순간 누르거나 떼면, 그 자리에 멈춰 레이저를 되돌려 보내요
+• 돌격 편대는 한 번 멈추면 줄줄이 반사
+• 첫 스테이지는 배우기 쉽게, 1-5부터는 진짜 승부
+• 지면 다음 도전에 방어막·피해 보급
+• 레벨업 창이 절반으로 줄고 한 번에 더 강해져요
+</ko-KR>
+<en-US>
+Block it. Send it back!
+• New precision Reflect: an eclipse appears in the line of fire. Press or release right on it to stop your comet and send the laser back
+• Chain reflects against dash squads
+• Easier to learn at first, with the real challenge starting at 1-5
+• Lost a stage? Your next try gets extra shield and damage
+• Half as many level-up stops, each one stronger
+</en-US>
+<ja-JP>
+防いで、撃ち返す新バトル！
+• 新要素「停止反射」：彗星が日食の標的に重なった瞬間に押す・離すと、その場で止まりレーザーを跳ね返します
+• 突撃編隊の狙撃も連続で反射
+• 最初のステージは覚えやすく、1-5からが本当の勝負
+• 負けても次の挑戦でシールドとダメージを補給
+• レベルアップ画面が半分になり、1回の強化がより強力に
+</ja-JP>
+<zh-CN>
+挡住它，反射回去！
+• 全新定点反射：彗星与日食目标重合的瞬间按下或松开，彗星会停住并把激光弹回去
+• 可连续反射突击编队的瞄准
+• 最初的关卡更易上手，真正的挑战从1-5开始
+• 失败后，下次挑战获得额外护盾和伤害
+• 升级弹窗减半，每次强化更强
+</zh-CN>
+<zh-TW>
+擋住它，反射回去！
+• 全新定點反射：彗星與日食目標重合的瞬間按下或放開，彗星會停住並把雷射彈回去
+• 可連續反射突擊編隊的瞄準
+• 最初的關卡更易上手，真正的挑戰從1-5開始
+• 失敗後，下次挑戰獲得額外護盾和傷害
+• 升級視窗減半，每次強化更強
+</zh-TW>
+<es-419>
+¡Bloquéalo y devuélvelo!
+• Nuevo reflejo de precisión: un eclipse aparece en la línea de tiro. Pulsa o suelta justo encima para frenar el cometa y devolver el láser
+• Encadena reflejos contra escuadrones de embestida
+• Primeras etapas más fáciles de aprender; el verdadero reto empieza en la 1-5
+• Si pierdes, el próximo intento trae más escudo y daño
+• La mitad de pausas por subir de nivel, y cada mejora es más fuerte
+</es-419>
+<es-ES>
+¡Bloquéalo y devuélvelo!
+• Nuevo reflejo de precisión: un eclipse aparece en la línea de tiro. Pulsa o suelta justo encima para frenar el cometa y devolver el láser
+• Encadena reflejos contra escuadrones de embestida
+• Primeras etapas más fáciles de aprender; el verdadero reto empieza en la 1-5
+• Si pierdes, el próximo intento trae más escudo y daño
+• La mitad de pausas por subir de nivel, y cada mejora es más fuerte
+</es-ES>
+<pt-BR>
+Bloqueie e devolva!
+• Novo reflexo de precisão: um eclipse surge na linha de tiro. Toque ou solte bem em cima dele para parar o cometa e devolver o laser
+• Encadeie reflexos contra esquadrões de investida
+• Primeiras fases mais fáceis de aprender; o desafio de verdade começa na 1-5
+• Perdeu? A próxima tentativa vem com mais escudo e dano
+• Metade das pausas de nível, e cada melhoria é mais forte
+</pt-BR>
+<fr-FR>
+Bloquez et renvoyez !
+• Nouveau renvoi de précision : une éclipse apparaît sur la ligne de tir. Appuyez ou relâchez pile dessus pour stopper la comète et renvoyer le laser
+• Enchaînez les renvois contre les escadrons d’assaut
+• Débuts plus faciles à apprendre, vrai défi dès le niveau 1-5
+• Après une défaite, l’essai suivant offre plus de bouclier et de dégâts
+• Deux fois moins de pauses de niveau, avec des bonus plus forts
+</fr-FR>
+<de-DE>
+Blocken und zurückschicken!
+• Neu: präzises Reflektieren. Drücke oder lass genau auf der Sonnenfinsternis los, um deinen Kometen zu stoppen und den Laser zurückzuwerfen
+• Reflexionsketten gegen Sturmstaffeln
+• Leichterer Einstieg, echte Herausforderung ab 1-5
+• Nach einer Niederlage gibt es beim nächsten Versuch mehr Schild und Schaden
+• Nur halb so viele Level-up-Pausen, dafür stärkere Verbesserungen
+</de-DE>
+<ru-RU>
+Блокируйте и отражайте!
+• Новинка: точное отражение. Нажмите или отпустите точно на затмении, чтобы остановить комету и вернуть лазер врагу
+• Серии отражений против штурмовых звеньев
+• Первые уровни легче освоить, а настоящее испытание начинается с 1-5
+• После поражения следующая попытка даёт больше щита и урона
+• Вдвое меньше пауз при повышении уровня, а улучшения сильнее
+</ru-RU>
+<id>
+Tahan, lalu pantulkan!
+• Baru: Pantulan presisi. Gerhana muncul di garis tembak. Tekan atau lepas tepat di atasnya untuk menghentikan komet dan memantulkan laser
+• Pantulan beruntun melawan skuadron penyerbu
+• Stage awal lebih mudah dipelajari, tantangan sesungguhnya mulai di 1-5
+• Kalah? Percobaan berikutnya mendapat perisai dan damage tambahan
+• Jeda naik level berkurang setengah, tiap peningkatan lebih kuat
+</id>
+<th>
+บังแล้วสะท้อนกลับ!
+• ใหม่: หยุดแล้วสะท้อน กดหรือปล่อยตอนดาวหางทับเป้าสุริยุปราคาพอดี ดาวหางจะหยุดและส่งเลเซอร์กลับไป
+• สะท้อนต่อเนื่องใส่ฝูงบินพุ่งชนได้
+• ด่านแรก ๆ เรียนรู้ง่ายขึ้น ความท้าทายจริงเริ่มที่ 1-5
+• แพ้แล้วครั้งต่อไปได้โล่และความเสียหายเพิ่ม
+• หน้าต่างเลเวลอัปลดลงครึ่งหนึ่ง แต่แรงขึ้นต่อครั้ง
+</th>
+<vi>
+Chặn và phản lại!
+• Mới: Phản xạ chính xác. Nhấn hoặc thả đúng lúc sao chổi trùng với nhật thực để dừng lại và phản lại laser
+• Phản xạ liên hoàn trước phi đội lao tới
+• Các màn đầu dễ làm quen hơn, thử thách thật sự bắt đầu từ 1-5
+• Thua? Lần thử sau được thêm khiên và sát thương
+• Giảm nửa số lần dừng khi lên cấp, mỗi lần mạnh hơn
+</vi>
+<ar>
+اصدّها وأعدها إليهم!
+• جديد: انعكاس دقيق. اضغط أو ارفع إصبعك فوق الكسوف تمامًا لإيقاف المذنب وإعادة الليزر
+• انعكاسات متتالية ضد أسراب الهجوم
+• مراحل البداية أسهل في التعلم، والتحدي الحقيقي يبدأ من 1-5
+• بعد الخسارة تحصل المحاولة التالية على درع وضرر إضافيين
+• نصف توقفات رفع المستوى مع ترقيات أقوى
+</ar>
