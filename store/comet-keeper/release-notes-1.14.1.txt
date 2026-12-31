@@ -5,6 +5,7 @@
 • 정밀하게 디자인한 새 보스 8종과 새로운 적 8종
 • 모든 모드에서 강해지는 심연 유물
 • 100스테이지 이후 끝없이 이어지는 초월 구역
+• 게임 시작 직후의 끊김을 줄여 더 부드럽게
 </ko-KR>
 <en-US>
 A new expedition and an endless climb!
@@ -13,6 +14,7 @@ A new expedition and an endless climb!
 • 8 finely detailed new bosses and 8 new enemies
 • Abyss relics that power you up in every mode
 • Endless Transcend Zones after stage 100
+• Smoother start with less stutter
 </en-US>
 <ja-JP>
 新たな遠征と終わりなき挑戦！
@@ -21,6 +23,7 @@ A new expedition and an endless climb!
 • 緻密にデザインされた新ボス8体と新たな敵8種
 • 全モードで強くなる深淵の遺物
 • 100ステージ以降も続く超越宙域
+• 起動直後のカクつきを軽減
 </ja-JP>
 <zh-CN>
 全新远征与无尽挑战！
@@ -29,6 +32,7 @@ A new expedition and an endless climb!
 • 8名精心设计的新首领与8种新敌人
 • 在所有模式中生效的深渊遗物
 • 100关之后无尽延续的超越星域
+• 减少启动后的卡顿，更加流畅
 </zh-CN>
 <zh-TW>
 全新遠征與無盡挑戰！
@@ -37,6 +41,7 @@ A new expedition and an endless climb!
 • 8名精心設計的新首領與8種新敵人
 • 在所有模式中生效的深淵遺物
 • 100關之後無盡延續的超越星域
+• 減少啟動後的卡頓，更加流暢
 </zh-TW>
 <es-419>
 ¡Nueva expedición y un reto sin fin!
@@ -45,6 +50,7 @@ A new expedition and an endless climb!
 • 8 jefes nuevos muy detallados y 8 enemigos nuevos
 • Reliquias que te fortalecen en todos los modos
 • Zonas trascendentes sin fin tras la etapa 100
+• Inicio más fluido, con menos tirones
 </es-419>
 <es-ES>
 ¡Nueva expedición y un reto sin fin!
@@ -53,6 +59,7 @@ A new expedition and an endless climb!
 • 8 jefes nuevos muy detallados y 8 enemigos nuevos
 • Reliquias que te fortalecen en todos los modos
 • Zonas trascendentes sin fin tras la etapa 100
+• Inicio más fluido, con menos tirones
 </es-ES>
 <pt-BR>
 Nova expedição e um desafio sem fim!
@@ -61,6 +68,7 @@ Nova expedição e um desafio sem fim!
 • 8 chefes novos cheios de detalhes e 8 inimigos novos
 • Relíquias que fortalecem você em todos os modos
 • Zonas transcendentes sem fim após a fase 100
+• Início mais fluido, com menos travadas
 </pt-BR>
 <fr-FR>
 Nouvelle expédition et défi sans fin !
@@ -69,6 +77,7 @@ Nouvelle expédition et défi sans fin !
 • 8 nouveaux boss très détaillés et 8 nouveaux ennemis
 • Des reliques actives dans tous les modes
 • Zones transcendantes infinies après le niveau 100
+• Démarrage plus fluide, avec moins de saccades
 </fr-FR>
 <de-DE>
 Neue Expedition, endlose Herausforderung!
@@ -77,6 +86,7 @@ Neue Expedition, endlose Herausforderung!
 • 8 neue, detailreiche Bosse und 8 neue Feinde
 • Relikte, die dich in allen Modi stärken
 • Endlose Transzendenz-Zonen nach Level 100
+• Flüssigerer Start mit weniger Rucklern
 </de-DE>
 <ru-RU>
 Новая экспедиция и бесконечный путь!
@@ -85,6 +95,7 @@ Neue Expedition, endlose Herausforderung!
 • 8 новых детально проработанных боссов и 8 новых врагов
 • Реликвии, усиливающие во всех режимах
 • Бесконечные запредельные зоны после уровня 100
+• Более плавный запуск, меньше подтормаживаний
 </ru-RU>
 <id>
 Ekspedisi baru dan tantangan tanpa akhir!
@@ -93,6 +104,7 @@ Ekspedisi baru dan tantangan tanpa akhir!
 • 8 bos baru yang sangat detail dan 8 musuh baru
 • Relik yang memperkuatmu di semua mode
 • Zona Transenden tanpa akhir setelah stage 100
+• Awal permainan lebih lancar, patah-patah berkurang
 </id>
 <th>
 การสำรวจใหม่และความท้าทายไร้ที่สิ้นสุด!
@@ -101,6 +113,7 @@ Ekspedisi baru dan tantangan tanpa akhir!
 • บอสใหม่ 8 ตัวดีไซน์ละเอียดและศัตรูใหม่ 8 ชนิด
 • โบราณวัตถุที่เสริมพลังในทุกโหมด
 • เขตเหนือขีดจำกัดไร้ที่สิ้นสุดหลังด่าน 100
+• เริ่มเกมลื่นขึ้น กระตุกน้อยลง
 </th>
 <vi>
 Cuộc viễn chinh mới, thử thách vô tận!
@@ -109,6 +122,7 @@ Cuộc viễn chinh mới, thử thách vô tận!
 • 8 trùm mới thiết kế tỉ mỉ và 8 kẻ địch mới
 • Di vật giúp bạn mạnh hơn ở mọi chế độ
 • Vùng siêu việt vô tận sau màn 100
+• Khởi động mượt hơn, ít giật hơn
 </vi>
 <ar>
 رحلة جديدة وتحدٍّ بلا نهاية!
@@ -117,4 +131,5 @@ Cuộc viễn chinh mới, thử thách vô tận!
 • 8 زعماء جدد بتصميم دقيق و8 أعداء جدد
 • آثار تقوّيك في كل الأنماط
 • مناطق تسامٍ لا نهائية بعد المرحلة 100
+• بداية أكثر سلاسة وتقطيع أقل
 </ar>
