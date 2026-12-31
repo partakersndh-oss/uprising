@@ -1,0 +1,120 @@
+<ko-KR>
+일식 심연이 더 알기 쉬워졌어요!
+• 방마다 목표와 방법을 그림으로 안내
+• 전투 중 목표, 진행도, 남은 시간을 항상 표시
+• 입장 화면에서 클리어 방법과 실패 조건 확인
+• 메인 화면에 심연 이름과 남은 입장 횟수 표시
+• 방 번호 오류와 출석 카드 겹침 수정
+</ko-KR>
+<en-US>
+The Eclipse Abyss is now easier to understand!
+• Picture guides show the goal and tips for each room
+• Goal, progress and time left always visible in battle
+• See how to clear and how you fail before you enter
+• Abyss name and entries left shown on the main screen
+• Fixed the room counter and an overlapping check-in card
+</en-US>
+<ja-JP>
+「日食の深淵」がもっと分かりやすく！
+• 部屋ごとの目標と方法を図で案内
+• 戦闘中は目標・進行度・残り時間を常に表示
+• 入場画面でクリア方法と失敗条件を確認
+• メイン画面に深淵の名前と残り入場回数を表示
+• 部屋番号の誤表示と出席カードの重なりを修正
+</ja-JP>
+<zh-CN>
+“日食深渊”现在更容易上手！
+• 用图示说明每个房间的目标与方法
+• 战斗中始终显示目标、进度与剩余时间
+• 入场前可查看通关方法与失败条件
+• 主界面显示深渊名称与剩余次数
+• 修复房间编号错误与签到卡片重叠
+</zh-CN>
+<zh-TW>
+「日食深淵」現在更容易上手！
+• 以圖示說明每個房間的目標與方法
+• 戰鬥中始終顯示目標、進度與剩餘時間
+• 入場前可查看通關方法與失敗條件
+• 主畫面顯示深淵名稱與剩餘次數
+• 修正房間編號錯誤與簽到卡片重疊
+</zh-TW>
+<es-419>
+¡El Abismo del Eclipse ahora es más fácil de entender!
+• Guías ilustradas con el objetivo y consejos de cada sala
+• Objetivo, progreso y tiempo restante siempre visibles
+• Consulta cómo superarlo y cómo se pierde antes de entrar
+• Nombre del Abismo y entradas restantes en la pantalla principal
+• Corregidos el número de sala y la tarjeta de asistencia superpuesta
+</es-419>
+<es-ES>
+¡El Abismo del Eclipse ahora es más fácil de entender!
+• Guías ilustradas con el objetivo y consejos de cada sala
+• Objetivo, progreso y tiempo restante siempre visibles
+• Consulta cómo superarlo y cómo se pierde antes de entrar
+• Nombre del Abismo y entradas restantes en la pantalla principal
+• Corregidos el número de sala y la tarjeta de asistencia superpuesta
+</es-ES>
+<pt-BR>
+O Abismo do Eclipse ficou mais fácil de entender!
+• Guias ilustrados com o objetivo e dicas de cada sala
+• Objetivo, progresso e tempo restante sempre visíveis
+• Veja como concluir e como se perde antes de entrar
+• Nome do Abismo e entradas restantes na tela principal
+• Corrigidos o número da sala e o cartão de presença sobreposto
+</pt-BR>
+<fr-FR>
+L’Abîme de l’Éclipse est maintenant plus clair !
+• Guides illustrés avec l’objectif et des conseils pour chaque salle
+• Objectif, progression et temps restant toujours visibles
+• Conditions de victoire et d’échec affichées avant d’entrer
+• Nom de l’Abîme et entrées restantes sur l’écran principal
+• Correction du numéro de salle et de la carte de présence superposée
+</fr-FR>
+<de-DE>
+Der Finsternis-Abgrund ist jetzt leichter zu verstehen!
+• Bildhilfen mit Ziel und Tipps für jeden Raum
+• Ziel, Fortschritt und Restzeit im Kampf immer sichtbar
+• Vor dem Start siehst du, wie du gewinnst und verlierst
+• Name und übrige Eintritte auf dem Hauptbildschirm
+• Raumnummer und überlappende Anwesenheitskarte korrigiert
+</de-DE>
+<ru-RU>
+Бездна Затмения стала понятнее!
+• Подсказки с картинками: цель и советы для каждого зала
+• Цель, прогресс и оставшееся время всегда видны в бою
+• Условия победы и поражения показаны перед входом
+• Название Бездны и число попыток на главном экране
+• Исправлены номер зала и наложение карточки ежедневного входа
+</ru-RU>
+<id>
+Jurang Gerhana kini lebih mudah dipahami!
+• Panduan bergambar berisi target dan cara di tiap ruang
+• Target, progres, dan sisa waktu selalu terlihat saat bertarung
+• Lihat cara menang dan syarat kalah sebelum masuk
+• Nama Jurang dan sisa kesempatan tampil di layar utama
+• Perbaikan nomor ruang dan kartu absen yang bertumpuk
+</id>
+<th>
+ห้วงสุริยคราสเข้าใจง่ายขึ้นแล้ว!
+• ภาพแนะนำเป้าหมายและวิธีของแต่ละห้อง
+• แสดงเป้าหมาย ความคืบหน้า และเวลาที่เหลือตลอดการต่อสู้
+• ดูวิธีผ่านและเงื่อนไขแพ้ก่อนเข้า
+• แสดงชื่อห้วงสุริยคราสและจำนวนครั้งที่เหลือบนหน้าหลัก
+• แก้หมายเลขห้องผิดและการ์ดเช็กอินที่ซ้อนทับ
+</th>
+<vi>
+Vực Nhật Thực giờ dễ hiểu hơn!
+• Hướng dẫn bằng hình về mục tiêu và cách làm ở mỗi phòng
+• Luôn hiển thị mục tiêu, tiến độ và thời gian còn lại khi chiến đấu
+• Xem cách vượt qua và điều kiện thua trước khi vào
+• Tên Vực và số lượt còn lại hiện ở màn hình chính
+• Sửa lỗi số phòng và thẻ điểm danh bị chồng lên
+</vi>
+<ar>
+أصبحت هاوية الكسوف أسهل فهمًا!
+• إرشادات مصورة توضح هدف كل غرفة وطريقتها
+• الهدف والتقدم والوقت المتبقي ظاهرة دائمًا أثناء القتال
+• اعرف طريقة الفوز وشروط الخسارة قبل الدخول
+• اسم الهاوية وعدد مرات الدخول المتبقية في الشاشة الرئيسية
+• إصلاح رقم الغرفة وتداخل بطاقة الحضور
+</ar>
