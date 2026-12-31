@@ -66,7 +66,7 @@ const langApply = () => {
   } catch (e) {
   }
 };
-CFG.ver = "11.23";
+CFG.ver = "11.24";
 CFG.coinK = 1 / 3;
 const coinK = (v) => Math.max(1, Math.round(v * CFG.coinK));
 CFG.idle = { delay: 0.9, ramp: 1.4, base: 0.4, hp: 0.036, back: 0.03, esc: 0.02, escMax: 0.2, grow: 2 };
@@ -2845,6 +2845,8 @@ function frRay(c, f, M, L2, col, rnd2, lw, ol, glow) {
     }
   }
 }
+/* 몸을 돌릴 때는 가로만 줄므로(scale x) 세로까지 보고 잼. 가로만 재면 돌 때마다 다른 크기의 그림을 새로 만들게 됨 */
+const mScale = (m) => Math.max(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d));
 function frSprite(f, M, px) {
   const b = px <= 44 ? 52 : px <= 96 ? 104 : px <= 300 ? 220 : 400, key = f.id + "|" + b + "|" + (typeof QL === "undefined" ? 1 : QL.q);
   let s = FR.cache.get(key);
@@ -2888,7 +2890,7 @@ function fbCv(o, W, H) {
   x.setTransform(1, 0, 0, 1, 0, 0);
   x.globalAlpha = 1;
   x.globalCompositeOperation = "source-over";
-  x.clearRect(0, 0, o.width, o.height);
+  x.clearRect(0, 0, W + 2, H + 2);
   return o;
 }
 /* img(sw×sh)는 물고기 좌표로 dx,dy,dw,dh 자리에 놓일 그림. 가운데 줄을 척추 곡선으로 굽히고, 칸마다 매끈하게 늘려 붙임 */
@@ -3038,7 +3040,7 @@ function fightBend(R, FM, dtv, mode, spd, mass) {   // 싸움 단계 → 휨 목
 }
 function drawFishR(c, f, L2, t2, o, M) {
   o = o || {};
-  const m = c.getTransform ? c.getTransform() : { a: 1, b: 0 }, px = L2 * Math.hypot(m.a, m.b), S0 = frSprite(f, M, px), S2 = o.sil ? frSil(S0) : S0, k = L2 / S2.L, W = S2.W * k, H = S2.H * k;
+  const m = c.getTransform ? c.getTransform() : { a: 1, b: 0, c: 0, d: 1 }, px = L2 * mScale(m), S0 = frSprite(f, M, px), S2 = o.sil ? frSil(S0) : S0, k = L2 / S2.L, W = S2.W * k, H = S2.H * k;
   const wav = (o.wav === void 0 ? 1 : o.wav) * (typeof FISH_WAV !== "undefined" && FISH_WAV !== 1 ? Math.max(0.45, Math.min(2.3, FISH_WAV)) : 1), tn = typeof FISH_TURN !== "undefined" ? Math.max(-1, Math.min(1, FISH_TURN)) : 0;
   if (FB.on === 1) {
     FB.on = 2;
@@ -3946,7 +3948,7 @@ function drawShadowFish(c, f, L2, t2, o) {
   const br = 1 + Math.sin(t2 * 2.6) * 0.02;
   c.scale(br, 1 / br);
   {
-    const m = c.getTransform(), want = L2 * Math.max(0.2, Math.min(1.5, Math.hypot(m.a, m.b))), px = Math.min(280, Math.max(24, Math.pow(1.4, Math.ceil(Math.log(want) / Math.log(1.4))))), sc = px / L2, NF = 8, wq = QL.q >= 2 ? wav < 0.62 ? 0.35 : wav < 0.95 ? 0.75 : wav < 1.5 ? 1.15 : 1.9 : wav < 0.75 ? 0.4 : wav < 1.5 ? 1.1 : 1.9, side = Math.ceil(px * 1.5) + 6, ft0 = typeof FISH_TURN !== "undefined" ? FISH_TURN : 0, ft = Math.round(ft0 * 2) / 2;
+    const m = c.getTransform(), want = L2 * Math.max(0.2, Math.min(1.5, mScale(m))), px = Math.min(280, Math.max(24, Math.pow(1.4, Math.ceil(Math.log(want) / Math.log(1.4))))), sc = px / L2, NF = 8, wq = QL.q >= 2 ? wav < 0.62 ? 0.35 : wav < 0.95 ? 0.75 : wav < 1.5 ? 1.15 : 1.9 : wav < 0.75 ? 0.4 : wav < 1.5 ? 1.1 : 1.9, side = Math.ceil(px * 1.5) + 6, ft0 = typeof FISH_TURN !== "undefined" ? FISH_TURN : 0, ft = Math.round(ft0 * 2) / 2;
     const PER = TAU / 7, fr = Math.floor((t2 % PER + PER) % PER / PER * NF) % NF, tk = (fr + 0.5) / NF * PER;
     const key = f.id + "|" + Math.round(px) + "|" + wq + "|" + ft + "|" + fr;
     let e = SHC.map.get(key);
@@ -7166,14 +7168,15 @@ function drawCatBoatBase(c, x, wy, s, t2, boat, hat, P) {
     fg.addColorStop(1, rgba(col, 0));
     c.save();
     c.fillStyle = fg;
-    for (let xx = x - span; xx < x + span; xx += 4) {
-      const e = 1 - Math.abs(xx + 2 - x) / span, a = e < 0.3 ? e / 0.3 : 1;
+    const dx = QL.q >= 2 ? 4 : 8;
+    for (let xx = x - span; xx < x + span; xx += dx) {
+      const e = 1 - Math.abs(xx + dx / 2 - x) / span, a = e < 0.3 ? e / 0.3 : 1;
       c.globalAlpha = a * a * (3 - 2 * a);
-      const y0 = wy + waveH(xx, t2) + 1.5, y1 = wy + waveH(xx + 4, t2) + 1.5;
+      const y0 = wy + waveH(xx, t2) + 1.5, y1 = wy + waveH(xx + dx, t2) + 1.5;
       c.beginPath();
       c.moveTo(xx, y0);
-      c.lineTo(xx + 4.6, y1);
-      c.lineTo(xx + 4.6, wy + 46 * s);
+      c.lineTo(xx + dx + 0.6, y1);
+      c.lineTo(xx + dx + 0.6, wy + 46 * s);
       c.lineTo(xx, wy + 46 * s);
       c.closePath();
       c.fill();
@@ -9672,12 +9675,16 @@ function ambientFish(wy, dt) {
   if (homeFish.si !== S.si) {
     homeFish.length = 0;
     homeFish.si = S.si;
+    homeFish.on = 1;
     sp.fish.forEach((f, i) => {
       if ((f.fl.includes("boss") || f.fl.includes("hidden")) && !S.caught[f.id]) return;
       homeFish.push({ f, x: Math.random() * VW, yr: i / sp.fish.length, v: (12 + Math.random() * 18) * (Math.random() < 0.5 ? -1 : 1), ph: Math.random() * 6 });
     });
   }
-  for (const h of homeFish) {
+  if (homeFish.on < homeFish.length) homeFish.on += 0.34;   // 한꺼번에 그림을 만들면 멈칫하므로 세 장면에 한 마리씩 나타남
+  for (let i = 0; i < homeFish.on && i < homeFish.length; i++) {
+    const h = homeFish[i];
+    h.al = Math.min(1, (h.al || 0) + dt * 2.5);
     if (Math.random() < dt * 0.06) h.v = -h.v;
     if (h.slow > 0) h.slow -= dt;
     else if (Math.random() < dt * 0.1) h.slow = 1 + Math.random();
@@ -9692,6 +9699,7 @@ function ambientFish(wy, dt) {
     h.tv = h.tv === void 0 ? Math.sign(h.v) : h.tv + (Math.sign(h.v) - h.tv) * Math.min(1, dt * 6);
     const known = S.caught[h.f.id], y = wy + 60 + h.yr * Math.max(80, VH - wy - 230) + Math.sin(h.ph) * 6;
     cx.save();
+    cx.globalAlpha = Math.max(0.02, h.al);
     cx.translate(h.x, y);
     cx.rotate(Math.cos(h.ph * 1.3) * 0.07 * Math.sign(h.tv));
     cx.scale(Math.abs(h.tv) < 0.16 ? h.tv < 0 ? -0.16 : 0.16 : h.tv, 1);
@@ -10680,7 +10688,7 @@ function handleEv(e, c) {
 function bossBannerBase(f) {
   const B = BOSS[f.id], d = document.createElement("div");
   d.className = "cut";
-  d.innerHTML = '<div class="cutBg"></div><div class="cutLines"></div><div class="cutBar t"></div><div class="cutBar b"></div><div class="cutFlash"></div><div class="cutCat"><canvas width="300" height="360"></canvas></div><div class="cutBoss"><img src="' + fishURL(f, false, 420) + '"></div><div class="cutVS">VS</div><div class="cutTag">' + t("bossVS") + " · " + nm(SPOTS[f.spot].nm) + '</div><div class="cutName"><small>' + nm(B.title) + "</small><b>" + nm(f.nm) + '</b></div><div class="cutSk">' + B.sk.map((k) => "<span>" + nm(SKILL[k].nm) + "</span>").join("") + "</div>";
+  d.innerHTML = '<div class="cutBg"></div><div class="cutLines"></div><div class="cutBar t"></div><div class="cutBar b"></div><div class="cutFlash"></div><div class="cutCat"><canvas width="300" height="360"></canvas></div><div class="cutBoss"><img></div><div class="cutVS">VS</div><div class="cutTag">' + t("bossVS") + " · " + nm(SPOTS[f.spot].nm) + '</div><div class="cutName"><small>' + nm(B.title) + "</small><b>" + nm(f.nm) + '</b></div><div class="cutSk">' + B.sk.map((k) => "<span>" + nm(SKILL[k].nm) + "</span>").join("") + "</div>";
   $("#app").appendChild(d);
   liveFish(d, f);
   const cv2 = d.querySelector("canvas"), c2 = cv2.getContext("2d");
@@ -10708,7 +10716,7 @@ function bossBannerBase(f) {
 function rageCutBase(f) {
   const d = document.createElement("div");
   d.className = "cut rage";
-  d.innerHTML = '<div class="cutBg"></div><div class="cutLines"></div><div class="cutBoss"><img src="' + fishURL(f, false, 360) + '"></div><div class="cutName"><b>' + t("rageT") + "</b><small>" + t("rageD") + "</small></div>";
+  d.innerHTML = '<div class="cutBg"></div><div class="cutLines"></div><div class="cutBoss"><img></div><div class="cutName"><b>' + t("rageT") + "</b><small>" + t("rageD") + "</small></div>";
   $("#app").appendChild(d);
   liveFish(d, f, { rage: 1 });
   G.intro = 1.4;
@@ -11348,36 +11356,56 @@ function biteUI(c, hx, hy) {
     cx.stroke();
   }
 }
+/* v11.24: 싸우는 동안 보이는 동그란 고양이 화면. 한 장으로 보관하고 두(낮음 세) 장면에 한 번만 다시 그림 */
+const INS = { cv: null, g: null, n: 0, key: "" };
+function insetPaint(pose, r, x0, y0) {
+  const c = INS.g;
+  c.save();
+  c.beginPath();
+  c.arc(x0, y0, r, 0, TAU);
+  c.clip();
+  const sp = SPOTS[S.si], tm = timeNow(), wy = y0 + r * 0.46;
+  skyGrad(c, VW, wy, sp, tm);
+  c.fillStyle = sp.w[0];
+  c.fillRect(x0 - r, wy, r * 2, r * 2);
+  c.save();
+  c.translate(x0 - r * 0.15, 0);
+  const sc = r / 110;
+  const res = drawCatBoat(c, 0, wy, sc * 1.08, T, S.boat, S.hat, pose);
+  c.restore();
+  if (res.tip) {
+    c.strokeStyle = "rgba(255,255,255,.95)";
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(res.tip[0] + x0 - r * 0.15, res.tip[1]);
+    c.lineTo(x0 + r, y0 + r);
+    c.stroke();
+  }
+  c.fillStyle = "rgba(255,255,255,.35)";
+  c.beginPath();
+  for (let x = x0 - r; x <= x0 + r; x += 4) c.lineTo(x, wy + Math.sin(x * 0.2 + T * 3) * 1.5);
+  c.lineTo(x0 + r, wy + 4);
+  c.lineTo(x0 - r, wy + 4);
+  c.fill();
+  c.restore();
+}
 function drawInset(pose) {
   const r = Math.min(62, VW * 0.162), x0 = VW - r - 10, y0 = 166 + r;
-  cx.save();
-  cx.beginPath();
-  cx.arc(x0, y0, r, 0, TAU);
-  cx.clip();
-  const sp = SPOTS[S.si], tm = timeNow(), wy = y0 + r * 0.46;
-  skyGrad(cx, VW, wy, sp, tm);
-  cx.fillStyle = sp.w[0];
-  cx.fillRect(x0 - r, wy, r * 2, r * 2);
-  cx.save();
-  cx.translate(x0 - r * 0.15, 0);
-  const sc = r / 110;
-  const res = drawCatBoat(cx, 0, wy, sc * 1.08, T, S.boat, S.hat, pose);
-  cx.restore();
-  if (res.tip) {
-    cx.strokeStyle = "rgba(255,255,255,.95)";
-    cx.lineWidth = 1.4;
-    cx.beginPath();
-    cx.moveTo(res.tip[0] + x0 - r * 0.15, res.tip[1]);
-    cx.lineTo(x0 + r, y0 + r);
-    cx.stroke();
+  const side = Math.ceil((r * 2 + 4) * DPR), key = side + "|" + S.si + "|" + x0;
+  if (!INS.cv) {
+    INS.cv = document.createElement("canvas");
+    INS.g = INS.cv.getContext("2d");
   }
-  cx.fillStyle = "rgba(255,255,255,.35)";
-  cx.beginPath();
-  for (let x = x0 - r; x <= x0 + r; x += 4) cx.lineTo(x, wy + Math.sin(x * 0.2 + T * 3) * 1.5);
-  cx.lineTo(x0 + r, wy + 4);
-  cx.lineTo(x0 - r, wy + 4);
-  cx.fill();
-  cx.restore();
+  if (INS.key !== key || ++INS.n >= (QL.q > 0 ? 2 : 3)) {
+    if (INS.cv.width !== side) INS.cv.width = INS.cv.height = side;
+    INS.key = key;
+    INS.n = 0;
+    INS.g.setTransform(1, 0, 0, 1, 0, 0);
+    INS.g.clearRect(0, 0, side, side);
+    INS.g.setTransform(DPR, 0, 0, DPR, (r + 2 - x0) * DPR, (r + 2 - y0) * DPR);
+    insetPaint(pose, r, x0, y0);
+  }
+  cx.drawImage(INS.cv, x0 - r - 2, y0 - r - 2, side / DPR, side / DPR);
   cx.beginPath();
   cx.arc(x0, y0, r, 0, TAU);
   cx.lineWidth = 4;
@@ -11884,13 +11912,17 @@ function reelUI(c) {
   const R = c.reel, hideN = R.fx.ink > 0 || R.fx.mud > 0;
   let PX = 14, PW = VW - 28, PY = VH - 8 - 146, PH = 146;
   try {
-    const el = document.getElementById("rpad"), cr = cv.getBoundingClientRect();
-    if (el && cr.width) {
-      const r = el.getBoundingClientRect(), k = VW / cr.width;
-      PX = (r.left - cr.left) * k;
-      PW = r.width * k;
-      PY = (r.top - cr.top) * k;
-      PH = r.height * k;
+    if (R.box && R.box.vw === VW && R.box.vh === VH && ++R.box.n < 20) ({ PX, PW, PY, PH } = R.box);
+    else {   // 자리 재기는 화면 배치를 다시 계산하게 하므로 스무 장면에 한 번만
+      const el = document.getElementById("rpad"), cr = cv.getBoundingClientRect();
+      if (el && cr.width) {
+        const r = el.getBoundingClientRect(), k = VW / cr.width;
+        PX = (r.left - cr.left) * k;
+        PW = r.width * k;
+        PY = (r.top - cr.top) * k;
+        PH = r.height * k;
+        R.box = { PX, PW, PY, PH, vw: VW, vh: VH, n: 0 };
+      }
     }
   } catch (e) {
   }
@@ -13397,7 +13429,7 @@ var SHARKF = { id: "shark_npc", sh: "shark", col: ["#4a5568", "#c8d0dc", "#3a425
 function hiddenCut(f, then) {
   const d = document.createElement("div");
   d.className = "cut hid";
-  d.innerHTML = '<div class="cutBg"></div><div class="cutLines"></div><div class="cutFlash"></div><div class="hidRays"></div><div class="cutBoss hidF"><img src="' + fishURL(f, false, 420) + '"></div><div class="cutTag">' + t("hidT") + '</div><div class="cutName"><small>' + t("hidGot") + "</small><b>" + nm(f.nm) + '</b></div><p class="hidLore">' + nm(HID_LORE[f.id] || ["", ""]) + "</p>";
+  d.innerHTML = '<div class="cutBg"></div><div class="cutLines"></div><div class="cutFlash"></div><div class="hidRays"></div><div class="cutBoss hidF"><img></div><div class="cutTag">' + t("hidT") + '</div><div class="cutName"><small>' + t("hidGot") + "</small><b>" + nm(f.nm) + '</b></div><p class="hidLore">' + nm(HID_LORE[f.id] || ["", ""]) + "</p>";
   $("#app").appendChild(d);
   liveFish(d, f);
   SFX.legend();
@@ -19416,7 +19448,7 @@ function drawCatBoat(c, x, wy, s, t2, boat, hat, P) {
   } catch (e) {
     main = false;
   }
-  if (main && c === cx && CA.frame !== fr) {
+  if (main && boatLive(c) && CA.frame !== fr) {
     CA.frame = fr;
     try {
       catAnim(P, scene === "home");
@@ -19836,7 +19868,7 @@ Object.assign(L, { boatDeco: ["배 꾸미기", "Boat styling"], bLook: ["겉모�
 const PAINTS = [{ id: "", price: 0, c: "#c8d4e2" }, { id: "sky", price: 2e3, c: "#3fa0ff" }, { id: "mint", price: 2e3, c: "#2fc8a0" }, { id: "pink", price: 4e3, c: "#ff6fb0" }, { id: "violet", price: 6e3, c: "#9a6af0" }, { id: "red", price: 8e3, c: "#f04a4a" }, { id: "night", price: 12e3, c: "#3a4a7a" }, { id: "goldp", price: 3e4, c: "#f0b020" }];
 const FLAGS = [{ id: "", price: 0 }, { id: "fish", price: 500, c: "#5aa8f0" }, { id: "star", price: 1500, c: "#ffd23f" }, { id: "heart", price: 3e3, c: "#ff6b8a" }, { id: "paw", price: 5e3, c: "#7ad08a" }, { id: "crown", price: 2e4, c: "#c84ae0" }];
 let BOAT_FX = null;
-const BOFF = { key: "", cv: null, tv: null };
+const BOFF = { key: "", cv: null, tv: null, w: 780, h: 540, x: 404, y: 362 };   // 가장 긴 배(은하 · 거북)와 노까지 들어가는 크기
 function flagEmblem(c, k, x, y, r) {
   c.fillStyle = "#fff";
   c.strokeStyle = INK;
@@ -19945,61 +19977,59 @@ function boatFlag(c, id, t2, k) {
   c.stroke();
   flagEmblem(c, F2.id, px + 10, py - h + 10.5 + w1 * 0.5, 4.2);
 }
-function drawBoat2V21(c, x, y, s, t2, id, ang) {
-  const FX = BOAT_FX, paint = FX && FX.paint;
-  if (!paint) {
-    drawBoat2Base(c, x, y, s, t2, id, ang);
-    c.save();
-    c.translate(x, y);
-    c.rotate(ang || 0);
-    c.scale(s, s);
-    c.lineJoin = "round";
-    c.lineCap = "round";
-    try {
-      if (FX && FX.flag) boatFlag(c, id, t2, FX.flag);
-    } catch (e) {
-    }
-    c.restore();
-    return;
-  }
-  const key = id + "|" + paint.id + "|" + t2;
+/* v11.24: 배 본체는 한 장면에 세 번(비친 모습 · 본체 · 앞 난간) 쓰이므로 한 장으로 보관하고 화질에 따라 초당 20 · 12 · 8번만 다시 그림. 흔들림과 기울기는 매 장면 그대로 */
+const boatLive = (c) => c === cx || c === INS.g;
+function boatBody(id, FX, t2, live) {
+  const paint = FX && FX.paint, hz = QL.q >= 2 ? 20 : QL.q === 1 ? 12 : 8, tq = live ? Math.floor((t2 || 0) * hz) / hz : t2 || 0, key = [id, paint ? paint.id : "", FX ? FX.name : "", timeNow() === 2, S.set.lang, tq].join("|");
   if (!BOFF.cv) {
+    BOFF.key = "";
     BOFF.cv = document.createElement("canvas");
+    BOFF.cv.width = BOFF.w;
+    BOFF.cv.height = BOFF.h;
+  }
+  if (BOFF.key === key) return BOFF.cv;
+  BOFF.key = key;
+  const oc = BOFF.cv.getContext("2d");
+  oc.setTransform(1, 0, 0, 1, 0, 0);
+  oc.globalCompositeOperation = "source-over";
+  oc.globalAlpha = 1;
+  oc.clearRect(0, 0, BOFF.w, BOFF.h);
+  drawBoat2Base(oc, BOFF.x, BOFF.y, 2, tq, id, 0);
+  if (!paint) return BOFF.cv;
+  if (!BOFF.tv) {
     BOFF.tv = document.createElement("canvas");
-    BOFF.cv.width = BOFF.tv.width = 620;
-    BOFF.cv.height = BOFF.tv.height = 500;
+    BOFF.tv.width = BOFF.w;
+    BOFF.tv.height = BOFF.h;
   }
-  if (BOFF.key !== key) {
-    BOFF.key = key;
-    const oc = BOFF.cv.getContext("2d"), tc = BOFF.tv.getContext("2d");
-    oc.setTransform(1, 0, 0, 1, 0, 0);
-    oc.globalCompositeOperation = "source-over";
-    oc.globalAlpha = 1;
-    oc.clearRect(0, 0, 620, 500);
-    drawBoat2Base(oc, 290, 400, 2, t2, id, 0);
-    tc.setTransform(1, 0, 0, 1, 0, 0);
-    tc.globalCompositeOperation = "source-over";
-    tc.clearRect(0, 0, 620, 500);
-    tc.drawImage(BOFF.cv, 0, 0);
-    tc.globalCompositeOperation = "source-in";
-    tc.fillStyle = paint.c;
-    tc.fillRect(0, 0, 620, 500);
-    oc.globalCompositeOperation = "color";
-    oc.globalAlpha = 0.82;
-    oc.drawImage(BOFF.tv, 0, 0);
-    oc.globalCompositeOperation = "source-over";
-    oc.globalAlpha = 1;
-  }
+  const tc = BOFF.tv.getContext("2d");
+  tc.setTransform(1, 0, 0, 1, 0, 0);
+  tc.globalCompositeOperation = "source-over";
+  tc.clearRect(0, 0, BOFF.w, BOFF.h);
+  tc.drawImage(BOFF.cv, 0, 0);
+  tc.globalCompositeOperation = "source-in";
+  tc.fillStyle = paint.c;
+  tc.fillRect(0, 0, BOFF.w, BOFF.h);
+  oc.globalCompositeOperation = "color";
+  oc.globalAlpha = 0.82;
+  oc.drawImage(BOFF.tv, 0, 0);
+  oc.globalCompositeOperation = "source-over";
+  oc.globalAlpha = 1;
+  return BOFF.cv;
+}
+function drawBoat2V21(c, x, y, s, t2, id, ang) {
+  const FX = BOAT_FX, live = boatLive(c), keep = live && id !== "cryst" || FX && FX.paint;   // 수정 배는 빛을 배경에 더하는 그림이라 바로 그림
+  if (!keep) drawBoat2Base(c, x, y, s, t2, id, ang);
   c.save();
   c.translate(x, y);
   c.rotate(ang || 0);
   c.scale(s / 2, s / 2);
-  c.drawImage(BOFF.cv, -290, -400);
+  if (keep) c.drawImage(boatBody(id, FX, t2, live), -BOFF.x, -BOFF.y);
   c.scale(2, 2);
   c.lineJoin = "round";
   c.lineCap = "round";
   try {
-    if (FX.flag) boatFlag(c, id, t2, FX.flag);
+    if (keep) boatLux(c, id, t2 || 0);
+    if (FX && FX.flag) boatFlag(c, id, t2, FX.flag);
   } catch (e) {
   }
   c.restore();
@@ -20096,14 +20126,14 @@ setTimeout(() => {
   }
 }, 600);
 let SURF_REF = 0;
-/* v11.18: 하늘·산·날씨는 천천히 움직이므로 한 장으로 보관하고 몇 장면에 한 번만 다시 그림(화질 높음 3 · 보통 4 · 낮음 6) */
+/* v11.18: 하늘·산·날씨는 천천히 움직이므로 한 장으로 보관하고 몇 장면에 한 번만 다시 그림(화질 높음 3 · 보통 4 · 낮음 6, 하늘이 거의 안 보이면 그 3배) */
 const SKYC = { cv: null, key: "", n: 0 };
 function drawSurface(c, W, wy, sp, si, time, t2) {
   const idle = !G || G.phase === "ready" || G.phase === "home";
   if (idle || wy > SURF_REF) SURF_REF = wy;
   const h = Math.ceil(SURF_REF) + 18, key = [W, h, SURF_REF, DPR, si, time, WX_SHOW, QL.q].join("|");
   if (!SKYC.cv) SKYC.cv = document.createElement("canvas");
-  if (SKYC.key !== key || ++SKYC.n >= (QL.q >= 2 ? 3 : QL.q === 1 ? 4 : 6)) {
+  if (SKYC.key !== key || ++SKYC.n >= (QL.q >= 2 ? 3 : QL.q === 1 ? 4 : 6) * (wy < SURF_REF * 0.4 ? 3 : 1)) {
     if (SKYC.cv.width !== Math.round(W * DPR) || SKYC.cv.height !== Math.round(h * DPR)) {
       SKYC.cv.width = Math.round(W * DPR);
       SKYC.cv.height = Math.round(h * DPR);
@@ -24803,7 +24833,7 @@ function cutBase(cls, html, life, then) {
 }
 function bossWinCut(f, then) {
   try {
-    const sp = SPOTS[f.spot], d = cutBase("bwc", '<div class="cutBg" style="background:radial-gradient(circle at 50% 42%,#fff3b0,' + sp.w[0] + " 40%," + sp.w[2] + ' 78%,#05060c)"></div><div class="hidRays"></div><div class="cutFlash"></div><div class="cutBoss bwcF"><img src="' + fishURL(f, false, 420) + '"></div><div class="bwcStars"><i>★</i><i>★</i><i>★</i></div><div class="bwcStamp">' + t("bwcT") + '</div><div class="cutName"><small>' + t("bwcS", nm(sp.nm)) + "</small><b>" + nm(f.nm) + '</b></div><div class="cutCat bwcCat"><canvas width="300" height="360"></canvas></div><small class="cutSkip">' + t("cutSkip") + "</small>", 3600, then);
+    const sp = SPOTS[f.spot], d = cutBase("bwc", '<div class="cutBg" style="background:radial-gradient(circle at 50% 42%,#fff3b0,' + sp.w[0] + " 40%," + sp.w[2] + ' 78%,#05060c)"></div><div class="hidRays"></div><div class="cutFlash"></div><div class="cutBoss bwcF"><img></div><div class="bwcStars"><i>★</i><i>★</i><i>★</i></div><div class="bwcStamp">' + t("bwcT") + '</div><div class="cutName"><small>' + t("bwcS", nm(sp.nm)) + "</small><b>" + nm(f.nm) + '</b></div><div class="cutCat bwcCat"><canvas width="300" height="360"></canvas></div><small class="cutSkip">' + t("cutSkip") + "</small>", 3600, then);
     const cv2 = d.querySelector(".bwcCat canvas"), c2 = cv2.getContext("2d");
     c2.scale(2, 2);
     drawCat2(c2, 75, 172, 1, T, S.hat, { mood: "happy", rodHide: true, look: 1, spark: 1 });
@@ -35048,122 +35078,107 @@ function seaBB(W, si) {
   if (id === "hadal") return { rel: 0.965, bot: 4, x0: W * 0.06, x1: W * 0.94 };
   return h ? { rel: 0.97, bot: 0, x0: W * h.x[0], x1: W * h.x[1] } : null;
 }
+function setPieceSkin(oc, W, si, id, depth, t2, y1, fant, sc) {   // 구조물에 질감 · 빛 · 그림자를 입혀 SEAST.k.cv2 에 담음
+  const K2 = SEAST.k, cw = oc.canvas.width, ch = oc.canvas.height, top = 0, bot = y1 + 70, T2 = seaTiles(), hab = seaHab(si);
+  oc.globalCompositeOperation = "source-atop";
+  oc.save();
+  oc.translate(0, y1);
+  oc.fillStyle = oc.createPattern(T2.grain, "repeat");
+  oc.globalAlpha = fant ? 0.5 : 0.9;
+  oc.fillRect(-20, top - y1, W + 40, bot - top);
+  if (!fant) {
+    oc.fillStyle = oc.createPattern(T2[hab] || T2.sea, "repeat");
+    oc.globalAlpha = 0.75;
+    oc.fillRect(-20, top - y1, W + 40, bot - top);
+    if (hab === "sea" || hab === "deep") {
+      oc.save();
+      oc.translate(53, 31);
+      oc.fillStyle = oc.createPattern(T2.rust, "repeat");
+      oc.globalAlpha = 0.4;
+      oc.fillRect(-80, top - y1 - 40, W + 120, bot - top + 80);
+      oc.restore();
+    }
+  }
+  oc.restore();
+  oc.globalAlpha = 1;
+  const lg2 = oc.createLinearGradient(0, y1 - 200, 0, y1 + 20);
+  lg2.addColorStop(0, "rgba(255,255,255,.16)");
+  lg2.addColorStop(0.35, "rgba(255,255,255,0)");
+  lg2.addColorStop(0.7, "rgba(0,10,24,.1)");
+  lg2.addColorStop(1, "rgba(0,10,24,.45)");
+  oc.fillStyle = lg2;
+  oc.fillRect(-20, top, W + 40, bot - top);
+  const wc = SPOTS[si].w && (SPOTS[si].w[2] || SPOTS[si].w[1]) || "#0a2848";
+  oc.globalAlpha = 0.16;
+  oc.fillStyle = wc;
+  oc.fillRect(-20, top, W + 40, bot - top);
+  oc.globalAlpha = 1;
+  if (depth <= 150) {
+    oc.strokeStyle = "rgba(255,255,230,.13)";
+    oc.lineWidth = 2;
+    for (let r = 0; r < 7; r++) {
+      oc.beginPath();
+      for (let x = -10; x <= W + 10; x += 14) oc.lineTo(x, y1 - 170 + r * 28 + Math.sin(x * 0.045 + t2 * 1.2 + r * 1.9) * 7 + Math.sin(x * 0.1 - t2 * 0.8 + r) * 4);
+      oc.stroke();
+    }
+  }
+  if (!K2.cv2) K2.cv2 = document.createElement("canvas");
+  const k2 = K2.cv2;
+  if (k2.width !== cw || k2.height !== ch) {
+    k2.width = cw;
+    k2.height = ch;
+  }
+  const kc = k2.getContext("2d");
+  kc.setTransform(1, 0, 0, 1, 0, 0);
+  kc.clearRect(0, 0, cw, ch);
+  kc.save();
+  kc.shadowColor = "rgba(0,10,24,.55)";
+  kc.shadowBlur = 14 * sc;
+  kc.shadowOffsetY = 4 * sc;
+  kc.drawImage(oc.canvas, 0, 0);
+  kc.restore();
+}
 function drawSetPieces(c, W, si, yAtF, depth, t2) {
   const bb = seaBB(W, si);
   if (!bb) return;
   const id = SPOTS[si].id, hero = SE3[id], custom = id === "ruins" || !!hero, isM = (d) => Math.abs(d / depth - bb.rel) < 1e-4, yM = yAtF(depth) - bb.bot + 14, vis = yM > -420 && yM - bb.bot < VH + (id === "mangrove" ? 900 : 420);
-  const main = (cc) => {
-    if (id === "ruins") seaTemple(cc, W, yM);
+  const main = (cc, y) => {   // y: 바닥 높이
+    if (id === "ruins") seaTemple(cc, W, y);
     else if (hero) {
       cc.save();
-      cc.translate(W * 0.5, yM);
+      cc.translate(W * 0.5, y);
       cc.lineJoin = "round";
       cc.lineCap = "round";
       hero.f(cc, t2);
       cc.restore();
-    } else seaExtra(cc, W, si, (d) => isM(d) ? yM : -99999, depth, t2);
+    } else seaExtra(cc, W, si, (d) => isM(d) ? y : -99999, depth, t2);
   };
   seaExtra(c, W, si, (d) => !custom && isM(d) ? -99999 : yAtF(d), depth, t2);
   if (!vis) return;
-  if (typeof QL !== "undefined" && QL.q <= 0 || !c.getTransform) {
-    main(c);
-    if (hero && hero.live) {
-      c.save();
-      c.translate(W * 0.5, yM);
-      hero.live(c, t2);
-      c.restore();
+  /* v11.24: 구조물만 담는 크기로 한 장 보관. 바닥 기준으로 그려 두므로 카메라가 움직이거나 화면이 커져도 다시 그리지 않음. 낮은 화질도 같은 그림을 쓰되 질감 · 그림자는 뺌 */
+  const q = QL.q, sc = q > 0 ? DPR : Math.min(DPR, 1.5), up = id === "mangrove" ? 970 : 470, dn = 70, cw = Math.ceil(W * sc), ch = Math.ceil((up + dn) * sc), y1 = up;
+  const fant = ["crystal", "neon", "clockwork", "sakura", "cosmos", "mirage", "skylake", "ice", "coral"].includes(id), K2 = SEAST.k || (SEAST.k = {}), key = [si, depth, q, cw, ch].join("|");
+  if (K2.key !== key || Math.abs(t2 - K2.t) > (hero ? 3 : 0.4)) {
+    if (!SEAST.cv) SEAST.cv = document.createElement("canvas");
+    const cv2 = SEAST.cv;
+    if (cv2.width !== cw || cv2.height !== ch) {
+      cv2.width = cw;
+      cv2.height = ch;
     }
-    if (id === "hadal") ventSmoke(c, W * 0.5, yM, t2);
-    return;
-  }
-  const m = c.getTransform(), cw = c.canvas.width, ch = c.canvas.height;
-  if (!SEAST.cv) SEAST.cv = document.createElement("canvas");
-  const cv2 = SEAST.cv;
-  if (cv2.width !== cw || cv2.height !== ch) {
-    cv2.width = cw;
-    cv2.height = ch;
-  }
-  const y1 = yM, fant = ["crystal", "neon", "clockwork", "sakura", "cosmos", "mirage", "skylake", "ice", "coral"].includes(id), K2 = SEAST.k || (SEAST.k = {}), key = si + "|" + depth + "|" + (typeof QL !== "undefined" ? QL.q : 1) + "|" + cw + "x" + ch + "|" + [m.a, m.b, m.c, m.d].map((v) => v.toFixed(3)).join(",");
-  if (K2.key !== key || !K2.cv2 || Math.abs(t2 - K2.t) > (hero ? 3 : 0.15) || Math.abs(yM - K2.yM) * m.d > ch * 0.03) {
     const oc = cv2.getContext("2d");
     oc.setTransform(1, 0, 0, 1, 0, 0);
     oc.globalAlpha = 1;
     oc.globalCompositeOperation = "source-over";
     oc.clearRect(0, 0, cw, ch);
-    oc.setTransform(m);
-    main(oc);
-    const top = y1 - (id === "mangrove" ? 960 : 460), bot = y1 + 200, T2 = seaTiles(), hab = seaHab(si);
-    oc.globalCompositeOperation = "source-atop";
-    oc.save();
-    oc.translate(0, y1);
-    oc.fillStyle = oc.createPattern(T2.grain, "repeat");
-    oc.globalAlpha = fant ? 0.5 : 0.9;
-    oc.fillRect(-20, top - y1, W + 40, bot - top);
-    if (!fant) {
-      oc.fillStyle = oc.createPattern(T2[hab] || T2.sea, "repeat");
-      oc.globalAlpha = 0.75;
-      oc.fillRect(-20, top - y1, W + 40, bot - top);
-      if (hab === "sea" || hab === "deep") {
-        oc.save();
-        oc.translate(53, 31);
-        oc.fillStyle = oc.createPattern(T2.rust, "repeat");
-        oc.globalAlpha = 0.4;
-        oc.fillRect(-80, top - y1 - 40, W + 120, bot - top + 80);
-        oc.restore();
-      }
-    }
-    oc.restore();
-    oc.globalAlpha = 1;
-    const lg2 = oc.createLinearGradient(0, y1 - 200, 0, y1 + 20);
-    lg2.addColorStop(0, "rgba(255,255,255,.16)");
-    lg2.addColorStop(0.35, "rgba(255,255,255,0)");
-    lg2.addColorStop(0.7, "rgba(0,10,24,.1)");
-    lg2.addColorStop(1, "rgba(0,10,24,.45)");
-    oc.fillStyle = lg2;
-    oc.fillRect(-20, top, W + 40, bot - top);
-    const wc = SPOTS[si].w && (SPOTS[si].w[2] || SPOTS[si].w[1]) || "#0a2848";
-    oc.globalAlpha = 0.16;
-    oc.fillStyle = wc;
-    oc.fillRect(-20, top, W + 40, bot - top);
-    oc.globalAlpha = 1;
-    if (depth <= 150) {
-      oc.strokeStyle = "rgba(255,255,230,.13)";
-      oc.lineWidth = 2;
-      for (let r = 0; r < 7; r++) {
-        oc.beginPath();
-        for (let x = -10; x <= W + 10; x += 14) oc.lineTo(x, y1 - 170 + r * 28 + Math.sin(x * 0.045 + t2 * 1.2 + r * 1.9) * 7 + Math.sin(x * 0.1 - t2 * 0.8 + r) * 4);
-        oc.stroke();
-      }
-    }
-    if (!K2.cv2) K2.cv2 = document.createElement("canvas");
-    const k2 = K2.cv2;
-    if (k2.width !== cw || k2.height !== ch) {
-      k2.width = cw;
-      k2.height = ch;
-    }
-    const kc = k2.getContext("2d"), sc = Math.hypot(m.a, m.b);
-    kc.setTransform(1, 0, 0, 1, 0, 0);
-    kc.clearRect(0, 0, cw, ch);
-    kc.save();
-    kc.shadowColor = "rgba(0,10,24,.55)";
-    kc.shadowBlur = 14 * sc;
-    kc.shadowOffsetY = 4 * sc;
-    kc.drawImage(cv2, 0, 0);
-    kc.restore();
+    oc.setTransform(sc, 0, 0, sc, 0, 0);
+    main(oc, y1);
+    if (q > 0) setPieceSkin(oc, W, si, id, depth, t2, y1, fant, sc);
     K2.key = key;
     K2.t = t2;
-    K2.yM = yM;
-    K2.e = m.e;
-    K2.f = m.f;
   }
   {
-    const dy = m.f - K2.f + (yM - K2.yM) * m.d, tall = id === "mangrove" ? 960 : id === "hadal" ? 460 : 330, a = Math.max(0, Math.floor((K2.yM - tall) * m.d + K2.f)), b = Math.min(ch, Math.ceil((K2.yM + 60) * m.d + K2.f));
-    if (b > a) {
-      c.save();
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.drawImage(K2.cv2, 0, a, cw, b - a, m.e - K2.e, a + dy, cw, b - a);
-      c.restore();
-    }
+    const tall = id === "mangrove" ? 960 : id === "hadal" ? 460 : 330, a = Math.max(yM - tall, 0), e = Math.min(yM + 60, VH + 30);
+    if (e > a) c.drawImage(q > 0 ? K2.cv2 : SEAST.cv, 0, (a - yM + y1) * sc, cw, (e - a) * sc, 0, a, W, e - a);
   }
   if (hero && hero.live) {
     c.save();
@@ -35172,6 +35187,7 @@ function drawSetPieces(c, W, si, yAtF, depth, t2) {
     c.restore();
   }
   if (id === "hadal") ventSmoke(c, W * 0.5, yM, t2);
+  if (q <= 0) return;
   if (depth <= 700 && !fant) {
     c.save();
     c.globalCompositeOperation = "lighter";
@@ -35179,14 +35195,14 @@ function drawSetPieces(c, W, si, yAtF, depth, t2) {
       const lx = bb.x0 + (bb.x1 - bb.x0) * (0.15 + i * 0.3) + Math.sin(t2 * 0.3 + i * 2) * 14;
       c.globalAlpha = (0.13 + 0.06 * Math.sin(t2 * 0.7 + i * 1.7)) * (depth <= 150 ? 1.6 : 1);
       c.save();
-      c.transform(1, 0, 0.18, 1, lx - 50, y1 - 330);
+      c.transform(1, 0, 0.18, 1, lx - 50, yM - 330);
       c.drawImage(se2Ray(), 0, 0, 74, 330);
       c.restore();
     }
     c.restore();
   }
   for (let j = 0; j < 5; j++) {
-    const p = (t2 * 0.33 + j * 0.2) % 1, bx = bb.x0 + (bb.x1 - bb.x0) * (0.25 + (si * 7 + j * 3) % 5 * 0.12) + Math.sin(p * 10 + j) * 6 + seaSurge(t2) * 8 * p, by = y1 - 30 - p * 200;
+    const p = (t2 * 0.33 + j * 0.2) % 1, bx = bb.x0 + (bb.x1 - bb.x0) * (0.25 + (si * 7 + j * 3) % 5 * 0.12) + Math.sin(p * 10 + j) * 6 + seaSurge(t2) * 8 * p, by = yM - 30 - p * 200;
     c.globalAlpha = Math.min(1, (1 - p) * 1.5) * 0.9;
     seaBubble(c, bx, by, 1.4 + j % 3 + p * 1.6, t2 * 7 + j);
   }
@@ -37143,6 +37159,32 @@ const BOAT_ART = { row(c, t2, K2) {
   K2.foam(-96, 112, 30);
 } };
 const BOAT_LUX = { cryst: "170,235,255", turtle: "255,200,110", galaxy: "200,150,255" };
+function boatLux(c, id, tt) {   // 고급 배의 빛: 밝게 더하는 효과라 보관한 그림에 넣지 않고 바로 그림
+  const col = BOAT_LUX[id];
+  if (!col) return;
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  c.fillStyle = rg2(c, 0, 34, 0, 120, ["rgba(" + col + "," + (0.2 + 0.08 * Math.sin(tt * 2)) + ")", "rgba(" + col + ",0)"]);
+  c.save();
+  c.translate(0, 34);
+  c.scale(1, 0.16);
+  c.beginPath();
+  c.arc(0, 0, 120, 0, TAU);
+  c.fill();
+  c.restore();
+  for (let i = 0; i < 6; i++) {
+    const k = (tt * 0.35 + i / 6) % 1, x2 = -96 + i * 71 % 200, y2 = 26 - k * 70, q = 2.6 * Math.sin(k * Math.PI);
+    c.fillStyle = "rgba(" + col + "," + Math.sin(k * Math.PI) * 0.9 + ")";
+    c.beginPath();
+    c.moveTo(x2, y2 - q * 2);
+    c.quadraticCurveTo(x2, y2, x2 + q * 2, y2);
+    c.quadraticCurveTo(x2, y2, x2, y2 + q * 2);
+    c.quadraticCurveTo(x2, y2, x2 - q * 2, y2);
+    c.quadraticCurveTo(x2, y2, x2, y2 - q * 2);
+    c.fill();
+  }
+  c.restore();
+}
 function drawBoat2Base(c, x, y, s, t2, id, ang) {
   c.save();
   c.translate(x, y);
@@ -37154,31 +37196,7 @@ function drawBoat2Base(c, x, y, s, t2, id, ang) {
     (BOAT_ART[id] || BOAT_ART.row)(c, t2 || 0, boatKit(c, t2 || 0));
   } catch (e) {
   }
-  if (BOAT_LUX[id]) {
-    const tt = t2 || 0, col = BOAT_LUX[id];
-    c.save();
-    c.globalCompositeOperation = "lighter";
-    c.fillStyle = rg2(c, 0, 34, 0, 120, ["rgba(" + col + "," + (0.2 + 0.08 * Math.sin(tt * 2)) + ")", "rgba(" + col + ",0)"]);
-    c.save();
-    c.translate(0, 34);
-    c.scale(1, 0.16);
-    c.beginPath();
-    c.arc(0, 0, 120, 0, TAU);
-    c.fill();
-    c.restore();
-    for (let i = 0; i < 6; i++) {
-      const k = (tt * 0.35 + i / 6) % 1, x2 = -96 + i * 71 % 200, y2 = 26 - k * 70, q = 2.6 * Math.sin(k * Math.PI);
-      c.fillStyle = "rgba(" + col + "," + Math.sin(k * Math.PI) * 0.9 + ")";
-      c.beginPath();
-      c.moveTo(x2, y2 - q * 2);
-      c.quadraticCurveTo(x2, y2, x2 + q * 2, y2);
-      c.quadraticCurveTo(x2, y2, x2, y2 + q * 2);
-      c.quadraticCurveTo(x2, y2, x2 - q * 2, y2);
-      c.quadraticCurveTo(x2, y2, x2, y2 - q * 2);
-      c.fill();
-    }
-    c.restore();
-  }
+  if (c !== (BOFF.cv && BOFF.cv.getContext("2d"))) boatLux(c, id, t2 || 0);
   c.restore();
 }
 BOATS.push({ id: "cryst", price: Infinity, gem: 750, nm: ["수정 유리배", "Crystal Glass Boat"], tag: ["희귀형", "Rare finds"], stam: 1.1, coin: 1.1, sink: 1.05, reel: 1, bite: 1, rare: 1.12 }, { id: "turtle", price: Infinity, gem: 2e3, nm: ["용왕 거북선", "Dragon King Turtle Ship"], tag: ["강인형", "Tough"], stam: 1.22, coin: 1.12, sink: 1.08, reel: 1, bite: 1.1, rare: 1 }, { id: "galaxy", price: Infinity, gem: 4500, nm: ["은하 크루저", "Galaxy Cruiser"], tag: ["만능형", "All-round"], stam: 1.15, coin: 1.2, sink: 1.15, reel: 1.08, bite: 1.05, rare: 1.15 });
@@ -37914,6 +37932,8 @@ function gfxReset() {
   try {
     BOFF.cv = null;
     BOFF.tv = null;
+    INS.cv = null;
+    INS.key = "";
   } catch (e) {
   }
   try {
