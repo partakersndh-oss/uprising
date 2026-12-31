@@ -1,0 +1,120 @@
+<ko-KR>
+새로운 원정과 끝없는 도전!
+• 신규 「일식 심연」: 태양이 가려지기 전에 방 3개를 뚫고 보스를 쓰러뜨리세요
+• 암흑·균열·봉인·탄막·그림자·수문장, 6가지 방과 힘에 대가가 따르는 계약
+• 정밀하게 디자인한 새 보스 8종과 새로운 적 8종
+• 모든 모드에서 강해지는 심연 유물
+• 100스테이지 이후 끝없이 이어지는 초월 구역
+</ko-KR>
+<en-US>
+A new expedition and an endless climb!
+• New Eclipse Abyss: break 3 rooms and beat the boss before the sun goes dark
+• 6 kinds of rooms, each with its own rules, and pacts that always have a price
+• 8 finely detailed new bosses and 8 new enemies
+• Abyss relics that power you up in every mode
+• Endless Transcend Zones after stage 100
+</en-US>
+<ja-JP>
+新たな遠征と終わりなき挑戦！
+• 新「日食の深淵」：太陽が隠れる前に3つの部屋を突破しボスを倒そう
+• ルールの異なる6種類の部屋と、代償つきの契約
+• 緻密にデザインされた新ボス8体と新たな敵8種
+• 全モードで強くなる深淵の遺物
+• 100ステージ以降も続く超越宙域
+</ja-JP>
+<zh-CN>
+全新远征与无尽挑战！
+• 全新“日食深渊”：在太阳被遮蔽前突破3个房间并击败首领
+• 6种规则各异的房间，契约皆有代价
+• 8名精心设计的新首领与8种新敌人
+• 在所有模式中生效的深渊遗物
+• 100关之后无尽延续的超越星域
+</zh-CN>
+<zh-TW>
+全新遠征與無盡挑戰！
+• 全新「日食深淵」：在太陽被遮蔽前突破3個房間並擊敗首領
+• 6種規則各異的房間，契約皆有代價
+• 8名精心設計的新首領與8種新敵人
+• 在所有模式中生效的深淵遺物
+• 100關之後無盡延續的超越星域
+</zh-TW>
+<es-419>
+¡Nueva expedición y un reto sin fin!
+• Nuevo Abismo del Eclipse: supera 3 salas y vence al jefe antes de que el sol se apague
+• 6 tipos de sala con reglas propias y pactos que siempre tienen un precio
+• 8 jefes nuevos muy detallados y 8 enemigos nuevos
+• Reliquias que te fortalecen en todos los modos
+• Zonas trascendentes sin fin tras la etapa 100
+</es-419>
+<es-ES>
+¡Nueva expedición y un reto sin fin!
+• Nuevo Abismo del Eclipse: supera 3 salas y vence al jefe antes de que el sol se apague
+• 6 tipos de sala con reglas propias y pactos que siempre tienen un precio
+• 8 jefes nuevos muy detallados y 8 enemigos nuevos
+• Reliquias que te fortalecen en todos los modos
+• Zonas trascendentes sin fin tras la etapa 100
+</es-ES>
+<pt-BR>
+Nova expedição e um desafio sem fim!
+• Novo Abismo do Eclipse: passe por 3 salas e vença o chefe antes que o sol se apague
+• 6 tipos de sala com regras próprias e pactos que sempre têm um preço
+• 8 chefes novos cheios de detalhes e 8 inimigos novos
+• Relíquias que fortalecem você em todos os modos
+• Zonas transcendentes sem fim após a fase 100
+</pt-BR>
+<fr-FR>
+Nouvelle expédition et défi sans fin !
+• Nouvel Abîme de l’Éclipse : franchissez 3 salles et battez le boss avant que le soleil ne s’éteigne
+• 6 types de salles aux règles uniques, et des pactes qui ont toujours un prix
+• 8 nouveaux boss très détaillés et 8 nouveaux ennemis
+• Des reliques actives dans tous les modes
+• Zones transcendantes infinies après le niveau 100
+</fr-FR>
+<de-DE>
+Neue Expedition, endlose Herausforderung!
+• Neu: Finsternis-Abgrund. Durchbrich 3 Räume und besiege den Boss, bevor die Sonne erlischt
+• 6 Raumarten mit eigenen Regeln und Pakte, die immer ihren Preis haben
+• 8 neue, detailreiche Bosse und 8 neue Feinde
+• Relikte, die dich in allen Modi stärken
+• Endlose Transzendenz-Zonen nach Level 100
+</de-DE>
+<ru-RU>
+Новая экспедиция и бесконечный путь!
+• Новинка: Бездна Затмения. Пройдите 3 зала и победите босса, пока солнце не погасло
+• 6 видов залов со своими правилами и договоры, у которых всегда есть цена
+• 8 новых детально проработанных боссов и 8 новых врагов
+• Реликвии, усиливающие во всех режимах
+• Бесконечные запредельные зоны после уровня 100
+</ru-RU>
+<id>
+Ekspedisi baru dan tantangan tanpa akhir!
+• Baru: Jurang Gerhana. Tembus 3 ruang dan kalahkan bos sebelum matahari padam
+• 6 jenis ruang dengan aturan berbeda, dan setiap pakta ada harganya
+• 8 bos baru yang sangat detail dan 8 musuh baru
+• Relik yang memperkuatmu di semua mode
+• Zona Transenden tanpa akhir setelah stage 100
+</id>
+<th>
+การสำรวจใหม่และความท้าทายไร้ที่สิ้นสุด!
+• ใหม่: ห้วงสุริยคราส ฝ่า 3 ห้องและปราบบอสก่อนดวงอาทิตย์ดับ
+• ห้อง 6 แบบที่กฎต่างกัน และทุกพันธสัญญามีราคา
+• บอสใหม่ 8 ตัวดีไซน์ละเอียดและศัตรูใหม่ 8 ชนิด
+• โบราณวัตถุที่เสริมพลังในทุกโหมด
+• เขตเหนือขีดจำกัดไร้ที่สิ้นสุดหลังด่าน 100
+</th>
+<vi>
+Cuộc viễn chinh mới, thử thách vô tận!
+• Mới: Vực Nhật Thực. Vượt 3 phòng và hạ trùm trước khi mặt trời tắt
+• 6 loại phòng với luật riêng, và mỗi giao ước đều có cái giá
+• 8 trùm mới thiết kế tỉ mỉ và 8 kẻ địch mới
+• Di vật giúp bạn mạnh hơn ở mọi chế độ
+• Vùng siêu việt vô tận sau màn 100
+</vi>
+<ar>
+رحلة جديدة وتحدٍّ بلا نهاية!
+• جديد: هاوية الكسوف. اجتز 3 غرف واهزم الزعيم قبل أن تنطفئ الشمس
+• 6 أنواع من الغرف لكل منها قواعدها ولكل ميثاق ثمنه
+• 8 زعماء جدد بتصميم دقيق و8 أعداء جدد
+• آثار تقوّيك في كل الأنماط
+• مناطق تسامٍ لا نهائية بعد المرحلة 100
+</ar>
