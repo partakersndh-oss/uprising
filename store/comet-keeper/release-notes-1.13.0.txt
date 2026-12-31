@@ -1,0 +1,120 @@
+<ko-KR>
+새로운 원정과 끝없는 도전!
+• 신규 「일식 심연」: 태양이 가려지기 전에 방 3개를 뚫고 보스를 쓰러뜨리세요
+• 암흑·균열·봉인, 방마다 다른 규칙과 힘에 대가가 따르는 계약
+• 새 보스 4종과 새로운 적
+• 모든 모드에서 강해지는 심연 유물
+• 100스테이지 이후 끝없이 이어지는 초월 구역
+</ko-KR>
+<en-US>
+A new expedition and an endless climb!
+• New Eclipse Abyss: break 3 rooms and beat the boss before the sun goes dark
+• Darkness, rifts and seals: every room has its own rules, and every pact has a price
+• 4 new bosses and new enemies
+• Abyss relics that power you up in every mode
+• Endless Transcend Zones after stage 100
+</en-US>
+<ja-JP>
+新たな遠征と終わりなき挑戦！
+• 新「日食の深淵」：太陽が隠れる前に3つの部屋を突破しボスを倒そう
+• 暗黒・亀裂・封印、部屋ごとに違うルールと代償つきの契約
+• 新ボス4体と新たな敵
+• 全モードで強くなる深淵の遺物
+• 100ステージ以降も続く超越宙域
+</ja-JP>
+<zh-CN>
+全新远征与无尽挑战！
+• 全新“日食深渊”：在太阳被遮蔽前突破3个房间并击败首领
+• 黑暗、裂隙、封印，每个房间规则不同，契约皆有代价
+• 4名新首领与全新敌人
+• 在所有模式中生效的深渊遗物
+• 100关之后无尽延续的超越星域
+</zh-CN>
+<zh-TW>
+全新遠征與無盡挑戰！
+• 全新「日食深淵」：在太陽被遮蔽前突破3個房間並擊敗首領
+• 黑暗、裂隙、封印，每個房間規則不同，契約皆有代價
+• 4名新首領與全新敵人
+• 在所有模式中生效的深淵遺物
+• 100關之後無盡延續的超越星域
+</zh-TW>
+<es-419>
+¡Nueva expedición y un reto sin fin!
+• Nuevo Abismo del Eclipse: supera 3 salas y vence al jefe antes de que el sol se apague
+• Oscuridad, grietas y sellos: cada sala tiene sus reglas y cada pacto su precio
+• 4 jefes y enemigos nuevos
+• Reliquias que te fortalecen en todos los modos
+• Zonas trascendentes sin fin tras la etapa 100
+</es-419>
+<es-ES>
+¡Nueva expedición y un reto sin fin!
+• Nuevo Abismo del Eclipse: supera 3 salas y vence al jefe antes de que el sol se apague
+• Oscuridad, grietas y sellos: cada sala tiene sus reglas y cada pacto su precio
+• 4 jefes y enemigos nuevos
+• Reliquias que te fortalecen en todos los modos
+• Zonas trascendentes sin fin tras la etapa 100
+</es-ES>
+<pt-BR>
+Nova expedição e um desafio sem fim!
+• Novo Abismo do Eclipse: passe por 3 salas e vença o chefe antes que o sol se apague
+• Escuridão, fendas e selos: cada sala tem suas regras e cada pacto, seu preço
+• 4 chefes e inimigos novos
+• Relíquias que fortalecem você em todos os modos
+• Zonas transcendentes sem fim após a fase 100
+</pt-BR>
+<fr-FR>
+Nouvelle expédition et défi sans fin !
+• Nouvel Abîme de l’Éclipse : franchissez 3 salles et battez le boss avant que le soleil ne s’éteigne
+• Ténèbres, failles, sceaux : chaque salle a ses règles, chaque pacte son prix
+• 4 nouveaux boss et de nouveaux ennemis
+• Des reliques actives dans tous les modes
+• Zones transcendantes infinies après le niveau 100
+</fr-FR>
+<de-DE>
+Neue Expedition, endlose Herausforderung!
+• Neu: Finsternis-Abgrund. Durchbrich 3 Räume und besiege den Boss, bevor die Sonne erlischt
+• Dunkelheit, Risse, Siegel: Jeder Raum hat eigene Regeln, jeder Pakt seinen Preis
+• 4 neue Bosse und neue Feinde
+• Relikte, die dich in allen Modi stärken
+• Endlose Transzendenz-Zonen nach Level 100
+</de-DE>
+<ru-RU>
+Новая экспедиция и бесконечный путь!
+• Новинка: Бездна Затмения. Пройдите 3 зала и победите босса, пока солнце не погасло
+• Тьма, разломы, печати: у каждого зала свои правила, у каждого договора своя цена
+• 4 новых босса и новые враги
+• Реликвии, усиливающие во всех режимах
+• Бесконечные запредельные зоны после уровня 100
+</ru-RU>
+<id>
+Ekspedisi baru dan tantangan tanpa akhir!
+• Baru: Jurang Gerhana. Tembus 3 ruang dan kalahkan bos sebelum matahari padam
+• Kegelapan, celah, segel: tiap ruang punya aturan, tiap pakta punya harga
+• 4 bos baru dan musuh baru
+• Relik yang memperkuatmu di semua mode
+• Zona Transenden tanpa akhir setelah stage 100
+</id>
+<th>
+การสำรวจใหม่และความท้าทายไร้ที่สิ้นสุด!
+• ใหม่: ห้วงสุริยคราส ฝ่า 3 ห้องและปราบบอสก่อนดวงอาทิตย์ดับ
+• ความมืด รอยแยก ผนึก แต่ละห้องมีกฎต่างกัน และทุกพันธสัญญามีราคา
+• บอสใหม่ 4 ตัวและศัตรูใหม่
+• โบราณวัตถุที่เสริมพลังในทุกโหมด
+• เขตเหนือขีดจำกัดไร้ที่สิ้นสุดหลังด่าน 100
+</th>
+<vi>
+Cuộc viễn chinh mới, thử thách vô tận!
+• Mới: Vực Nhật Thực. Vượt 3 phòng và hạ trùm trước khi mặt trời tắt
+• Bóng tối, vết nứt, phong ấn: mỗi phòng một luật, mỗi giao ước một cái giá
+• 4 trùm mới và kẻ địch mới
+• Di vật giúp bạn mạnh hơn ở mọi chế độ
+• Vùng siêu việt vô tận sau màn 100
+</vi>
+<ar>
+رحلة جديدة وتحدٍّ بلا نهاية!
+• جديد: هاوية الكسوف. اجتز 3 غرف واهزم الزعيم قبل أن تنطفئ الشمس
+• الظلام والصدوع والأختام: لكل غرفة قواعدها ولكل ميثاق ثمنه
+• 4 زعماء جدد وأعداء جدد
+• آثار تقوّيك في كل الأنماط
+• مناطق تسامٍ لا نهائية بعد المرحلة 100
+</ar>
